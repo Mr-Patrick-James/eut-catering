@@ -203,6 +203,27 @@ export default function BarkadaHero() {
               />
             </motion.div>
 
+            {/* Login / Sign Up — desktop */}
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: showIntro ? 0 : 1, y: showIntro ? -20 : 0 }}
+              transition={{ delay: 0.5, duration: 0.8 }}
+              className="hidden md:flex items-center gap-3 md:mt-8 pointer-events-auto"
+            >
+              <a
+                href="/auth/login"
+                className="px-5 py-2 text-[11px] font-black tracking-[0.2em] uppercase text-black border-2 border-black hover:bg-black hover:text-white transition-all duration-200"
+              >
+                LOG IN
+              </a>
+              <a
+                href="/auth/login"
+                className="px-5 py-2 text-[11px] font-black tracking-[0.2em] uppercase bg-[#D32F2F] text-white border-2 border-[#D32F2F] hover:bg-black hover:border-black transition-all duration-200"
+              >
+                SIGN UP
+              </a>
+            </motion.div>
+
             <motion.button
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: showIntro ? 0 : 1, x: showIntro ? 20 : 0 }}
@@ -423,6 +444,28 @@ export default function BarkadaHero() {
                   </motion.a>
                 ))}
               </div>
+              {/* Mobile Login / Sign Up */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.6 }}
+                className="flex flex-col gap-3 w-full"
+              >
+                <a
+                  href="/auth/login"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="w-full py-4 text-center text-[11px] font-black tracking-[0.2em] uppercase border-2 border-black text-black hover:bg-black hover:text-white transition-all duration-200"
+                >
+                  LOG IN
+                </a>
+                <a
+                  href="/auth/login"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="w-full py-4 text-center text-[11px] font-black tracking-[0.2em] uppercase bg-[#D32F2F] text-white hover:bg-black transition-all duration-200"
+                >
+                  SIGN UP
+                </a>
+              </motion.div>
             </div>
           </motion.div>
         )}

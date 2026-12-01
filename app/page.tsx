@@ -7,6 +7,7 @@ import BarkadaFranchiseKit from '@/components/barkada/sections/BarkadaFranchiseK
 import BarkadaFranchise from '@/components/barkada/sections/BarkadaFranchise'
 import BarkadaCommunity from '@/components/barkada/sections/BarkadaCommunity'
 import BarkadaMenu from '@/components/barkada/sections/BarkadaMenu'
+import BarkadaLocation from '@/components/barkada/sections/BarkadaLocation'
 
 export const metadata = {
   title: 'EUT CaterEase | Catering Reservation System',
@@ -23,6 +24,7 @@ export default function EUTPage() {
       <BarkadaMenu />
       <BarkadaFranchise />
       <BarkadaCommunity />
+      <BarkadaLocation />
     </main>
   )
 }
