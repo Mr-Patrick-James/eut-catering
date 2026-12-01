@@ -129,22 +129,22 @@ export default function BarkadaCommunity() {
           </div>
 
           {/* Controls */}
-          <div className="flex items-center justify-between mt-6 px-1">
-            {/* Prev / Next */}
+          <div className="flex items-center justify-center gap-4 mt-6">
+            {/* Prev */}
             <button
               onClick={prev}
-              className="w-11 h-11 border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-all duration-200"
+              className="w-10 h-10 border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-all duration-200 shrink-0"
             >
-              <ChevronLeft size={18} />
+              <ChevronLeft size={16} />
             </button>
 
             {/* Dot indicators */}
-            <div className="flex items-center gap-1.5 flex-wrap justify-center flex-1 px-4">
+            <div className="flex items-center gap-1.5 flex-wrap justify-center">
               {Array.from({ length: total }).map((_, i) => (
                 <button
                   key={i}
                   onClick={() => { setDirection(i > current ? 1 : -1); setCurrent(i) }}
-                  className={`h-[3px] rounded-full transition-all duration-300 ${i === current ? 'w-6 bg-[#D32F2F]' : 'w-3 bg-black/20'}`}
+                  className={`h-[3px] rounded-full transition-all duration-300 ${i === current ? 'w-6 bg-[#D32F2F]' : 'w-2 bg-black/20'}`}
                 />
               ))}
             </div>
@@ -152,9 +152,9 @@ export default function BarkadaCommunity() {
             {/* Next */}
             <button
               onClick={next}
-              className="w-11 h-11 bg-black text-white flex items-center justify-center hover:bg-[#D32F2F] transition-all duration-200"
+              className="w-10 h-10 bg-black text-white flex items-center justify-center hover:bg-[#D32F2F] transition-all duration-200 shrink-0"
             >
-              <ChevronRight size={18} />
+              <ChevronRight size={16} />
             </button>
           </div>
         </motion.div>

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react'
 import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
 import FloatingIngredients from './FloatingIngredients'
+import AuthModal from '@/components/barkada/AuthModal'
 
 const navLinks = [
   { name: 'WHO ARE WE', href: '#who-are-we', desc: 'OUR STORY' },
@@ -16,6 +17,7 @@ export default function BarkadaHero() {
   const [showIntro, setShowIntro] = useState(true)
   const [showIngredients, setShowIngredients] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [authModal, setAuthModal] = useState<'login' | 'signup' | null>(null)
 
   useEffect(() => {
     const introTimer = setTimeout(() => {
@@ -205,18 +207,18 @@ export default function BarkadaHero() {
 
           {/* Login / Sign Up */}
           <div className="flex items-center gap-3 pointer-events-auto">
-            <a
-              href="/auth/login"
+            <button
+              onClick={() => setAuthModal('login')}
               className="px-5 py-2 text-[11px] font-black tracking-[0.2em] uppercase text-black bg-white border-2 border-black hover:bg-black hover:text-white transition-all duration-200 shadow-sm"
             >
               LOG IN
-            </a>
-            <a
-              href="/auth/login"
+            </button>
+            <button
+              onClick={() => setAuthModal('signup')}
               className="px-5 py-2 text-[11px] font-black tracking-[0.2em] uppercase bg-[#D32F2F] text-white border-2 border-[#D32F2F] hover:bg-black hover:border-black transition-all duration-200"
             >
               SIGN UP
-            </a>
+            </button>
           </div>
         </motion.div>
         <nav className="absolute top-0 right-0 h-full w-full md:w-[700px] z-50 flex flex-col items-center md:items-end px-6 md:pr-12 pointer-events-none">
@@ -453,25 +455,32 @@ export default function BarkadaHero() {
                 transition={{ delay: 0.6 }}
                 className="flex flex-col gap-3 w-full"
               >
-                <a
-                  href="/auth/login"
-                  onClick={() => setIsMenuOpen(false)}
+                <button
+                  onClick={() => { setIsMenuOpen(false); setAuthModal('login') }}
                   className="w-full py-4 text-center text-[11px] font-black tracking-[0.2em] uppercase border-2 border-black text-black hover:bg-black hover:text-white transition-all duration-200"
                 >
                   LOG IN
-                </a>
-                <a
-                  href="/auth/login"
-                  onClick={() => setIsMenuOpen(false)}
+                </button>
+                <button
+                  onClick={() => { setIsMenuOpen(false); setAuthModal('signup') }}
                   className="w-full py-4 text-center text-[11px] font-black tracking-[0.2em] uppercase bg-[#D32F2F] text-white hover:bg-black transition-all duration-200"
                 >
                   SIGN UP
-                </a>
+                </button>
               </motion.div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Auth Modal */}
+      {authModal && (
+        <AuthModal
+          mode={authModal}
+          onClose={() => setAuthModal(null)}
+          onSwitch={(m) => setAuthModal(m)}
+        />
+      )}
 
     </section>
   )
