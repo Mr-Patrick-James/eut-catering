@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic'
+
 import BarkadaHero from '@/components/barkada/sections/BarkadaHero'
 import BarkadaWhoAreWe from '@/components/barkada/sections/BarkadaWhoAreWe'
 import BarkadaWhatWeOffer from '@/components/barkada/sections/BarkadaWhatWeOffer'

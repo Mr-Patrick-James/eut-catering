@@ -1,5 +1,7 @@
 "use client"
 
+export const dynamic = 'force-dynamic'
+
 import React, { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Send, MapPin, Phone, Mail, CheckCircle2, ArrowLeft } from 'lucide-react'
@@ -20,7 +22,7 @@ export default function CateringReservationInquiry() {
         <motion.div
           initial={{ opacity: 0, scale: 0.88 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
+          transition={{ duration: 0.5, ease: 'easeOut' as const }}
           className="max-w-lg w-full bg-black border border-white/10 p-14 text-center rounded-sm"
         >
           {/* Checkmark circle */}
@@ -55,7 +57,7 @@ export default function CateringReservationInquiry() {
       <motion.div
         initial={{ opacity: 0, x: -60 }}
         animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.7, ease: 'easeOut' }}
+        transition={{ duration: 0.7, ease: 'easeOut' as const }}
         className="relative lg:w-1/2 bg-black flex flex-col justify-center px-10 md:px-16 py-20 lg:py-0 overflow-hidden"
       >
         {/* Diagonal red accent stripe */}
@@ -156,7 +158,7 @@ export default function CateringReservationInquiry() {
       <motion.div
         initial={{ opacity: 0, x: 60 }}
         animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.7, ease: 'easeOut', delay: 0.1 }}
+        transition={{ duration: 0.7, ease: 'easeOut' as const, delay: 0.1 }}
         className="lg:w-1/2 bg-white flex items-center justify-center px-8 md:px-14 py-16"
       >
         <div className="w-full max-w-xl">
