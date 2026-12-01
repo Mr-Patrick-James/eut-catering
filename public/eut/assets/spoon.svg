@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <g stroke="#FFD54F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Handle -->
+    <line x1="32" y1="54" x2="32" y2="30"/>
+    <!-- Bowl -->
+    <ellipse cx="32" cy="20" rx="10" ry="12"/>
+    <!-- Neck connection -->
+    <path d="M26,30 Q32,32 38,30"/>
+  </g>
+</svg>

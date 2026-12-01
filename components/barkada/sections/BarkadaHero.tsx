@@ -1,0 +1,433 @@
+"use client"
+
+import React, { useState, useEffect } from 'react'
+import Image from 'next/image'
+import { motion, AnimatePresence } from 'framer-motion'
+import FloatingIngredients from './FloatingIngredients'
+
+const navLinks = [
+  { name: 'WHO ARE WE', href: '#who-are-we', desc: 'OUR STORY' },
+  { name: 'WHAT WE OFFER', href: '#what-we-offer', desc: 'OUR SERVICES' },
+  { name: 'OUR EVENTS', href: '#our-events', desc: 'GALLERY' },
+  { name: 'THE PACKAGES', href: '#the-packages', desc: 'CATERING PACKAGES' },
+]
+
+export default function BarkadaHero() {
+  const [showIntro, setShowIntro] = useState(true)
+  const [showIngredients, setShowIngredients] = useState(false)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+
+  useEffect(() => {
+    const introTimer = setTimeout(() => {
+      setShowIntro(false)
+    }, 2600)
+    
+    // Show ingredients 2.5s after intro starts fading out (making it the last element to appear)
+    const ingTimer = setTimeout(() => {
+      setShowIngredients(true)
+    }, 5100)
+
+    return () => {
+      clearTimeout(introTimer)
+      clearTimeout(ingTimer)
+    }
+  }, [])
+
+  // Animation variants for the "popping" letters
+  const letterVariant = {
+    initial: { y: 100, opacity: 0, rotate: 15, scale: 0.5 },
+    animate: { y: 0, opacity: 1, rotate: 0, scale: 1 },
+  }
+
+  return (
+    <section className="relative w-full min-h-screen bg-[#FFFFFF] overflow-hidden">
+      
+      {/* 1. KINETIC SPLASH INTRO OVERLAY */}
+      <AnimatePresence mode="wait">
+        {showIntro && (
+          <motion.div 
+            key="splash-screen"
+            exit={{ 
+              y: "-100%",
+              transition: { duration: 0.8, ease: [0.76, 0, 0.24, 1] } 
+            }}
+            className="fixed inset-0 z-[999] bg-[#FDFDFD] flex flex-col items-center justify-center overflow-hidden pointer-events-none"
+          >
+            {/* GIANT KINETIC BACKGROUND WATERMARK */}
+            <motion.div 
+              initial={{ scale: 0.5, opacity: 0 }}
+              animate={{ scale: 1.5, opacity: 0.03 }}
+              transition={{ duration: 2.5, ease: "easeOut" }}
+              className="absolute inset-0 flex items-center justify-center pointer-events-none"
+            >
+              <h1 className="text-[20rem] md:text-[40rem] font-[1000] italic uppercase text-transparent whitespace-nowrap" style={{ WebkitTextStroke: '6px black' }}>
+                EUT
+              </h1>
+            </motion.div>
+
+            {/* KINETIC TYPOGRAPHY BURST */}
+            <div className="relative z-10 flex flex-col items-center drop-shadow-[0_20px_20px_rgba(0,0,0,0.15)]">
+              {/* "THE ULTIMATE CATERING EXPERIENCE" Row */}
+              <div className="flex flex-wrap justify-center gap-2 mb-2 py-4 md:py-8">
+                {"THE ULTIMATE CATERING EXPERIENCE".split(" ").map((word, wordIdx) => (
+                  <div key={wordIdx} className="flex">
+                    {word.split("").map((char, charIdx) => (
+                      <motion.span
+                        key={charIdx}
+                        variants={letterVariant}
+                        initial="initial"
+                        animate="animate"
+                        transition={{ 
+                          delay: (wordIdx + charIdx) * 0.04, 
+                          duration: 0.4, 
+                          type: "spring", 
+                          stiffness: 200,
+                          damping: 12
+                        }}
+                        className="text-5xl md:text-8xl font-[1000] italic tracking-tighter text-black uppercase inline-block"
+                      >
+                        {char}
+                      </motion.span>
+                    ))}
+                    <span className="w-4" />
+                  </div>
+                ))}
+              </div>
+
+              {/* "EUT CATEREASE" Row */}
+              <div className="flex justify-center py-4 md:py-10">
+                {"EUT CATEREASE".split("").map((char, i) => (
+                  <motion.span
+                    key={i}
+                    variants={letterVariant}
+                    initial="initial"
+                    animate="animate"
+                    transition={{ 
+                      delay: 0.5 + (i * 0.04), 
+                      duration: 0.4, 
+                      type: "spring", 
+                      stiffness: 200,
+                      damping: 12
+                    }}
+                    className="text-6xl md:text-[10rem] font-[1000] italic tracking-tighter text-[#D32F2F] uppercase leading-[0.9] inline-block"
+                  >
+                    {char === " " ? "\u00A0" : char}
+                  </motion.span>
+                ))}
+              </div>
+            </div>
+
+            {/* 2. CHAOTIC FLOATING ASSET EXPLOSION */}
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.1, rotate: -30 }}
+                animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                transition={{ delay: 0.5, duration: 1.2, ease: "easeOut" }}
+                className="relative w-full h-full max-w-6xl"
+              >
+                {/* Fork */}
+                <motion.div 
+                  initial={{ x: 0, y: 0, rotate: 0 }}
+                  animate={{ x: -250, y: -300, rotate: -180 }} 
+                  transition={{ delay: 0.5, duration: 1.5, ease: "circOut" }}
+                  className="absolute top-[40%] left-[45%] w-24 h-24 md:w-32 md:h-32"
+                >
+                  <Image src="/eut/assets/fork.svg" alt="" fill sizes="(max-width: 768px) 100vw, 33vw" priority className="object-contain drop-shadow-2xl" />
+                </motion.div>
+
+                {/* Spoon */}
+                <motion.div 
+                  initial={{ x: 0, y: 0, rotate: 0 }}
+                  animate={{ x: 300, y: 250, rotate: 270 }} 
+                  transition={{ delay: 0.55, duration: 1.5, ease: "circOut" }}
+                  className="absolute top-[40%] left-[45%] w-28 h-28 md:w-40 md:h-40"
+                >
+                  <Image src="/eut/assets/spoon.svg" alt="" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-contain drop-shadow-2xl" />
+                </motion.div>
+
+                {/* Leaf */}
+                <motion.div 
+                  initial={{ x: 0, y: 0, rotate: 0 }}
+                  animate={{ x: 200, y: -250, rotate: 360 }} 
+                  transition={{ delay: 0.6, duration: 1.5, ease: "circOut" }}
+                  className="absolute top-[40%] left-[45%] w-20 h-20 md:w-28 md:h-28"
+                >
+                  <Image src="/eut/assets/leaf.svg" alt="" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-contain drop-shadow-2xl" />
+                </motion.div>
+                
+                {/* Cloche */}
+                <motion.div 
+                  initial={{ x: 0, y: 0, rotate: 0 }}
+                  animate={{ x: -300, y: 200, rotate: -220 }} 
+                  transition={{ delay: 0.52, duration: 1.5, ease: "circOut" }}
+                  className="absolute top-[40%] left-[45%] w-24 h-24 md:w-36 md:h-36"
+                >
+                  <Image src="/eut/assets/cloche.svg" alt="" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-contain drop-shadow-2xl" />
+                </motion.div>
+
+                {/* Blurred Spoon */}
+                <motion.div 
+                  initial={{ x: 0, y: 0, rotate: 0 }}
+                  animate={{ x: 50, y: -450, rotate: -45 }} 
+                  transition={{ delay: 0.65, duration: 1.8, ease: "circOut" }}
+                  className="absolute top-[40%] left-[45%] w-32 h-32 md:w-48 md:h-48 opacity-80"
+                >
+                  <Image src="/eut/assets/spoon.svg" alt="" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-contain blur-[2px] drop-shadow-xl" />
+                </motion.div>
+              </motion.div>
+            </div>
+
+            {/* BACKGROUND NOISE OVERLAY */}
+            <div className="absolute inset-0 pointer-events-none opacity-[0.03] mix-blend-multiply bg-[url('https://grainy-gradients.vercel.app/noise.svg')]" />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 2. MAIN HERO CONTENT (Always rendered, but initially hidden by Splash) */}
+      <div className="relative w-full h-full min-h-screen">
+        <nav className="absolute top-0 left-0 h-full w-full md:w-[700px] z-50 flex flex-col items-center md:items-start px-6 md:pl-12 pointer-events-none">
+          {/* Header Area (Logo & Menu Button) */}
+          <div className="absolute top-0 left-0 w-full z-[100] flex justify-between items-center px-6 sm:px-10 py-6 md:py-0 md:contents">
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: showIntro ? 0 : 1, y: showIntro ? -20 : 0 }}
+              transition={{ delay: 0.2, duration: 0.8 }}
+              className="relative w-20 h-20 sm:w-24 sm:h-24 md:w-32 md:h-32 md:mt-6 md:ml-10 pointer-events-auto cursor-pointer flex justify-start"
+            >
+              <Image
+                src="/shared/logos/barkadalogo.svg"
+                alt="EUT CaterEase Logo"
+                fill
+                sizes="(max-width: 768px) 100vw, 128px"
+                className="object-contain"
+              />
+            </motion.div>
+
+            <motion.button
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: showIntro ? 0 : 1, x: showIntro ? 20 : 0 }}
+              transition={{ delay: 0.4 }}
+              onClick={() => setIsMenuOpen(true)}
+              className="group md:hidden flex items-center gap-3 px-6 py-3 bg-black text-white rounded-none shadow-lg hover:bg-[#D32F2F] transition-all duration-300 pointer-events-auto active:scale-95"
+            >
+              <span className="text-[10px] font-black tracking-widest uppercase">MENU</span>
+              <div className="w-6 h-6 flex items-center justify-center transition-colors">
+                <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="18" x2="21" y2="18" />
+                </svg>
+              </div>
+            </motion.button>
+          </div>
+
+          <div className="flex-1 flex flex-col justify-center items-center md:items-start w-full pointer-events-auto">
+            <div className="relative md:ml-20 flex flex-col items-center md:items-start w-full h-auto md:h-auto px-4 sm:px-8">
+              <div className="mb-4 md:mb-8 space-y-1 md:space-y-2 text-center md:text-left">
+                <motion.h1
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: showIntro ? 0 : 1, y: showIntro ? 30 : 0 }}
+                  transition={{ delay: 0.4 }}
+                  className="text-6xl xs:text-7xl sm:text-8xl md:text-[7rem] font-black leading-[0.85] tracking-tighter uppercase drop-shadow-sm"
+                >
+                  <span className="block md:hidden text-black">THE</span>
+                  <span className="block md:hidden text-black">ULTIMATE</span>
+                  <span className="block md:hidden text-black">CATERING</span>
+                  <span className="block md:hidden text-[#D32F2F]">EXPERIENCE</span>
+                  <span className="hidden md:inline text-black">THE ULTIMATE</span>
+                  <br className="hidden md:block" />
+                  <span className="hidden md:inline text-black">CATERING</span>
+                  <br className="hidden md:block" />
+                  <span className="hidden md:inline text-[#D32F2F]">EXPERIENCE</span>
+                </motion.h1>
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: showIntro ? 0 : 0.7 }}
+                  transition={{ delay: 0.6 }}
+                  className="block md:hidden text-sm font-black italic text-black tracking-wider mt-2"
+                >
+                  "Built for every celebration"
+                </motion.p>
+              </div>
+
+              <div className="h-8 md:hidden" />
+
+              <div className="hidden md:flex flex-col items-start gap-4 md:gap-3 w-full">
+                {navLinks.map((link, idx) => (
+                  <motion.a
+                    key={link.name}
+                    href={link.href}
+                    initial={{ opacity: 0, x: 50 }}
+                    animate={{ opacity: showIntro ? 0 : 1, x: showIntro ? 50 : 0 }}
+                    transition={{ delay: 0.4 + idx * 0.1, duration: 0.6 }}
+                    className="group relative flex flex-col items-start"
+                  >
+                    <span className="text-xs md:text-lg font-black tracking-[0.2em] text-black hover:text-[#D32F2F] transition-all duration-300 uppercase">
+                      {link.name}
+                    </span>
+                    <div className="mt-2 relative h-[2px] md:h-[3px] transition-all duration-500 overflow-visible w-0 opacity-0 group-hover:w-full group-hover:opacity-100">
+                      <motion.div
+                        className="absolute inset-0 bg-gradient-to-r from-transparent via-[#FFD54F] to-[#D32F2F] rounded-full"
+                        animate={{ scaleY: [1, 1.5, 1], opacity: [0.8, 1, 0.8], x: [1, -1, 1] }}
+                        transition={{ duration: 0.2, repeat: Infinity, ease: "easeInOut" }}
+                      />
+                      <motion.div
+                        className="absolute inset-0 bg-[#D32F2F] filter blur-md opacity-60 rounded-full"
+                        animate={{ scale: [1, 1.2, 1] }}
+                        transition={{ duration: 0.5, repeat: Infinity, ease: "easeInOut" }}
+                      />
+                    </div>
+                  </motion.a>
+                ))}
+              </div>
+
+              <div className="flex-1 md:hidden" />
+
+              <div className="flex flex-col items-center md:items-start w-full mt-4 md:mt-6">
+                <motion.a
+                  href="#book-now"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: showIntro ? 0 : 1, y: showIntro ? 20 : 0 }}
+                  transition={{ delay: 1.0, duration: 0.8 }}
+                  className="px-6 md:px-10 py-3 md:py-4 bg-[#D32F2F] text-white font-black tracking-[0.2em] md:tracking-[0.3em] text-xs md:text-base rounded-none hover:bg-black transition-all duration-300 pointer-events-auto flex items-center gap-3 md:gap-4 group shadow-[6px_6px_0px_0px_rgba(0,0,0,0.1)] md:shadow-[8px_8px_0px_0px_rgba(0,0,0,0.1)] hover:shadow-none hover:translate-x-1 hover:translate-y-1"
+                >
+                  <span>BOOK NOW</span>
+                  <div className="w-6 h-6 md:w-8 md:h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-[#FFD54F] transition-colors">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3 md:w-4 md:h-4 text-white group-hover:text-black transition-colors">
+                      <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                </motion.a>
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: showIntro ? 0 : 0.5 }}
+                  transition={{ delay: 1.2 }}
+                  className="mt-3 text-[10px] font-black tracking-widest text-black/90 uppercase block"
+                >
+                  Serving 100+ events successfully
+                </motion.p>
+              </div>
+            </div>
+          </div>
+        </nav>
+
+        {/* Floating Social Sidebar (Desktop Only) */}
+        <motion.div
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: showIntro ? 0 : 1, x: showIntro ? -20 : 0 }}
+          transition={{ delay: 1.5, duration: 0.8 }}
+          className="hidden md:flex fixed left-8 top-1/2 -translate-y-1/2 flex-col items-center gap-8 z-[60]"
+        >
+          <div className="w-[1px] h-12 bg-gradient-to-t from-black/20 to-transparent" />
+          {[
+            {
+              name: 'Facebook', icon: (
+                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                </svg>
+              ), href: 'https://facebook.com'
+            },
+            {
+              name: 'Instagram', icon: (
+                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                </svg>
+              ), href: 'https://instagram.com'
+            },
+            {
+              name: 'TikTok', icon: (
+                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+                </svg>
+              ), href: 'https://tiktok.com'
+            }
+          ].map((social) => (
+            <motion.a
+              key={social.name}
+              href={social.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              whileHover={{ x: 5, color: '#D32F2F' }}
+              className="text-black/40 hover:text-black transition-colors relative group"
+            >
+              {social.icon}
+            </motion.a>
+          ))}
+          <div className="w-[1px] h-12 bg-gradient-to-b from-black/20 to-transparent" />
+        </motion.div>
+
+        {/* Unified Background */}
+        <motion.div
+          initial={{ opacity: 0, x: 150 }}
+          animate={{ opacity: showIntro ? 0 : 1, x: showIntro ? 150 : 0 }}
+          transition={{ duration: 1.5, delay: 0.5, ease: "easeOut" }}
+          className="hidden md:block absolute top-0 right-0 w-[55%] h-full z-0"
+        >
+          <Image
+            src="/eut/assets/eut-hero-bg.jpg"
+            alt="EUT CaterEase Background"
+            fill
+            sizes="55vw"
+            className="object-cover object-center"
+            priority
+          />
+          {/* Gradient fade to white on the left edge so it blends with the text side */}
+          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/40 to-transparent pointer-events-none" />
+        </motion.div>
+
+        {/* Floating Ingredients (Spread across screen) */}
+        <AnimatePresence>
+          {showIngredients && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 1.5 }}
+              className="absolute inset-0 pointer-events-none z-0"
+            >
+              <FloatingIngredients intensity="high" opacity={1} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+
+      </div>
+
+      {/* Mobile Menu Overlay */}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="fixed inset-0 z-[110] bg-white/95 backdrop-blur-xl md:hidden flex flex-col items-center justify-center px-6"
+          >
+            <button
+              onClick={() => setIsMenuOpen(false)}
+              className="absolute top-8 right-8 w-12 h-12 rounded-full bg-black/5 flex items-center justify-center text-[#D32F2F]"
+            >
+              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+            <div className="w-full max-w-sm">
+              <div className="flex flex-col items-center gap-6 w-full mb-12">
+                {navLinks.map((link, idx) => (
+                  <motion.a
+                    key={link.name}
+                    href={link.href}
+                    onClick={() => setIsMenuOpen(false)}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.2 + idx * 0.1 }}
+                    className="text-lg xs:text-xl font-black tracking-[0.12em] text-black hover:text-[#D32F2F] transition-all duration-300 uppercase text-center"
+                  >
+                    {link.name}
+                  </motion.a>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+    </section>
+  )
+}
