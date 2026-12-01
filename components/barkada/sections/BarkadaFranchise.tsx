@@ -206,8 +206,9 @@ export default function BarkadaFranchise() {
             variants={fadeUp}
             custom={0}
             className="text-4xl md:text-5xl font-[1000] tracking-tighter uppercase italic text-center mb-16"
+            style={{ color: '#000000' }}
           >
-            Simple <span className="text-[#D32F2F]">Steps</span> to Book
+            Simple <span style={{ color: '#D32F2F' }}>Steps</span> to Book
           </motion.h3>
 
           {/* Desktop */}
