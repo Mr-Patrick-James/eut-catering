@@ -1,12 +1,10 @@
 "use client"
 
 import React, { useState } from 'react'
-import Image from 'next/image'
 import { motion } from 'framer-motion'
 import { 
   Plus, Edit2, Search, Filter, 
-  MoreVertical, Eye, ArrowUpDown, ChevronRight,
-  Pizza, X, Ban, CheckCircle, Calculator, DollarSign, FolderTree
+  Package, Ban, CheckCircle, Calculator, DollarSign, FolderTree
 } from 'lucide-react'
 
 import AddMenuItemModal from '@/components/admin/AddMenuItemModal'
@@ -15,30 +13,38 @@ import StatusChangeModal from '@/components/admin/StatusChangeModal'
 import PriceBumpModal from '@/components/admin/PriceBumpModal'
 import CategoryManagerModal from '@/components/admin/CategoryManagerModal'
 
-// Sample data structure from your fullMenu
-const initialMenu = [
-  { id: 1, category: "Signature Pizza", name: "TRUFFLE MUSHROOM", price: 649, status: "Active", image: "/barkada/assets/pizza4.svg" },
-  { id: 2, category: "Signature Pizza", name: "GARDEN FRESH", price: 489, status: "Active", image: "/barkada/assets/pizza1.svg" },
-  { id: 3, category: "Signature Pizza", name: "CLASSIC MARGHERITA", price: 499, status: "Active", image: "/barkada/assets/pizza1.svg" },
-  { id: 4, category: "Signature Pizza", name: "PEPPERONI FEAST", price: 549, status: "Active", image: "/barkada/assets/pizza2.svg" },
+// EUT CaterEase package catalog
+interface PackageItem {
+  id: number
+  category: string
+  name: string
+  price: number
+  status: string
+}
+
+const initialPackages: PackageItem[] = [
+  { id: 1, category: "Catering Package", name: "INTIMATE PACKAGE", price: 15000, status: "Active" },
+  { id: 2, category: "Catering Package", name: "SOCIAL PACKAGE", price: 25000, status: "Active" },
+  { id: 3, category: "Catering Package", name: "GRAND PACKAGE", price: 45000, status: "Active" },
+  { id: 4, category: "Catering Package", name: "CORPORATE PACKAGE", price: 35000, status: "Active" },
 ]
 
 export default function MenuOrganizer() {
-  const [menu, setMenu] = useState(initialMenu)
+  const [menu] = useState(initialPackages)
   const [searchTerm, setSearchTerm] = useState("")
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false)
   const [isPriceModalOpen, setIsPriceModalOpen] = useState(false)
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false)
-  const [selectedItem, setSelectedItem] = useState<any>(null)
+  const [selectedItem, setSelectedItem] = useState<PackageItem | null>(null)
 
-  const handleEdit = (item: any) => {
+  const handleEdit = (item: PackageItem) => {
     setSelectedItem(item)
     setIsEditModalOpen(true)
   }
 
-  const handleStatusChangeClick = (item: any) => {
+  const handleStatusChangeClick = (item: PackageItem) => {
     setSelectedItem(item)
     setIsStatusModalOpen(true)
   }
@@ -57,7 +63,7 @@ export default function MenuOrganizer() {
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-black/20" size={18} />
               <input 
                 type="text"
-                placeholder="SEARCH MENU ITEMS..."
+                placeholder="SEARCH PACKAGES..."
                 className="w-full bg-[#F9F9F9] border-2 border-black/5 p-3 pl-12 text-[10px] font-black tracking-widest focus:border-black focus:outline-none transition-all uppercase"
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -71,7 +77,7 @@ export default function MenuOrganizer() {
             onClick={() => setIsAddModalOpen(true)}
             className="w-full lg:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-[#D32F2F] text-white font-[1000] text-[10px] tracking-[0.2em] uppercase hover:bg-black transition-all shadow-[4px_4px_0px_0px_#FFD54F] active:shadow-none active:translate-x-1 active:translate-y-1"
           >
-            <Plus size={16} strokeWidth={3} /> Add New Item
+            <Plus size={16} strokeWidth={3} /> Add Package
           </button>
         </div>
 
@@ -81,7 +87,7 @@ export default function MenuOrganizer() {
           <table className="w-full text-left border-collapse">
             <thead className="bg-[#F9F9F9] border-b-2 border-black">
               <tr>
-                <th className="p-6 text-[10px] font-black tracking-widest text-black/40 uppercase">Item</th>
+                <th className="p-6 text-[10px] font-black tracking-widest text-black/40 uppercase">Package</th>
                 <th className="p-6 text-[10px] font-black tracking-widest text-black/40 uppercase hidden md:table-cell">Category</th>
                 <th className="p-6 text-[10px] font-black tracking-widest text-black/40 uppercase">Price</th>
                 <th className="p-6 text-[10px] font-black tracking-widest text-black/40 uppercase hidden sm:table-cell">Status</th>
@@ -89,12 +95,14 @@ export default function MenuOrganizer() {
               </tr>
             </thead>
             <tbody className="divide-y-2 divide-black/5">
-              {menu.map((item) => (
+              {menu
+                .filter(item => item.name.toLowerCase().includes(searchTerm.toLowerCase()))
+                .map((item) => (
                 <tr key={item.id} className="hover:bg-[#FFD54F]/5 transition-colors group">
                   <td className="p-6">
                     <div className="flex items-center gap-4">
-                      <div className="relative w-12 h-12 border-2 border-black/10 bg-slate-50 group-hover:border-[#D32F2F] transition-colors p-1">
-                        <Image src={item.image} alt={item.name} fill className="object-contain" />
+                      <div className="w-12 h-12 border-2 border-black/10 bg-slate-50 group-hover:border-[#D32F2F] transition-colors flex items-center justify-center">
+                        <Package size={22} className="text-black/40" />
                       </div>
                       <span className="font-[1000] text-sm tracking-tight italic uppercase">{item.name}</span>
                     </div>
@@ -103,7 +111,7 @@ export default function MenuOrganizer() {
                     <span className="text-[10px] font-black tracking-widest text-black/60 uppercase">{item.category}</span>
                   </td>
                   <td className="p-6">
-                    <span className="font-[1000] text-sm">₱{item.price}</span>
+                    <span className="font-[1000] text-sm">₱{item.price.toLocaleString()}</span>
                   </td>
                   <td className="p-6 hidden sm:table-cell">
                     <span className={`px-3 py-1 text-[8px] font-black tracking-widest uppercase border rounded-full ${item.status === 'Active' ? 'bg-green-100 text-green-700 border-green-200' : 'bg-red-100 text-red-700 border-red-200'}`}>
@@ -136,34 +144,30 @@ export default function MenuOrganizer() {
         {/* 3. CATEGORY MANAGER (Side-Scroll or Grid) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
           <div className="bg-black text-white p-8 border-2 border-black relative overflow-hidden group">
-          <div className="relative z-10 flex flex-col h-full justify-between">
-            <div>
-              <h4 className="text-xl font-[1000] tracking-tighter uppercase italic mb-4">Category Controls</h4>
-              <div className="max-h-[140px] overflow-y-auto pr-2 custom-scrollbar flex flex-wrap gap-2 mb-8">
-                {["Signature Pizza", "Sides", "Drinks", "Desserts"].map(cat => (
-                  <div key={cat} className="px-3 py-1 bg-white/10 border border-white/20 text-[10px] font-black uppercase">
-                    {cat}
-                  </div>
-                ))}
+            <div className="relative z-10 flex flex-col h-full justify-between">
+              <div>
+                <h4 className="text-xl font-[1000] tracking-tighter uppercase italic mb-4">Category Controls</h4>
+                <div className="max-h-[140px] overflow-y-auto pr-2 custom-scrollbar flex flex-wrap gap-2 mb-8">
+                  {["Catering Package", "Event Add-ons", "Special Packages"].map(cat => (
+                    <div key={cat} className="px-3 py-1 bg-white/10 border border-white/20 text-[10px] font-black uppercase">
+                      {cat}
+                    </div>
+                  ))}
+                </div>
               </div>
+              <button 
+                onClick={() => setIsCategoryModalOpen(true)}
+                className="w-full bg-white text-black py-4 font-black text-[10px] tracking-widest uppercase hover:bg-[#FFD54F] transition-all flex items-center justify-center gap-3"
+              >
+                <FolderTree size={14} /> Configure Categories
+              </button>
             </div>
-            <button 
-              onClick={() => setIsCategoryModalOpen(true)}
-              className="w-full bg-white text-black py-4 font-black text-[10px] tracking-widest uppercase hover:bg-[#FFD54F] transition-all flex items-center justify-center gap-3"
-            >
-              <FolderTree size={14} /> Configure Categories
-            </button>
           </div>
-          {/* Abstract Crust background deco */}
-          <div className="absolute bottom-[-20px] right-[-20px] opacity-[0.05] rotate-12 transition-transform group-hover:scale-110">
-             <Pizza size={180} />
-          </div>
-        </div>
 
           <div className="bg-[#FFD54F] text-black p-8 border-2 border-black shadow-[8px_8px_0px_0px_#000] relative overflow-hidden group">
             <div className="relative z-10">
               <h4 className="text-xl font-[1000] tracking-tighter uppercase italic mb-2">Global Price Bump</h4>
-              <p className="text-[10px] font-black uppercase opacity-60 mb-6">Instantly adjust all menu prices across the ecosystem</p>
+              <p className="text-[10px] font-black uppercase opacity-60 mb-6">Instantly adjust all package pricing across the system</p>
               <button 
                 onClick={() => setIsPriceModalOpen(true)}
                 className="w-full bg-black text-white py-4 font-black text-[10px] tracking-widest uppercase hover:bg-[#D32F2F] transition-all flex items-center justify-center gap-3"
