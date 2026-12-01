@@ -185,23 +185,43 @@ export default function BarkadaHero() {
 
       {/* 2. MAIN HERO CONTENT (Always rendered, but initially hidden by Splash) */}
       <div className="relative w-full h-full min-h-screen">
+
+        {/* ── FIXED TOP NAV BAR ── */}
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: showIntro ? 0 : 1, y: showIntro ? -20 : 0 }}
+          transition={{ delay: 0.3, duration: 0.8 }}
+          className="fixed top-0 left-0 w-full z-[70] flex items-center justify-between px-6 md:px-12 py-4 pointer-events-none"
+        >
+          {/* Logo — text based since no EUT logo file yet */}
+          <div className="pointer-events-auto cursor-pointer">
+            <span className="text-xl md:text-2xl font-black tracking-tighter text-black">
+              EUT <span className="text-[#D32F2F]">CaterEase</span>
+            </span>
+          </div>
+
+          {/* Login / Sign Up */}
+          <div className="flex items-center gap-3 pointer-events-auto">
+            <a
+              href="/auth/login"
+              className="px-5 py-2 text-[11px] font-black tracking-[0.2em] uppercase text-black bg-white border-2 border-black hover:bg-black hover:text-white transition-all duration-200 shadow-sm"
+            >
+              LOG IN
+            </a>
+            <a
+              href="/auth/login"
+              className="px-5 py-2 text-[11px] font-black tracking-[0.2em] uppercase bg-[#D32F2F] text-white border-2 border-[#D32F2F] hover:bg-black hover:border-black transition-all duration-200"
+            >
+              SIGN UP
+            </a>
+          </div>
+        </motion.div>
         <nav className="absolute top-0 right-0 h-full w-full md:w-[700px] z-50 flex flex-col items-center md:items-end px-6 md:pr-12 pointer-events-none">
           {/* Header Area (Logo & Menu Button) */}
           <div className="absolute top-0 left-0 w-full z-[100] flex justify-between items-center px-6 sm:px-10 py-6 md:py-0 md:contents">
-            <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: showIntro ? 0 : 1, y: showIntro ? -20 : 0 }}
-              transition={{ delay: 0.2, duration: 0.8 }}
-              className="relative w-20 h-20 sm:w-24 sm:h-24 md:w-32 md:h-32 md:mt-6 md:mr-10 pointer-events-auto cursor-pointer flex justify-end"
-            >
-              <Image
-                src="/shared/logos/barkadalogo.svg"
-                alt="EUT CaterEase Logo"
-                fill
-                sizes="(max-width: 768px) 100vw, 128px"
-                className="object-contain"
-              />
-            </motion.div>
+            <div className="md:hidden relative w-20 h-20 sm:w-24 sm:h-24 pointer-events-auto cursor-pointer flex justify-start">
+              {/* Logo shown only on mobile here — desktop uses fixed top nav */}
+            </div>
 
             <motion.button
               initial={{ opacity: 0, x: 20 }}
@@ -219,7 +239,7 @@ export default function BarkadaHero() {
             </motion.button>
           </div>
 
-          <div className="flex-1 flex flex-col justify-center items-center md:items-end w-full pointer-events-auto">
+          <div className="flex-1 flex flex-col justify-center items-center md:items-end w-full pointer-events-auto pt-24">
             <div className="relative md:mr-20 flex flex-col items-center md:items-end w-full h-auto md:h-auto px-4 sm:px-8">
               <div className="mb-4 md:mb-8 space-y-1 md:space-y-2 text-center md:text-right">
                 <motion.h1
@@ -316,22 +336,6 @@ export default function BarkadaHero() {
           transition={{ delay: 1.5, duration: 0.8 }}
           className="hidden md:flex fixed right-8 top-1/2 -translate-y-1/2 flex-col items-center gap-8 z-[60]"
         >
-          {/* Auth buttons — stacked vertically above the line */}
-          <a
-            href="/auth/login"
-            className="writing-mode-vertical text-[9px] font-black tracking-[0.25em] uppercase text-black/50 hover:text-black border border-black/20 hover:border-black px-2 py-3 transition-all duration-200 hover:bg-black hover:text-white"
-            style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
-          >
-            LOG IN
-          </a>
-          <a
-            href="/auth/login"
-            className="text-[9px] font-black tracking-[0.25em] uppercase bg-[#D32F2F] text-white px-2 py-3 hover:bg-black transition-all duration-200"
-            style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
-          >
-            SIGN UP
-          </a>
-
           <div className="w-[1px] h-12 bg-gradient-to-t from-black/20 to-transparent" />
           {[
             {
