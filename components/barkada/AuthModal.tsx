@@ -160,6 +160,14 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
                   {isLogin ? 'Sign Up' : 'Log In'}
                 </button>
               </p>
+              {isLogin && (
+                <a
+                  href="/admin/dashboard"
+                  className="block mt-3 text-[9px] font-black tracking-widest uppercase text-black/20 hover:text-black transition-colors"
+                >
+                  Admin? Go to Admin Panel →
+                </a>
+              )}
             </div>
 
           </div>
