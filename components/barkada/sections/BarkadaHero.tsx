@@ -203,27 +203,6 @@ export default function BarkadaHero() {
               />
             </motion.div>
 
-            {/* Login / Sign Up — desktop */}
-            <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: showIntro ? 0 : 1, y: showIntro ? -20 : 0 }}
-              transition={{ delay: 0.5, duration: 0.8 }}
-              className="hidden md:flex items-center gap-3 md:mt-8 pointer-events-auto"
-            >
-              <a
-                href="/auth/login"
-                className="px-5 py-2 text-[11px] font-black tracking-[0.2em] uppercase text-black border-2 border-black hover:bg-black hover:text-white transition-all duration-200"
-              >
-                LOG IN
-              </a>
-              <a
-                href="/auth/login"
-                className="px-5 py-2 text-[11px] font-black tracking-[0.2em] uppercase bg-[#D32F2F] text-white border-2 border-[#D32F2F] hover:bg-black hover:border-black transition-all duration-200"
-              >
-                SIGN UP
-              </a>
-            </motion.div>
-
             <motion.button
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: showIntro ? 0 : 1, x: showIntro ? 20 : 0 }}
@@ -337,6 +316,22 @@ export default function BarkadaHero() {
           transition={{ delay: 1.5, duration: 0.8 }}
           className="hidden md:flex fixed right-8 top-1/2 -translate-y-1/2 flex-col items-center gap-8 z-[60]"
         >
+          {/* Auth buttons — stacked vertically above the line */}
+          <a
+            href="/auth/login"
+            className="writing-mode-vertical text-[9px] font-black tracking-[0.25em] uppercase text-black/50 hover:text-black border border-black/20 hover:border-black px-2 py-3 transition-all duration-200 hover:bg-black hover:text-white"
+            style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
+          >
+            LOG IN
+          </a>
+          <a
+            href="/auth/login"
+            className="text-[9px] font-black tracking-[0.25em] uppercase bg-[#D32F2F] text-white px-2 py-3 hover:bg-black transition-all duration-200"
+            style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
+          >
+            SIGN UP
+          </a>
+
           <div className="w-[1px] h-12 bg-gradient-to-t from-black/20 to-transparent" />
           {[
             {
