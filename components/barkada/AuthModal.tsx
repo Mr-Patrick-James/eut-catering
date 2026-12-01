@@ -1,7 +1,6 @@
 "use client"
 
 import React, { useState } from 'react'
-import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Lock, Mail, ArrowRight, X, User } from 'lucide-react'
 
@@ -11,9 +10,46 @@ interface AuthModalProps {
   onSwitch: (mode: 'login' | 'signup') => void
 }
 
+const CREDENTIALS: Record<string, { password: string; role: string; name: string }> = {
+  admin: { password: 'admin123', role: 'Admin', name: 'Administrator' },
+  user:  { password: 'user123',  role: 'User',  name: 'Staff User' },
+}
+
 export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
-  const [hovered, setHovered] = useState(false)
+  const [hovered, setHovered]   = useState(false)
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [name, setName]         = useState('')
+  const [confirmPw, setConfirm] = useState('')
+  const [error, setError]       = useState('')
   const isLogin = mode === 'login'
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    setError('')
+
+    if (isLogin) {
+      const cred = CREDENTIALS[username.toLowerCase()]
+      if (cred && cred.password === password) {
+        const user = { username: username.toLowerCase(), role: cred.role, name: cred.name }
+        localStorage.setItem('eut_user', JSON.stringify(user))
+        onClose()
+        window.location.href = '/admin/dashboard'
+      } else {
+        setError('Invalid username or password.')
+      }
+    } else {
+      // Sign up — basic validation
+      if (!name.trim()) { setError('Please enter your full name.'); return }
+      if (!username.trim()) { setError('Please enter a username.'); return }
+      if (password.length < 6) { setError('Password must be at least 6 characters.'); return }
+      if (password !== confirmPw) { setError('Passwords do not match.'); return }
+      // For now just show success (no backend)
+      setError('')
+      alert('Account created! You can now log in.')
+      onSwitch('login')
+    }
+  }
 
   return (
     <AnimatePresence>
@@ -39,7 +75,7 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
 
           <div className="relative bg-white border-2 border-black p-8 md:p-10">
 
-            {/* Close button */}
+            {/* Close */}
             <button
               onClick={onClose}
               className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center border-2 border-black hover:bg-black hover:text-white transition-all duration-200"
@@ -66,39 +102,45 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
             </div>
 
             {/* Form */}
-            <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
+            <form className="space-y-5" onSubmit={handleSubmit}>
 
-              {/* Name field — signup only */}
+              {/* Full name — signup only */}
               {!isLogin && (
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-black tracking-widest text-black/40 uppercase ml-1">Full Name</label>
                   <div className="relative">
-                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#D32F2F]">
-                      <User size={15} strokeWidth={3} />
-                    </div>
+                    <User size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#D32F2F]" strokeWidth={3} />
                     <input
                       type="text"
+                      value={name}
+                      onChange={e => { setName(e.target.value); setError('') }}
                       placeholder="Juan dela Cruz"
                       className="w-full bg-[#F9F9F9] border-2 border-black/10 p-3.5 pl-11 text-xs font-semibold placeholder:text-black/20 focus:border-[#D32F2F] focus:outline-none transition-colors"
+                      required
                     />
                   </div>
                 </div>
               )}
 
+              {/* Username */}
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black tracking-widest text-black/40 uppercase ml-1">Email Address</label>
+                <label className="text-[10px] font-black tracking-widest text-black/40 uppercase ml-1">
+                  {isLogin ? 'Username' : 'Username'}
+                </label>
                 <div className="relative">
-                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#D32F2F]">
-                    <Mail size={15} strokeWidth={3} />
-                  </div>
+                  <Mail size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#D32F2F]" strokeWidth={3} />
                   <input
-                    type="email"
-                    placeholder="juan@example.com"
+                    type="text"
+                    value={username}
+                    onChange={e => { setUsername(e.target.value); setError('') }}
+                    placeholder={isLogin ? 'admin or user' : 'Choose a username'}
                     className="w-full bg-[#F9F9F9] border-2 border-black/10 p-3.5 pl-11 text-xs font-semibold placeholder:text-black/20 focus:border-[#D32F2F] focus:outline-none transition-colors"
+                    required
                   />
                 </div>
               </div>
 
+              {/* Password */}
               <div className="space-y-1.5">
                 <div className="flex justify-between items-center px-1">
                   <label className="text-[10px] font-black tracking-widest text-black/40 uppercase">Password</label>
@@ -107,13 +149,14 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
                   )}
                 </div>
                 <div className="relative">
-                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#D32F2F]">
-                    <Lock size={15} strokeWidth={3} />
-                  </div>
+                  <Lock size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#D32F2F]" strokeWidth={3} />
                   <input
                     type="password"
+                    value={password}
+                    onChange={e => { setPassword(e.target.value); setError('') }}
                     placeholder="••••••••"
                     className="w-full bg-[#F9F9F9] border-2 border-black/10 p-3.5 pl-11 text-xs font-semibold focus:border-[#D32F2F] focus:outline-none transition-colors"
+                    required
                   />
                 </div>
               </div>
@@ -123,16 +166,22 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-black tracking-widest text-black/40 uppercase ml-1">Confirm Password</label>
                   <div className="relative">
-                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#D32F2F]">
-                      <Lock size={15} strokeWidth={3} />
-                    </div>
+                    <Lock size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#D32F2F]" strokeWidth={3} />
                     <input
                       type="password"
+                      value={confirmPw}
+                      onChange={e => { setConfirm(e.target.value); setError('') }}
                       placeholder="••••••••"
                       className="w-full bg-[#F9F9F9] border-2 border-black/10 p-3.5 pl-11 text-xs font-semibold focus:border-[#D32F2F] focus:outline-none transition-colors"
+                      required
                     />
                   </div>
                 </div>
+              )}
+
+              {/* Error */}
+              {error && (
+                <p className="text-[10px] font-black text-[#D32F2F] uppercase tracking-widest">{error}</p>
               )}
 
               {/* Submit */}
@@ -154,20 +203,12 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
               <p className="text-[10px] font-black text-black/30 tracking-[0.15em] uppercase">
                 {isLogin ? "Don't have an account? " : 'Already have an account? '}
                 <button
-                  onClick={() => onSwitch(isLogin ? 'signup' : 'login')}
+                  onClick={() => { onSwitch(isLogin ? 'signup' : 'login'); setError('') }}
                   className="text-[#D32F2F] hover:underline"
                 >
                   {isLogin ? 'Sign Up' : 'Log In'}
                 </button>
               </p>
-              {isLogin && (
-                <a
-                  href="/admin/dashboard"
-                  className="block mt-3 text-[9px] font-black tracking-widest uppercase text-black/20 hover:text-black transition-colors"
-                >
-                  Admin? Go to Admin Panel →
-                </a>
-              )}
             </div>
 
           </div>
