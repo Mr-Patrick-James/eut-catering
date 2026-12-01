@@ -126,17 +126,17 @@ export default function CateringReservationInquiry() {
             {
               icon: <Mail size={16} className="text-white" />,
               label: 'Email',
-              value: 'events@eutcaterease.com',
+              value: 'eutsnackhouse@gmail.com',
             },
             {
               icon: <Phone size={16} className="text-white" />,
               label: 'Phone',
-              value: '+63 917 456 7890',
+              value: '+63 960 606 7079',
             },
             {
               icon: <MapPin size={16} className="text-white" />,
               label: 'Address',
-              value: 'Quezon City, Metro Manila',
+              value: 'Basa St, Naujan, 5204 Oriental Mindoro',
             },
           ].map((item, i) => (
             <div key={i} className="flex items-center gap-4">

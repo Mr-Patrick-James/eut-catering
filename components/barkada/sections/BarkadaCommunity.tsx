@@ -178,7 +178,7 @@ export default function BarkadaCommunity() {
             </div>
             <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
               <a
-                href="https://facebook.com"
+                href="https://www.facebook.com/profile.php?id=61553902061250"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-10 py-5 bg-[#D32F2F] text-white font-black tracking-[0.2em] text-xs uppercase hover:bg-white hover:text-black transition-all duration-300 text-center"
@@ -186,7 +186,7 @@ export default function BarkadaCommunity() {
                 FOLLOW ON FACEBOOK
               </a>
               <a
-                href="https://facebook.com"
+                href="https://www.facebook.com/profile.php?id=61553902061250"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-10 py-5 bg-transparent border-2 border-white/20 text-white font-black tracking-[0.2em] text-xs uppercase hover:border-[#FFD54F] hover:text-[#FFD54F] transition-all duration-300 text-center"

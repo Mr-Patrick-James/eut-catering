@@ -129,7 +129,7 @@ export default function BarkadaLocation() {
                 </div>
                 <div>
                   <p className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-1">Phone</p>
-                  <p className="text-sm font-bold text-black">+63 917 456 7890</p>
+                  <p className="text-sm font-bold text-black">+63 960 606 7079</p>
                 </div>
               </div>
 
@@ -141,7 +141,7 @@ export default function BarkadaLocation() {
                 </div>
                 <div>
                   <p className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-1">Email</p>
-                  <p className="text-sm font-bold text-black">events@eutcaterease.com</p>
+                  <p className="text-sm font-bold text-black">eutsnackhouse@gmail.com</p>
                 </div>
               </div>
             </div>

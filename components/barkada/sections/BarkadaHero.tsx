@@ -221,7 +221,7 @@ export default function BarkadaHero() {
             </button>
           </div>
         </motion.div>
-        <nav className="absolute top-0 right-0 h-full w-full md:w-[700px] z-50 flex flex-col items-center md:items-end px-6 md:pr-12 pointer-events-none">
+        <nav className="absolute top-0 right-0 h-full w-full md:w-[700px] z-50 flex flex-col items-center md:items-end px-6 md:pr-12 pointer-events-none [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
           {/* Header Area (Logo & Menu Button) */}
           <div className="absolute top-0 left-0 w-full z-[100] flex justify-between items-center px-6 sm:px-10 py-6 md:py-0 md:contents">
             <div className="md:hidden relative w-20 h-20 sm:w-24 sm:h-24 pointer-events-auto cursor-pointer flex justify-start">
@@ -304,7 +304,7 @@ export default function BarkadaHero() {
                 ))}
               </div>
 
-              <div className="flex-1 md:hidden" />
+              <div className="h-6 md:hidden" />
 
               <div className="flex flex-col items-center md:items-end w-full mt-4 md:mt-6">
                 <motion.a
@@ -348,7 +348,7 @@ export default function BarkadaHero() {
                 <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
                 </svg>
-              ), href: 'https://facebook.com'
+              ), href: 'https://www.facebook.com/profile.php?id=61553902061250'
             },
             {
               name: 'Instagram', icon: (
