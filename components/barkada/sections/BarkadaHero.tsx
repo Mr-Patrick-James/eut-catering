@@ -185,14 +185,14 @@ export default function BarkadaHero() {
 
       {/* 2. MAIN HERO CONTENT (Always rendered, but initially hidden by Splash) */}
       <div className="relative w-full h-full min-h-screen">
-        <nav className="absolute top-0 left-0 h-full w-full md:w-[700px] z-50 flex flex-col items-center md:items-start px-6 md:pl-12 pointer-events-none">
+        <nav className="absolute top-0 right-0 h-full w-full md:w-[700px] z-50 flex flex-col items-center md:items-end px-6 md:pr-12 pointer-events-none">
           {/* Header Area (Logo & Menu Button) */}
           <div className="absolute top-0 left-0 w-full z-[100] flex justify-between items-center px-6 sm:px-10 py-6 md:py-0 md:contents">
             <motion.div
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: showIntro ? 0 : 1, y: showIntro ? -20 : 0 }}
               transition={{ delay: 0.2, duration: 0.8 }}
-              className="relative w-20 h-20 sm:w-24 sm:h-24 md:w-32 md:h-32 md:mt-6 md:ml-10 pointer-events-auto cursor-pointer flex justify-start"
+              className="relative w-20 h-20 sm:w-24 sm:h-24 md:w-32 md:h-32 md:mt-6 md:mr-10 pointer-events-auto cursor-pointer flex justify-end"
             >
               <Image
                 src="/shared/logos/barkadalogo.svg"
@@ -219,9 +219,9 @@ export default function BarkadaHero() {
             </motion.button>
           </div>
 
-          <div className="flex-1 flex flex-col justify-center items-center md:items-start w-full pointer-events-auto">
-            <div className="relative md:ml-20 flex flex-col items-center md:items-start w-full h-auto md:h-auto px-4 sm:px-8">
-              <div className="mb-4 md:mb-8 space-y-1 md:space-y-2 text-center md:text-left">
+          <div className="flex-1 flex flex-col justify-center items-center md:items-end w-full pointer-events-auto">
+            <div className="relative md:mr-20 flex flex-col items-center md:items-end w-full h-auto md:h-auto px-4 sm:px-8">
+              <div className="mb-4 md:mb-8 space-y-1 md:space-y-2 text-center md:text-right">
                 <motion.h1
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: showIntro ? 0 : 1, y: showIntro ? 30 : 0 }}
@@ -250,7 +250,7 @@ export default function BarkadaHero() {
 
               <div className="h-8 md:hidden" />
 
-              <div className="hidden md:flex flex-col items-start gap-4 md:gap-3 w-full">
+              <div className="hidden md:flex flex-col items-end gap-4 md:gap-3 w-full">
                 {navLinks.map((link, idx) => (
                   <motion.a
                     key={link.name}
@@ -258,7 +258,7 @@ export default function BarkadaHero() {
                     initial={{ opacity: 0, x: 50 }}
                     animate={{ opacity: showIntro ? 0 : 1, x: showIntro ? 50 : 0 }}
                     transition={{ delay: 0.4 + idx * 0.1, duration: 0.6 }}
-                    className="group relative flex flex-col items-start"
+                    className="group relative flex flex-col items-end"
                   >
                     <span className="text-xs md:text-lg font-black tracking-[0.2em] text-black hover:text-[#D32F2F] transition-all duration-300 uppercase">
                       {link.name}
@@ -281,7 +281,7 @@ export default function BarkadaHero() {
 
               <div className="flex-1 md:hidden" />
 
-              <div className="flex flex-col items-center md:items-start w-full mt-4 md:mt-6">
+              <div className="flex flex-col items-center md:items-end w-full mt-4 md:mt-6">
                 <motion.a
                   href="#book-now"
                   initial={{ opacity: 0, y: 20 }}
@@ -314,7 +314,7 @@ export default function BarkadaHero() {
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: showIntro ? 0 : 1, x: showIntro ? -20 : 0 }}
           transition={{ delay: 1.5, duration: 0.8 }}
-          className="hidden md:flex fixed left-8 top-1/2 -translate-y-1/2 flex-col items-center gap-8 z-[60]"
+          className="hidden md:flex fixed right-8 top-1/2 -translate-y-1/2 flex-col items-center gap-8 z-[60]"
         >
           <div className="w-[1px] h-12 bg-gradient-to-t from-black/20 to-transparent" />
           {[
@@ -345,7 +345,7 @@ export default function BarkadaHero() {
               href={social.href}
               target="_blank"
               rel="noopener noreferrer"
-              whileHover={{ x: 5, color: '#D32F2F' }}
+              whileHover={{ x: -5, color: '#D32F2F' }}
               className="text-black/40 hover:text-black transition-colors relative group"
             >
               {social.icon}
@@ -356,10 +356,10 @@ export default function BarkadaHero() {
 
         {/* Unified Background */}
         <motion.div
-          initial={{ opacity: 0, x: 150 }}
-          animate={{ opacity: showIntro ? 0 : 1, x: showIntro ? 150 : 0 }}
+          initial={{ opacity: 0, x: -150 }}
+          animate={{ opacity: showIntro ? 0 : 1, x: showIntro ? -150 : 0 }}
           transition={{ duration: 1.5, delay: 0.5, ease: "easeOut" }}
-          className="hidden md:block absolute top-0 right-0 w-[55%] h-full z-0"
+          className="hidden md:block absolute top-0 left-0 w-[55%] h-full z-0"
         >
           <Image
             src="/eut/assets/eut-hero-bg.jpg"
@@ -370,7 +370,7 @@ export default function BarkadaHero() {
             priority
           />
           {/* Gradient fade to white on the left edge so it blends with the text side */}
-          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/40 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-l from-white via-white/40 to-transparent pointer-events-none" />
         </motion.div>
 
         {/* Floating Ingredients (Spread across screen) */}
