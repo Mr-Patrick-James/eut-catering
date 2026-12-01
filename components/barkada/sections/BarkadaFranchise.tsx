@@ -1,199 +1,440 @@
 "use client"
 
 import React from 'react'
-import Image from 'next/image'
-import { motion, useScroll, useTransform } from 'framer-motion'
-import { Landmark, TrendingUp, Store, ArrowRight, MapPin } from 'lucide-react'
+import { motion, Variants } from 'framer-motion'
+import { ArrowRight, ChevronDown } from 'lucide-react'
 import Link from 'next/link'
-import FloatingIngredients from './FloatingIngredients'
 
-// Catering Packages: three tiers based on event scale
-const tiers = [
-  { 
-    name: "INTIMATE", 
-    desc: "Perfect for birthdays, anniversaries, and small family gatherings up to 50 guests.", 
-    space: "Up to 50 pax", 
-    icon: Landmark 
+// ─── Package Data ─────────────────────────────────────────────────────────────
+const packages = [
+  {
+    id: "intimate",
+    name: "INTIMATE",
+    tagline: "Small moments, big memories.",
+    capacity: "Up to 50 pax",
+    bg: "bg-[#FFFDF7]",
+    bar: "bg-[#FFD54F]",
+    barLabel: "text-black",
+    shadow: "hover:shadow-[8px_8px_0px_0px_#000]",
   },
-  { 
-    name: "SOCIAL", 
-    desc: "Ideal for debuts, reunions, and medium-scale celebrations up to 150 guests.", 
-    space: "Up to 150 pax", 
-    icon: Store 
+  {
+    id: "social",
+    name: "SOCIAL",
+    tagline: "Gather your circle, we'll handle the rest.",
+    capacity: "Up to 150 pax",
+    bg: "bg-[#FFF5F5]",
+    bar: "bg-[#D32F2F]",
+    barLabel: "text-white",
+    shadow: "hover:shadow-[8px_8px_0px_0px_#D32F2F]",
   },
-  { 
-    name: "GRAND", 
-    desc: "Full-scale catering for weddings, corporate events, and large gatherings.", 
-    space: "150+ pax", 
-    icon: TrendingUp 
+  {
+    id: "grand",
+    name: "GRAND",
+    tagline: "Full-scale catering for your biggest day.",
+    capacity: "150 – 300 pax",
+    bg: "bg-[#F9F9F9]",
+    bar: "bg-black",
+    barLabel: "text-white",
+    shadow: "hover:shadow-[8px_8px_0px_0px_#D32F2F]",
+  },
+  {
+    id: "corporate",
+    name: "CORPORATE",
+    tagline: "Professional service, flawless execution.",
+    capacity: "300+ pax",
+    bg: "bg-[#F5F5F5]",
+    bar: "bg-black",
+    barLabel: "text-white",
+    shadow: "hover:shadow-[8px_8px_0px_0px_#FFD54F]",
   },
 ]
 
+// ─── Booking Steps ─────────────────────────────────────────────────────────────
+const steps = [
+  {
+    title: "Browse Packages",
+    desc: "Explore our four tiers and choose the one that fits your event size and style.",
+  },
+  {
+    title: "Submit Request",
+    desc: "Fill in your event details, preferred date, and selected package online.",
+  },
+  {
+    title: "Await Confirmation",
+    desc: "Our team reviews your request and confirms availability within 24 hours.",
+  },
+  {
+    title: "Pay & Secure",
+    desc: "Pay the down payment at EUT Catering to lock in your slot.",
+  },
+]
+
+// ─── Variants ─────────────────────────────────────────────────────────────────
+const fadeUp: Variants = {
+  hidden: { opacity: 0, y: 32 },
+  visible: (i: number = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.55, ease: "easeOut", delay: i * 0.08 },
+  }),
+}
+
+const fadeIn: Variants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.6 } },
+}
+
+// ─── Component ────────────────────────────────────────────────────────────────
 export default function BarkadaFranchise() {
-  const { scrollYProgress } = useScroll();
-  const yBlueprint = useTransform(scrollYProgress, [0, 1], [0, -100]);
-
   return (
-    <section id="the-packages" className="relative w-full min-h-screen bg-[#FDFDFD] overflow-hidden py-24">
-      
-      {/* 1. LAYER: BLUEPRINT BACKGROUND */}
-      <motion.div 
-        style={{ y: yBlueprint }}
-        className="absolute inset-0 opacity-[0.03] pointer-events-none"
-      >
-        <div className="absolute inset-0 bg-[radial-gradient(#000_1px,transparent_1px)] [background-size:40px_40px]" />
-      </motion.div>
+    <section
+      id="the-packages"
+      className="relative w-full bg-white overflow-hidden py-24
+                 bg-[radial-gradient(#00000008_1px,transparent_1px)]
+                 [background-size:32px_32px]"
+    >
+      <div className="container mx-auto px-6 md:px-12">
 
-      {/* 2. FILM GRAIN OVERLAY */}
-      <div className="absolute inset-0 pointer-events-none z-10 opacity-[0.03] mix-blend-multiply bg-[url('https://grainy-gradients.vercel.app/noise.svg')]" />
-
-      <div className="container mx-auto px-6 md:px-12 relative z-20">
-        
-        {/* HEADER AREA */}
-        <div className="max-w-4xl mb-24">
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="space-y-6"
+        {/* ── SECTION HEADER ─────────────────────────────────────────────── */}
+        <motion.div
+          className="flex flex-col items-center text-center mb-20"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-80px" }}
+        >
+          <motion.span
+            variants={fadeUp}
+            custom={0}
+            className="inline-block px-5 py-1.5 bg-black text-white text-[11px]
+                       font-black tracking-[0.3em] uppercase rounded-full mb-8"
           >
-            <span className="inline-block px-4 py-1 bg-[#D32F2F] text-white text-xs font-[1000] tracking-[0.3em] uppercase transform -skew-x-12">
-              Catering Options
-            </span>
-            <h2 className="text-6xl md:text-[8rem] font-[1000] text-black tracking-tighter uppercase leading-[0.8] mb-8">
-              PLAN YOUR <br/>
-              <span className="text-[#D32F2F]">EVENT</span>
-            </h2>
-            <p className="max-w-xl text-lg font-bold text-black/60 leading-relaxed italic border-l-4 border-[#FFD54F] pl-6">
-              "Whether it's an intimate birthday or a grand corporate gathering, we have the perfect package for you."
-            </p>
-          </motion.div>
-        </div>
+            OUR PACKAGES
+          </motion.span>
 
-        {/* 3. CATERING PACKAGES (Price-free cards) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-32">
-          {tiers.map((tier, idx) => (
-            <motion.div
-              key={tier.name}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: idx * 0.1 }}
-              whileHover={{ y: -10 }}
-              className="relative bg-white p-10 border-2 border-black shadow-[12px_12px_0px_0px_#000] group flex flex-col"
-            >
-              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-100 transition-opacity">
-                <tier.icon size={48} />
-              </div>
-              
-              <h3 className="text-3xl font-[1000] text-black mb-2 tracking-tighter italic">{tier.name}</h3>
-              <p className="text-[10px] font-black tracking-widest text-[#D32F2F] uppercase mb-6">Package Type</p>
-              
-              <p className="text-sm font-bold text-black/60 mb-8 flex-grow">
-                {tier.desc}
+          <motion.h2
+            variants={fadeUp}
+            custom={1}
+            className="text-7xl md:text-[8rem] font-[1000] tracking-tighter
+                       leading-[0.85] uppercase"
+          >
+            <span className="text-black">PICK YOUR</span>
+            <br />
+            <span className="text-[#D32F2F]">CELEBRATION</span>
+          </motion.h2>
+        </motion.div>
+
+        {/* ── BENTO GRID ─────────────────────────────────────────────────── */}
+        <motion.div
+          className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-24"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-60px" }}
+        >
+          {/* Row 1 — Intimate (left) + Social (right) */}
+          <motion.div
+            variants={fadeUp}
+            custom={0}
+            className={`relative flex flex-col border-2 border-black rounded-none
+                        ${packages[0].bg} ${packages[0].shadow}
+                        transition-shadow duration-300 cursor-pointer overflow-hidden
+                        md:col-span-1`}
+          >
+            <div className={`h-3 w-full ${packages[0].bar}`} />
+            <div className="flex flex-col flex-1 p-8 gap-4">
+              <span className={`text-[10px] font-black tracking-[0.3em] uppercase ${packages[0].barLabel === "text-white" ? "text-[#D32F2F]" : "text-[#A07800]"}`}>
+                Starter Tier
+              </span>
+              <h3 className="text-5xl font-black italic tracking-tighter text-black leading-none">
+                {packages[0].name}
+              </h3>
+              <span className="inline-block self-start px-3 py-1 bg-black text-white
+                               text-[10px] font-black tracking-widest uppercase">
+                {packages[0].capacity}
+              </span>
+              <p className="text-sm font-semibold text-black/50 leading-relaxed flex-1">
+                {packages[0].tagline}
               </p>
-
-              <div className="space-y-4 mb-10">
-                <div className="flex justify-between items-end border-b border-black/10 pb-2">
-                  <span className="text-[10px] font-black text-black/40 uppercase tracking-widest">Capacity</span>
-                  <span className="text-sm font-bold text-black">{tier.space}</span>
-                </div>
-              </div>
-
-              <Link 
+              <Link
                 href="/book"
-                className="h-12 w-full bg-black flex items-center justify-center text-white text-[10px] font-black tracking-[0.3em] group-hover:bg-[#D32F2F] transition-colors uppercase"
+                className="flex items-center justify-center gap-2 h-11 w-full
+                           bg-black text-white text-[10px] font-black tracking-[0.25em]
+                           uppercase hover:bg-[#D32F2F] transition-colors duration-200"
               >
-                BOOK THIS PACKAGE
+                BOOK NOW <ArrowRight size={13} />
               </Link>
-            </motion.div>
-          ))}
-        </div>
+            </div>
+          </motion.div>
 
-        {/* 4. THE PROCESS */}
-        <div className="flex flex-col md:flex-row items-center gap-20">
-          <div className="w-full md:w-1/2 relative h-[400px] md:h-[600px]">
-            <motion.div 
-              initial={{ rotate: -5 }}
-              whileInView={{ rotate: -10 }}
-              className="absolute inset-0 bg-gray-200 border-8 border-white shadow-2xl z-10 overflow-hidden transform -translate-x-4"
-            >
-               <Image src="/eut/assets/eut-process1.jpg" alt="Opening" fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
-            </motion.div>
-            <motion.div 
-              initial={{ rotate: 5 }}
-              whileInView={{ rotate: 8 }}
-              className="absolute inset-10 bg-gray-300 border-8 border-white shadow-2xl z-20 overflow-hidden"
-            >
-               <Image src="/eut/assets/eut-process2.jpg" alt="Training" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />
-            </motion.div>
-          </div>
+          <motion.div
+            variants={fadeUp}
+            custom={1}
+            className={`relative flex flex-col border-2 border-black rounded-none
+                        ${packages[1].bg} ${packages[1].shadow}
+                        transition-shadow duration-300 cursor-pointer overflow-hidden
+                        md:col-span-2`}
+          >
+            <div className={`h-3 w-full ${packages[1].bar}`} />
+            <div className="flex flex-col flex-1 p-8 gap-4">
+              <span className="text-[10px] font-black tracking-[0.3em] uppercase text-[#D32F2F]">
+                Mid Tier
+              </span>
+              <h3 className="text-5xl font-black italic tracking-tighter text-black leading-none">
+                {packages[1].name}
+              </h3>
+              <span className="inline-block self-start px-3 py-1 bg-[#D32F2F] text-white
+                               text-[10px] font-black tracking-widest uppercase">
+                {packages[1].capacity}
+              </span>
+              <p className="text-sm font-semibold text-black/50 leading-relaxed flex-1">
+                {packages[1].tagline}
+              </p>
+              <Link
+                href="/book"
+                className="flex items-center justify-center gap-2 h-11 w-full
+                           bg-[#D32F2F] text-white text-[10px] font-black tracking-[0.25em]
+                           uppercase hover:bg-black transition-colors duration-200"
+              >
+                BOOK NOW <ArrowRight size={13} />
+              </Link>
+            </div>
+          </motion.div>
 
-          <div className="w-full md:w-1/2 space-y-12">
-            <h3 className="text-4xl md:text-5xl font-[1000] text-black tracking-tighter uppercase italic">
-              Simple <span className="text-[#D32F2F]">Steps</span> to Book
-            </h3>
+          {/* Row 2 — Grand (2/3) + Corporate (1/3) */}
+          <motion.div
+            variants={fadeUp}
+            custom={2}
+            className={`relative flex flex-col border-2 border-black rounded-none
+                        ${packages[2].bg} ${packages[2].shadow}
+                        transition-shadow duration-300 cursor-pointer overflow-hidden
+                        md:col-span-2`}
+          >
+            <div className={`h-3 w-full ${packages[2].bar}`} />
+            <div className="flex flex-col flex-1 p-8 gap-4">
+              <span className="text-[10px] font-black tracking-[0.3em] uppercase text-black/40">
+                Premium Tier
+              </span>
+              <h3 className="text-6xl md:text-7xl font-black italic tracking-tighter text-black leading-none">
+                {packages[2].name}
+              </h3>
+              <span className="inline-block self-start px-3 py-1 bg-black text-white
+                               text-[10px] font-black tracking-widest uppercase">
+                {packages[2].capacity}
+              </span>
+              <p className="text-sm font-semibold text-black/50 leading-relaxed flex-1">
+                {packages[2].tagline}
+              </p>
+              <Link
+                href="/book"
+                className="flex items-center justify-center gap-2 h-11 w-full
+                           bg-black text-white text-[10px] font-black tracking-[0.25em]
+                           uppercase hover:bg-[#D32F2F] transition-colors duration-200"
+              >
+                BOOK NOW <ArrowRight size={13} />
+              </Link>
+            </div>
+          </motion.div>
 
-            <div className="space-y-8">
-              {[
-                { title: "Browse Packages", desc: "Explore our catering packages and pick what suits your event." },
-                { title: "Submit Request", desc: "Fill in your event details, preferred date, and package online." },
-                { title: "Await Confirmation", desc: "Our team reviews your request and confirms within 24 hours." },
-                { title: "Pay & Secure", desc: "Visit EUT Catering to pay the down payment and lock in your slot." },
-              ].map((step, i) => (
-                <div key={i} className="flex gap-6 items-start">
-                  <div className="w-12 h-12 rounded-full border-2 border-black flex-shrink-0 flex items-center justify-center text-xl font-[1000] text-black">
-                    {i + 1}
+          <motion.div
+            variants={fadeUp}
+            custom={3}
+            className={`relative flex flex-col border-2 border-black rounded-none
+                        ${packages[3].bg} ${packages[3].shadow}
+                        transition-shadow duration-300 cursor-pointer overflow-hidden
+                        md:col-span-1`}
+          >
+            <div className={`h-3 w-full ${packages[3].bar}`} />
+            <div className="flex flex-col flex-1 p-8 gap-4">
+              <span className="text-[10px] font-black tracking-[0.3em] uppercase text-black/40">
+                Enterprise Tier
+              </span>
+              <h3 className="text-5xl font-black italic tracking-tighter text-black leading-none">
+                {packages[3].name}
+              </h3>
+              <span className="inline-block self-start px-3 py-1 bg-black text-white
+                               text-[10px] font-black tracking-widest uppercase">
+                {packages[3].capacity}
+              </span>
+              <p className="text-sm font-semibold text-black/50 leading-relaxed flex-1">
+                {packages[3].tagline}
+              </p>
+              <Link
+                href="/book"
+                className="flex items-center justify-center gap-2 h-11 w-full
+                           bg-black text-white text-[10px] font-black tracking-[0.25em]
+                           uppercase hover:bg-[#D32F2F] transition-colors duration-200"
+              >
+                BOOK NOW <ArrowRight size={13} />
+              </Link>
+            </div>
+          </motion.div>
+        </motion.div>
+
+        {/* ── RED BANNER ─────────────────────────────────────────────────── */}
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-60px" }}
+          variants={fadeIn}
+          className="w-full bg-[#D32F2F] flex flex-col items-center justify-center
+                     py-16 px-6 mb-24 gap-4"
+        >
+          <p className="text-white text-3xl md:text-5xl font-black italic tracking-tighter text-center">
+            EVERY EVENT DESERVES THE BEST
+          </p>
+          <motion.div
+            animate={{ y: [0, 8, 0] }}
+            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+            className="mt-2 flex flex-col items-center gap-1 opacity-60"
+          >
+            <span className="text-white text-[10px] font-black tracking-[0.25em] uppercase">
+              scroll down
+            </span>
+            <ChevronDown size={16} className="text-white" />
+          </motion.div>
+        </motion.div>
+
+        {/* ── BOOKING TIMELINE ───────────────────────────────────────────── */}
+        <motion.div
+          className="mb-24"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-60px" }}
+        >
+          <motion.h3
+            variants={fadeUp}
+            custom={0}
+            className="text-4xl md:text-5xl font-[1000] tracking-tighter uppercase
+                       italic text-center mb-16"
+          >
+            Simple <span className="text-[#D32F2F]">Steps</span> to Book
+          </motion.h3>
+
+          {/* Desktop timeline */}
+          <div className="hidden md:block relative">
+            {/* Full-width red connector line */}
+            <div className="absolute top-[22px] left-0 right-0 h-[3px] bg-[#D32F2F] z-0" />
+
+            <div className="relative z-10 grid grid-cols-4 gap-6">
+              {steps.map((step, i) => (
+                <motion.div
+                  key={i}
+                  variants={fadeUp}
+                  custom={i + 1}
+                  className="flex flex-col items-center text-center"
+                >
+                  {/* Diamond node */}
+                  <div
+                    className="w-11 h-11 bg-[#D32F2F] flex items-center justify-center
+                               text-white font-black text-sm mb-5
+                               rotate-45 shadow-[3px_3px_0px_0px_#000] flex-shrink-0"
+                  >
+                    <span className="-rotate-45">{i + 1}</span>
                   </div>
-                  <div>
-                    <h4 className="text-lg text-[#D32F2F] font-bold uppercase tracking-tight">{step.title}</h4>
-                    <p className="text-sm font-bold text-black/50">{step.desc}</p>
-                  </div>
-                </div>
+
+                  <h4 className="text-sm font-black uppercase tracking-tight text-black mb-2">
+                    {step.title}
+                  </h4>
+                  <p className="text-xs font-semibold text-black/50 leading-relaxed">
+                    {step.desc}
+                  </p>
+                </motion.div>
               ))}
             </div>
           </div>
-        </div>
 
-        {/* 5. MAIN CALL TO ACTION */}
-        <motion.div 
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mt-32 p-12 md:p-20 bg-black text-white relative overflow-hidden text-center flex flex-col items-center"
+          {/* Mobile stacked timeline */}
+          <div className="flex flex-col gap-0 md:hidden">
+            {steps.map((step, i) => (
+              <motion.div
+                key={i}
+                variants={fadeUp}
+                custom={i + 1}
+                className="flex gap-5 items-start"
+              >
+                {/* Left spine */}
+                <div className="flex flex-col items-center">
+                  <div
+                    className="w-10 h-10 bg-[#D32F2F] flex items-center justify-center
+                               text-white font-black text-sm rotate-45
+                               shadow-[2px_2px_0px_0px_#000] flex-shrink-0"
+                  >
+                    <span className="-rotate-45">{i + 1}</span>
+                  </div>
+                  {i < steps.length - 1 && (
+                    <div className="w-[3px] flex-1 bg-[#D32F2F] min-h-[48px] my-1" />
+                  )}
+                </div>
+
+                <div className="pb-10">
+                  <h4 className="text-sm font-black uppercase tracking-tight text-black mb-1">
+                    {step.title}
+                  </h4>
+                  <p className="text-xs font-semibold text-black/50 leading-relaxed">
+                    {step.desc}
+                  </p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* ── FINAL CTA ──────────────────────────────────────────────────── */}
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-60px" }}
+          variants={fadeUp}
+          className="mx-0 md:-mx-12 mt-0"
         >
-          <motion.div 
+          <div className="bg-black text-white px-10 py-20 md:px-20
+                     flex flex-col items-center text-center relative overflow-hidden
+                     shadow-[10px_10px_0px_0px_#FFD54F]"
+          >
+          {/* Decorative rotating ring */}
+          <motion.div
             animate={{ rotate: 360 }}
-            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-            className="absolute -top-20 -right-20 w-64 h-64 bg-white/[0.05] rounded-full border-2 border-dashed border-white/20"
+            transition={{ duration: 24, repeat: Infinity, ease: "linear" }}
+            className="absolute -top-24 -right-24 w-72 h-72 rounded-full
+                       border-2 border-dashed border-white/10 pointer-events-none"
+          />
+          <motion.div
+            animate={{ rotate: -360 }}
+            transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
+            className="absolute -bottom-16 -left-16 w-56 h-56 rounded-full
+                       border-2 border-dashed border-white/10 pointer-events-none"
           />
 
-          <h3 className="text-4xl md:text-7xl font-[1000] tracking-tighter uppercase leading-none mb-6 italic">
-            SECURE YOUR <br/> <span className="text-[#FFD54F]">DATE</span>
+          <span className="inline-block px-5 py-1.5 bg-[#D32F2F] text-white
+                           text-[11px] font-black tracking-[0.3em] uppercase
+                           rounded-full mb-8">
+            Limited Slots
+          </span>
+
+          <h3 className="text-4xl md:text-7xl font-[1000] tracking-tighter uppercase
+                         italic leading-none mb-6">
+            SECURE YOUR <br />
+            <span className="text-[#FFD54F]">DATE TODAY</span>
           </h3>
-          <p className="max-w-md text-xs md:text-sm font-black tracking-[0.4em] uppercase text-white/40 mb-12">
-            Limited slots available per day. Book early to avoid conflicts.
+
+          <p className="max-w-md text-xs md:text-sm font-black tracking-[0.3em]
+                        uppercase text-white/40 mb-12">
+            Slots fill up fast — book early to guarantee your preferred date.
           </p>
 
-          <Link 
-            href="/book"
-            className="flex items-center gap-4 px-16 py-6 bg-[#D32F2F] text-white font-black tracking-[0.3em] text-sm hover:bg-white hover:text-black transition-all duration-300 shadow-[10px_10px_0px_0px_rgba(255,213,79,1)] hover:shadow-none hover:translate-x-1 hover:translate-y-1"
+          <Link
+            href="/franchise"
+            className="flex items-center gap-4 px-14 py-5 bg-[#D32F2F] text-white
+                       font-black tracking-[0.25em] text-[11px] uppercase
+                       hover:bg-white hover:text-black transition-all duration-300
+                       shadow-[6px_6px_0px_0px_rgba(255,213,79,1)]
+                       hover:shadow-none hover:translate-x-1 hover:translate-y-1"
           >
-            BOOK YOUR EVENT NOW <ArrowRight size={18} />
+            BOOK YOUR EVENT NOW <ArrowRight size={15} />
           </Link>
+          </div>
         </motion.div>
 
       </div>
-      
-      {/* 6. FLOATING ASSETS */}
-      <motion.div 
-        animate={{ y: [0, -20, 0], rotate: [0, 45, 0] }}
-        transition={{ duration: 8, repeat: Infinity }}
-        className="absolute bottom-[20%] right-[-5%] w-40 h-40 opacity-10 blur-sm pointer-events-none"
-      >
-        <Image src="/eut/assets/fork.svg" alt="" fill sizes="160px" className="object-contain" />
-      </motion.div>
-      <FloatingIngredients intensity="medium" opacity={0.05} />
     </section>
   )
 }

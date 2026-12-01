@@ -48,8 +48,8 @@ export default function BarkadaHero() {
           <motion.div 
             key="splash-screen"
             exit={{ 
-              y: "-100%",
-              transition: { duration: 0.8, ease: [0.76, 0, 0.24, 1] } 
+              x: "100%",
+              transition: { duration: 0.9, ease: [0.76, 0, 0.24, 1] } 
             }}
             className="fixed inset-0 z-[999] bg-[#FDFDFD] flex flex-col items-center justify-center overflow-hidden pointer-events-none"
           >
@@ -61,7 +61,7 @@ export default function BarkadaHero() {
               className="absolute inset-0 flex items-center justify-center pointer-events-none"
             >
               <h1 className="text-[20rem] md:text-[40rem] font-[1000] italic uppercase text-transparent whitespace-nowrap" style={{ WebkitTextStroke: '6px black' }}>
-                EUT
+                CATER
               </h1>
             </motion.div>
 
@@ -287,11 +287,11 @@ export default function BarkadaHero() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: showIntro ? 0 : 1, y: showIntro ? 20 : 0 }}
                   transition={{ delay: 1.0, duration: 0.8 }}
-                  className="px-6 md:px-10 py-3 md:py-4 bg-[#D32F2F] text-white font-black tracking-[0.2em] md:tracking-[0.3em] text-xs md:text-base rounded-none hover:bg-black transition-all duration-300 pointer-events-auto flex items-center gap-3 md:gap-4 group shadow-[6px_6px_0px_0px_rgba(0,0,0,0.1)] md:shadow-[8px_8px_0px_0px_rgba(0,0,0,0.1)] hover:shadow-none hover:translate-x-1 hover:translate-y-1"
+                  className="px-6 md:px-10 py-3 md:py-4 bg-[#FFD54F] text-black font-black tracking-[0.2em] md:tracking-[0.3em] text-xs md:text-base rounded-none hover:bg-black hover:text-white transition-all duration-300 pointer-events-auto flex items-center gap-3 md:gap-4 group shadow-[6px_6px_0px_0px_rgba(0,0,0,0.15)] md:shadow-[8px_8px_0px_0px_rgba(0,0,0,0.15)] hover:shadow-none hover:translate-x-1 hover:translate-y-1"
                 >
                   <span>BOOK NOW</span>
                   <div className="w-6 h-6 md:w-8 md:h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-[#FFD54F] transition-colors">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3 md:w-4 md:h-4 text-white group-hover:text-black transition-colors">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3 md:w-4 md:h-4 text-black group-hover:text-white transition-colors">
                       <path d="M5 12h14M12 5l7 7-7 7" />
                     </svg>
                   </div>
@@ -302,7 +302,7 @@ export default function BarkadaHero() {
                   transition={{ delay: 1.2 }}
                   className="mt-3 text-[10px] font-black tracking-widest text-black/90 uppercase block"
                 >
-                  Serving 100+ events successfully
+                  Trusted by 100+ happy clients
                 </motion.p>
               </div>
             </div>

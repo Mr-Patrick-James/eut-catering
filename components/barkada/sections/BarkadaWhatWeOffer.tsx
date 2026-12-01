@@ -96,7 +96,7 @@ export default function BarkadaWhatWeOffer() {
               transition={{ delay: idx * 0.1, duration: 0.6 }}
               whileHover={{ scale: 1.05, rotate: 0, zIndex: 30 }}
               style={{ rotate: feature.rotation }}
-              className="group relative bg-white p-10 shadow-[20px_20px_0px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col items-start transition-all duration-300"
+              className="group relative bg-[#FFFDF7] p-10 shadow-[20px_20px_0px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col items-start transition-all duration-300"
             >
               {/* Decorative "Tape" element */}
               <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-16 h-8 bg-black/5 backdrop-blur-sm -rotate-2 group-hover:bg-[#FFD54F]/30 transition-colors" />
@@ -129,14 +129,14 @@ export default function BarkadaWhatWeOffer() {
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mt-24 p-12 bg-black text-white relative overflow-hidden group flex flex-col md:flex-row items-center justify-between gap-8"
+          className="mt-24 p-12 bg-[#0A0A1A] text-white relative overflow-hidden group flex flex-col md:flex-row items-center justify-between gap-8"
         >
           {/* Subtle background circle */}
           <div className="absolute top-0 right-0 w-64 h-64 bg-white/[0.03] rounded-full translate-x-1/2 -translate-y-1/2 pointer-events-none" />
           
           <div className="space-y-2 text-center md:text-left">
             <h3 className="text-3xl md:text-4xl font-[1000] tracking-tighter italic">READY TO PLAN YOUR EVENT?</h3>
-            <p className="text-[10px] font-black uppercase tracking-widest text-white/70">Let us handle the food while you enjoy the moment.</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-white/70">We handle the food — you enjoy every moment.</p>
           </div>
 
           <motion.a 

@@ -33,7 +33,7 @@ export default function BarkadaWhoAreWe() {
             className="w-full md:w-1/2 space-y-6"
           >
             <div className="inline-block px-4 py-1 bg-[#D32F2F] text-white text-xs font-black tracking-[0.3em] uppercase transform -skew-x-12">
-              EST. 2020
+              EST. 2024
             </div>
             
             <h2 className="text-6xl md:text-8xl font-black text-black tracking-tighter leading-[0.85]">
@@ -43,11 +43,11 @@ export default function BarkadaWhoAreWe() {
 
             <div className="space-y-6 max-w-lg">
               <p className="text-lg md:text-xl text-black/80 leading-relaxed font-bold border-l-4 border-[#FFD54F] pl-6">
-                "EUT stands for Eat, Unwind, Tea — the soul of every celebration. We bring warmth, flavor, and professionalism to your most cherished events."
+                "EUT stands for Eat, Unwind, Tea — where every event becomes a memory worth savoring. We bring flavor, care, and elegance to your most special moments."
               </p>
               
               <p className="text-base md:text-lg text-black/60 leading-relaxed font-medium pl-7">
-                From intimate birthdays to grand corporate gatherings, EUT Catering Services delivers customized packages with heart and excellence.
+                Whether it's an intimate gathering or a grand celebration, EUT Catering delivers personalized packages crafted with passion and precision.
               </p>
             </div>
 

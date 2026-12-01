@@ -1,177 +1,247 @@
 "use client"
 
 import React from 'react'
-import Image from 'next/image'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { motion } from 'framer-motion'
 import Link from 'next/link'
-import FloatingIngredients from './FloatingIngredients'
 
 const packages = [
   {
-    name: "INTIMATE PACKAGE",
-    description: "PERFECT FOR BIRTHDAYS, ANNIVERSARIES, AND SMALL GATHERINGS UP TO 50 GUESTS.",
+    name: "INTIMATE",
     capacity: "Up to 50 pax",
-    image: "/eut/assets/eut-pkg-intimate.jpg",
-    tag: "POPULAR"
+    desc: "Birthdays, anniversaries & small gatherings.",
+    tag: "INTIMATE",
+    tagColor: "#FFD54F",
+    includes: ["Basic table setup", "2 service staff"],
   },
   {
-    name: "SOCIAL PACKAGE",
-    description: "IDEAL FOR DEBUTS, REUNIONS, AND MEDIUM-SCALE CELEBRATIONS UP TO 150 GUESTS.",
+    name: "SOCIAL",
     capacity: "Up to 150 pax",
-    image: "/eut/assets/eut-pkg-social.jpg",
-    tag: "BEST VALUE"
+    desc: "Debuts, reunions & mid-scale events.",
+    tag: "SOCIAL",
+    tagColor: "#D32F2F",
+    includes: ["Full buffet setup", "5 service staff"],
   },
   {
-    name: "GRAND PACKAGE",
-    description: "FULL-SCALE CATERING FOR WEDDINGS, CORPORATE EVENTS, AND LARGE GATHERINGS.",
+    name: "GRAND",
     capacity: "150+ pax",
-    image: "/eut/assets/eut-pkg-grand.jpg",
-    tag: "PREMIUM"
+    desc: "Weddings, corporate & large events.",
+    tag: "GRAND",
+    tagColor: "#000000",
+    includes: ["Premium setup", "10 service staff"],
   },
   {
-    name: "CORPORATE PACKAGE",
-    description: "TAILORED SOLUTIONS FOR COMPANY EVENTS, MEETINGS, AND TEAM CELEBRATIONS.",
+    name: "CORPORATE",
     capacity: "Custom pax",
-    image: "/eut/assets/eut-pkg-corporate.jpg",
-    tag: "BUSINESS"
-  }
+    desc: "Company events & team celebrations.",
+    tag: "CORPORATE",
+    tagColor: "#D32F2F",
+    includes: ["Custom setup", "Dedicated coordinator"],
+  },
 ]
 
+const containerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.12,
+    },
+  },
+}
+
+const cardVariants = {
+  hidden: { opacity: 0, y: 40 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+  },
+}
+
 export default function EUTPackages() {
-  const { scrollYProgress } = useScroll()
-  const rotatePlates = useTransform(scrollYProgress, [0, 1], [0, 45])
-
   return (
-    <section id="the-packages" className="relative w-full py-32 bg-[#FDFDFD] overflow-hidden">
+    <section
+      id="the-packages"
+      className="relative w-full bg-[#FDFDFD] overflow-hidden py-24 md:py-32"
+    >
+      {/* Dark content block with side margins — matches other sections' breathing room */}
+      <div className="mx-6 md:mx-12 lg:mx-20 relative bg-black overflow-hidden">
 
-      {/* 1. GRAIN & BACKGROUND TEXT */}
-      <div className="absolute inset-0 pointer-events-none z-10 opacity-[0.03] mix-blend-multiply bg-[url('https://grainy-gradients.vercel.app/noise.svg')]" />
-      <div className="absolute top-1/2 left-0 w-full overflow-hidden pointer-events-none select-none -translate-y-1/2">
-        <span className="text-[20rem] font-[1000] text-black/[0.01] whitespace-nowrap leading-none uppercase italic">
-          CATERING CATERING CATERING
-        </span>
-      </div>
+        {/* Watermark */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-0 flex items-center justify-center overflow-hidden"
+        >
+          <span
+            className="text-[18vw] font-[1000] uppercase whitespace-nowrap leading-none tracking-tighter"
+            style={{
+              color: "transparent",
+              WebkitTextStroke: "1px rgba(255,255,255,0.04)",
+            }}
+          >
+            PACKAGES
+          </span>
+        </div>
 
-      <div className="container mx-auto px-6 md:px-12 relative z-20">
+        <div className="relative z-10 px-8 md:px-12 py-16 md:py-20">
 
-        {/* HEADER AREA */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-24 gap-10">
+        {/* ── HEADER ── */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16">
+          {/* Left: title */}
           <motion.div
-            initial={{ opacity: 0, x: -50 }}
+            initial={{ opacity: 0, x: -40 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="relative"
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="flex items-start gap-4"
           >
-            <span className="text-[#D32F2F] font-black tracking-[0.4em] text-xs uppercase block mb-4">
-              Our Packages
-            </span>
-            <h2 className="text-7xl md:text-[9rem] font-[1000] text-black tracking-tighter uppercase leading-[0.8]">
-              THE <br />
-              <span className="text-[#D32F2F]">PACKAGES</span>
-            </h2>
+            <div className="w-1 h-16 bg-[#FFD54F] flex-shrink-0 mt-2" />
+            <div className="leading-none">
+              <h2 className="text-5xl md:text-7xl font-[1000] text-white uppercase tracking-tighter">
+                CATERING
+              </h2>
+              <h2 className="text-5xl md:text-7xl font-[1000] text-[#D32F2F] uppercase tracking-tighter">
+                PACKAGES
+              </h2>
+            </div>
           </motion.div>
 
+          {/* Right: description + link */}
           <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
+            initial={{ opacity: 0, x: 40 }}
+            whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="max-w-xs space-y-4"
+            transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-xs flex flex-col gap-4"
           >
-            <div className="h-1 w-20 bg-[#FFD54F]" />
-            <p className="text-black/40 font-black text-[10px] md:text-xs tracking-[0.2em] uppercase leading-relaxed">
+            <p className="text-white/40 text-sm font-medium leading-relaxed">
               Crafted for every occasion — from intimate birthdays to grand corporate gatherings.
             </p>
+            <Link
+              href="/menu"
+              className="self-start text-xs font-[900] tracking-[0.3em] uppercase text-white/60 border-b border-white/20 pb-0.5 hover:text-white hover:border-white transition-colors duration-200"
+            >
+              VIEW ALL →
+            </Link>
           </motion.div>
         </div>
 
-        {/* 2. PACKAGES GRID */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-20">
-          {packages.map((item, idx) => (
+        {/* ── PACKAGE CARDS ── */}
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-80px" }}
+          className="flex gap-4 overflow-x-auto pb-4 md:overflow-visible md:grid md:grid-cols-4 md:gap-5 scrollbar-none"
+          style={{ scrollSnapType: "x mandatory" }}
+        >
+          {packages.map((pkg) => (
             <motion.div
-              key={item.name}
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: idx * 0.1, duration: 0.6 }}
-              className="group relative flex flex-col items-center"
+              key={pkg.name}
+              variants={cardVariants}
+              className="group relative flex-shrink-0 w-72 md:w-auto flex flex-col
+                         bg-white/[0.04] border border-white/10 rounded-none
+                         hover:bg-white/[0.08] hover:border-white/20
+                         transition-colors duration-300 cursor-default"
+              style={{ scrollSnapAlign: "start" }}
             >
-              {/* Package Image Container */}
-              <div className="relative w-full aspect-square mb-10">
-                <div className="absolute inset-0 bg-black/[0.03] rounded-full scale-90 blur-2xl group-hover:bg-[#D32F2F]/10 transition-colors duration-500" />
-
-                <motion.div
-                  style={{ rotate: rotatePlates }}
-                  className="relative w-full h-full p-4 drop-shadow-[0_35px_35px_rgba(0,0,0,0.15)] group-hover:drop-shadow-[0_45px_45px_rgba(211,47,47,0.25)] transition-all duration-500"
+              {/* Tag strip */}
+              <div
+                className="w-full py-2 px-4 flex items-center"
+                style={{ backgroundColor: pkg.tagColor }}
+              >
+                <span
+                  className="text-[10px] font-[900] tracking-[0.35em] uppercase"
+                  style={{
+                    color:
+                      pkg.tagColor === "#FFD54F"
+                        ? "#000000"
+                        : "#FFFFFF",
+                  }}
                 >
-                  <Image
-                    src={item.image}
-                    alt={item.name}
-                    fill
-                    className="object-contain"
-                  />
-                </motion.div>
-
-                {/* TAG */}
-                <div className="absolute top-0 right-0 bg-black text-white text-[8px] font-black px-3 py-1 tracking-widest uppercase -rotate-12 transform group-hover:bg-[#D32F2F] transition-colors">
-                  {item.tag}
-                </div>
+                  {pkg.tag}
+                </span>
               </div>
 
-              {/* Text Info */}
-              <div className="text-center space-y-3 px-4">
-                <h3 className="text-xl md:text-2xl font-[1000] text-black tracking-tighter leading-none group-hover:text-[#D32F2F] transition-colors">
-                  {item.name}
+              {/* Card body */}
+              <div className="flex flex-col flex-1 p-6 gap-4">
+                {/* Package name */}
+                <h3 className="text-2xl font-[1000] text-white uppercase tracking-tight leading-none">
+                  {pkg.name}
                 </h3>
-                <p className="text-[10px] font-bold text-black/40 leading-relaxed uppercase tracking-wider">
-                  {item.description}
+
+                {/* Capacity */}
+                <div className="flex items-center gap-2">
+                  {/* Person icon */}
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    className="w-4 h-4 text-[#FFD54F] flex-shrink-0"
+                  >
+                    <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
+                  </svg>
+                  <span className="text-[#FFD54F] text-sm font-bold tracking-wide">
+                    {pkg.capacity}
+                  </span>
+                </div>
+
+                {/* Description */}
+                <p className="text-white/50 text-xs leading-relaxed">
+                  {pkg.desc}
                 </p>
 
-                {/* Capacity Display */}
-                <div className="inline-block mt-2 relative">
-                  <span className="text-lg font-[1000] text-black relative z-10">
-                    {item.capacity}
+                {/* Inclusions */}
+                <ul className="space-y-1.5">
+                  {pkg.includes.map((item) => (
+                    <li key={item} className="flex items-center gap-2 text-white/60 text-xs">
+                      <span className="text-[#FFD54F] font-bold">✓</span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+
+                {/* Spacer */}
+                <div className="flex-1" />
+
+                {/* Bottom: FROM + INQUIRE */}
+                <div className="flex items-center justify-between pt-4 border-t border-white/10">
+                  <span className="text-white/30 text-[10px] font-[900] tracking-[0.3em] uppercase">
+                    FROM
                   </span>
-                  <div className="absolute bottom-0 left-0 w-full h-2 bg-[#FFD54F]/40 z-0 transform -skew-x-12" />
+                  <Link
+                    href="/franchise"
+                    className="px-5 py-2 bg-[#D32F2F] text-white text-[10px] font-[900] tracking-[0.25em] uppercase
+                               hover:bg-black transition-colors duration-200"
+                  >
+                    INQUIRE
+                  </Link>
                 </div>
               </div>
             </motion.div>
           ))}
-        </div>
+        </motion.div>
 
-        {/* 3. FINAL CTA */}
+        {/* ── BOTTOM CTA BAR ── */}
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mt-32 relative group cursor-pointer max-w-4xl mx-auto"
+          transition={{ duration: 0.5, delay: 0.2 }}
+          className="mt-12"
         >
-          <div className="absolute inset-0 bg-[#FFD54F] translate-x-3 translate-y-3 transition-transform group-hover:translate-x-1 group-hover:translate-y-1" />
-          <div className="relative p-12 bg-black flex flex-col items-center justify-center text-center gap-8 border-2 border-black">
-            <h3 className="text-4xl md:text-6xl font-[1000] text-white tracking-tighter uppercase italic leading-none">
-              READY TO <span className="text-[#D32F2F]">CELEBRATE?</span>
-            </h3>
-            <p className="text-white/40 font-black tracking-[0.4em] text-xs uppercase">
-              View full menus, inclusions, and pricing details
-            </p>
-            <Link
-              href="/packages"
-              className="px-14 py-6 bg-white text-black font-[1000] tracking-[0.3em] text-xs uppercase hover:bg-[#D32F2F] hover:text-white transition-all duration-300 text-center"
-            >
-              EXPLORE ALL PACKAGES
-            </Link>
-          </div>
-
-          <motion.div
-            animate={{ y: [0, -20, 0], rotate: [0, -15, 0] }}
-            transition={{ duration: 4, repeat: Infinity }}
-            className="absolute -bottom-10 -right-10 w-24 h-24 hidden md:block"
+          <Link
+            href="/franchise"
+            className="block w-full bg-[#D32F2F] hover:bg-black transition-colors duration-200
+                       py-5 px-8 text-center"
           >
-            <img src="/eut/assets/cloche.svg" alt="" className="w-full h-full object-contain opacity-20" />
-          </motion.div>
+            <span className="text-white font-[900] tracking-[0.25em] text-sm uppercase">
+              READY TO CELEBRATE? BOOK YOUR EVENT NOW →
+            </span>
+          </Link>
         </motion.div>
 
       </div>
-      <FloatingIngredients intensity="high" opacity={0.1} />
+      </div>
     </section>
   )
 }

@@ -3,116 +3,250 @@
 import React, { useState } from 'react'
 import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Check } from 'lucide-react'
 import Link from 'next/link'
-import FloatingIngredients from '@/components/barkada/sections/FloatingIngredients'
 
-const categories = ["All", "Signature Pizza"]
+const categories = ["All", "Intimate", "Social", "Grand", "Corporate"]
 
-const fullMenu = [
-  { id: 1, category: "Signature Pizza", name: "TRUFFLE MUSHROOM", price: "₱649", desc: "EARTHY BLACK TRUFFLE OIL, SHIITAKE, AND MOZZARELLA.", image: "/barkada/assets/pizza4.svg" },
-  { id: 2, category: "Signature Pizza", name: "GARDEN FRESH", price: "₱489", desc: "BELL PEPPERS, RED ONIONS, OLIVES, AND MUSHROOMS.", image: "/barkada/assets/pizza1.svg" },
-  { id: 5, category: "Signature Pizza", name: "CLASSIC MARGHERITA", price: "₱499", desc: "FRESH TOMATOES, MOZZARELLA, BASIL, AND EXTRA VIRGIN OLIVE OIL.", image: "/barkada/assets/pizza1.svg" },
-  { id: 6, category: "Signature Pizza", name: "PEPPERONI FEAST", price: "₱549", desc: "DOUBLE PORTION OF PEPPERONI WITH OUR SIGNATURE MELTED CHEESE BLEND.", image: "/barkada/assets/pizza2.svg" },
-  { id: 7, category: "Signature Pizza", name: "BARKADA SPECIAL", price: "₱599", desc: "A CROWD FAVORITE WITH GROUND BEEF, BELL PEPPERS, ONIONS, AND SPECIAL SAUCE.", image: "/barkada/assets/pizza3.svg" },
-  { id: 8, category: "Signature Pizza", name: "QUATTRO FORMAGGI", price: "₱599", desc: "A RICH BLEND OF MOZZARELLA, PARMESAN, GORGONZOLA, AND CHEDDAR.", image: "/barkada/assets/pizza4.svg" },
+const categoryColors: Record<string, string> = {
+  Intimate: "#FFD54F",
+  Social: "#D32F2F",
+  Grand: "#000000",
+  Corporate: "#000000",
+}
+
+const packages = [
+  {
+    id: 1,
+    category: "Intimate",
+    name: "INTIMATE PACKAGE",
+    capacity: "Up to 50 pax",
+    tag: "POPULAR",
+    highlight: "Perfect for birthdays, anniversaries, and small family gatherings.",
+    includes: ["Basic table setup", "Food stations", "2 service staff", "3-hour event coverage"],
+    image: "/eut/assets/eut-pkg-intimate.jpg",
+  },
+  {
+    id: 2,
+    category: "Social",
+    name: "SOCIAL PACKAGE",
+    capacity: "Up to 150 pax",
+    tag: "BEST VALUE",
+    highlight: "Ideal for debuts, reunions, and medium-scale celebrations.",
+    includes: ["Full table setup", "Buffet stations", "5 service staff", "5-hour event coverage"],
+    image: "/eut/assets/eut-pkg-social.jpg",
+  },
+  {
+    id: 3,
+    category: "Grand",
+    name: "GRAND PACKAGE",
+    capacity: "150+ pax",
+    tag: "PREMIUM",
+    highlight: "Full-scale catering for weddings, corporate events, and large gatherings.",
+    includes: ["Premium setup", "Live cooking stations", "10 service staff", "Full-day coverage"],
+    image: "/eut/assets/eut-pkg-grand.jpg",
+  },
+  {
+    id: 4,
+    category: "Corporate",
+    name: "CORPORATE PACKAGE",
+    capacity: "Custom pax",
+    tag: "BUSINESS",
+    highlight: "Tailored solutions for company events, meetings, and team celebrations.",
+    includes: ["Custom setup", "Plated or buffet", "Dedicated coordinator", "Flexible duration"],
+    image: "/eut/assets/eut-pkg-corporate.jpg",
+  },
 ]
 
-export default function FullMenuPage() {
+export default function PackagesPage() {
   const [activeCategory, setActiveCategory] = useState("All")
 
-  const filteredItems = activeCategory === "All" 
-    ? fullMenu 
-    : fullMenu.filter(item => item.category === activeCategory)
+  const filteredPackages =
+    activeCategory === "All"
+      ? packages
+      : packages.filter((pkg) => pkg.category === activeCategory)
 
   return (
-    <main className="min-h-screen bg-[#FDFDFD] pt-32 pb-32 relative overflow-hidden">
-      <FloatingIngredients intensity="high" opacity={0.1} />
-      {/* BACKGROUND TEXT DECO */}
-      <div className="absolute inset-0 pointer-events-none select-none overflow-hidden z-0">
-        <h2 className="text-[30rem] font-black text-black/[0.02] absolute -top-20 -left-20 leading-none uppercase italic">
-          CRUST
-        </h2>
+    <main className="min-h-screen bg-[#FAFAFA] pt-32 pb-0 relative overflow-hidden">
+
+      {/* Background diagonal stripe deco */}
+      <div
+        className="absolute inset-0 pointer-events-none select-none z-0 overflow-hidden"
+        aria-hidden="true"
+      >
+        <div
+          className="absolute w-[200%] h-40 bg-[#D32F2F]/[0.03] -left-1/2 top-1/3"
+          style={{ transform: "rotate(-6deg)" }}
+        />
+        <div
+          className="absolute w-[200%] h-24 bg-[#D32F2F]/[0.03] -left-1/2 top-2/3"
+          style={{ transform: "rotate(-6deg)" }}
+        />
       </div>
 
       <div className="container mx-auto px-6 relative z-10">
-        
+
         {/* BACK BUTTON */}
-        <Link href="/#the-menu" className="inline-flex items-center gap-2 text-black/60 hover:text-[#D32F2F] font-black text-[10px] tracking-widest uppercase mb-12 transition-colors group">
-          <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" /> Back to Sections
+        <Link
+          href="/#the-packages"
+          className="inline-flex items-center gap-2 text-black/50 hover:text-[#D32F2F] font-black text-[10px] tracking-widest uppercase mb-14 transition-colors group"
+        >
+          <ArrowLeft size={13} className="group-hover:-translate-x-1 transition-transform" />
+          Back to Sections
         </Link>
 
-        {/* TOP BAR / NAVIGATION */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-16 gap-8 border-b-4 border-black pb-12">
-          <div>
-            <h1 className="text-6xl md:text-8xl font-[1000] text-black tracking-tighter uppercase leading-none">
-              THE <span className="text-[#D32F2F]">FULL</span> <br/>LIST.
+        {/* PAGE HEADER */}
+        <div className="flex flex-col md:flex-row md:items-end gap-8 md:gap-16 mb-16">
+          {/* Left: massive title */}
+          <div className="shrink-0">
+            <h1 className="text-7xl md:text-[9rem] font-[1000] tracking-tighter leading-none uppercase">
+              <span className="block text-black">CATERING</span>
+              <span className="block text-[#D32F2F]">PACKAGES</span>
             </h1>
           </div>
 
-          <div className="flex flex-wrap gap-3">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setActiveCategory(cat)}
-                className={`px-6 py-2 text-[10px] font-black tracking-widest uppercase transition-all border-2 border-black ${
-                  activeCategory === cat 
-                  ? "bg-black text-white shadow-none translate-x-1 translate-y-1" 
-                  : "bg-white text-black shadow-[4px_4px_0px_0px_#000] hover:shadow-none hover:translate-x-1 hover:translate-y-1"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+          {/* Right: description + divider */}
+          <div className="flex flex-col gap-4 max-w-xs pb-2">
+            {/* Yellow divider */}
+            <div className="h-[3px] w-full bg-[#FFD54F]" />
+            <p className="text-[13px] font-semibold text-black/60 leading-relaxed">
+              From intimate family celebrations to grand corporate events — EUT CaterEase brings
+              Eat, Unwind, and Tea to every table. Choose the package that fits your occasion.
+            </p>
           </div>
         </div>
 
-        {/* MENU GRID */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+        {/* FILTER TABS */}
+        <div className="flex flex-wrap gap-3 mb-14">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setActiveCategory(cat)}
+              className={`px-5 py-2 rounded-full text-[11px] font-black tracking-widest uppercase border-2 border-black transition-all ${
+                activeCategory === cat
+                  ? "bg-black text-white"
+                  : "bg-white text-black hover:bg-black/5"
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        {/* PACKAGE CARDS */}
+        <div className="flex flex-col gap-10 mb-0">
           <AnimatePresence mode="popLayout">
-            {filteredItems.map((item) => (
-              <motion.div
-                layout
-                key={item.id}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                className="group relative bg-white border-2 border-black p-8 hover:bg-[#F9F9F9] transition-colors"
-              >
-                {/* Category Label */}
-                <span className="absolute top-4 left-4 text-[9px] font-[1000] text-black bg-[#FFD54F] px-3 py-1 uppercase tracking-widest border border-black shadow-[2px_2px_0px_0px_#000]">
-                  {item.category}
-                </span>
+            {filteredPackages.map((pkg) => {
+              const borderColor = categoryColors[pkg.category] ?? "#000000"
 
-                <div className="relative h-48 w-full mb-8 flex items-center justify-center">
-                  <div className="absolute inset-0 bg-black/5 rounded-full scale-75 group-hover:scale-100 transition-transform duration-500" />
-                  <Image 
-                    src={item.image} 
-                    alt={item.name} 
-                    width={200} 
-                    height={200} 
-                    className="object-contain relative z-10 group-hover:rotate-12 transition-transform duration-500" 
-                  />
-                </div>
-
-                <div className="space-y-4">
-                  <div className="flex justify-between items-start gap-4">
-                    <h3 className="text-2xl font-[1000] text-black tracking-tighter leading-none italic uppercase">
-                      {item.name}
-                    </h3>
-                    <span className="text-xl font-[1000] text-[#D32F2F]">{item.price}</span>
+              return (
+                <motion.div
+                  layout
+                  key={pkg.id}
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -16 }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                  className="relative bg-white shadow-sm overflow-hidden flex flex-col md:flex-row"
+                  style={{ borderLeft: `4px solid ${borderColor}` }}
+                >
+                  {/* IMAGE — left 40% on md+ */}
+                  <div className="relative w-full md:w-[40%] h-64 md:h-auto shrink-0">
+                    <Image
+                      src={pkg.image}
+                      alt={pkg.name}
+                      fill
+                      className="object-cover"
+                    />
+                    {/* Fallback color overlay when image is missing */}
+                    <div
+                      className="absolute inset-0 opacity-20"
+                      style={{ backgroundColor: borderColor }}
+                    />
                   </div>
-                  
-                  <p className="text-[11px] font-black text-black/70 uppercase leading-relaxed h-10 overflow-hidden">
-                    {item.desc}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
+
+                  {/* CONTENT — right side */}
+                  <div className="relative flex flex-col justify-between gap-6 p-8 flex-1">
+
+                    {/* Tag badge */}
+                    <div
+                      className="absolute top-5 right-6"
+                      style={{ transform: "rotate(-6deg)" }}
+                    >
+                      <span
+                        className="inline-block px-3 py-1 text-[9px] font-[1000] tracking-widest uppercase text-white"
+                        style={{ backgroundColor: borderColor === "#FFD54F" ? "#000" : borderColor }}
+                      >
+                        {pkg.tag}
+                      </span>
+                    </div>
+
+                    <div>
+                      {/* Package name */}
+                      <h2 className="text-3xl md:text-4xl font-[1000] tracking-tighter uppercase leading-none mb-2 pr-20">
+                        {pkg.name}
+                      </h2>
+
+                      {/* Capacity */}
+                      <p className="text-[13px] font-black text-[#D32F2F] uppercase tracking-widest mb-4">
+                        {pkg.capacity}
+                      </p>
+
+                      {/* Highlight */}
+                      <p className="text-[14px] text-black/70 leading-relaxed mb-6 max-w-xl">
+                        {pkg.highlight}
+                      </p>
+
+                      {/* Includes — 2-col grid */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2">
+                        {pkg.includes.map((item, idx) => (
+                          <div key={idx} className="flex items-center gap-2">
+                            <Check size={13} className="text-[#D32F2F] shrink-0" strokeWidth={3} />
+                            <span className="text-[12px] font-semibold text-black/80 uppercase tracking-wide">
+                              {item}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* CTA */}
+                    <div className="flex justify-end">
+                      <Link
+                        href="/franchise"
+                        className="inline-block bg-black text-white text-[10px] font-[1000] tracking-widest uppercase px-7 py-3 hover:bg-[#D32F2F] transition-colors"
+                      >
+                        INQUIRE NOW
+                      </Link>
+                    </div>
+
+                  </div>
+                </motion.div>
+              )
+            })}
           </AnimatePresence>
         </div>
 
       </div>
+
+      {/* CTA BOTTOM BAR */}
+      <div className="relative z-10 mt-24 w-full bg-black px-6 py-16 flex flex-col md:flex-row items-center justify-between gap-8">
+        <div className="text-center md:text-left">
+          <p className="text-[11px] font-black tracking-widest uppercase text-white/40 mb-2">
+            Can&apos;t find what you need?
+          </p>
+          <h3 className="text-3xl md:text-5xl font-[1000] tracking-tighter text-white uppercase leading-none">
+            NEED A CUSTOM PACKAGE?
+          </h3>
+        </div>
+        <Link
+          href="/franchise"
+          className="shrink-0 inline-block bg-[#D32F2F] text-white text-[11px] font-[1000] tracking-widest uppercase px-10 py-4 hover:bg-black transition-colors"
+        >
+          CONTACT US
+        </Link>
+      </div>
+
     </main>
   )
 }

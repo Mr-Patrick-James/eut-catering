@@ -44,7 +44,7 @@ export default function BarkadaCommunity() {
           </motion.div>
 
           <p className="text-black/40 font-black text-[10px] md:text-xs tracking-[0.3em] uppercase max-w-md">
-            Memories made at every table. See how we turn occasions into unforgettable experiences with <span className="text-black">#EUTCaterEase</span>
+            Memories made at every table. See how we turn occasions into unforgettable experiences with <span className="text-black">#EUTCatering</span>
           </p>
         </div>
 
@@ -89,7 +89,7 @@ export default function BarkadaCommunity() {
 
               {/* Decorative Tape on random images */}
               {idx % 2 === 0 && (
-                <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-12 h-6 bg-[#FFD54F]/40 backdrop-blur-sm -rotate-3 z-10" />
+                <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-12 h-6 bg-[#90CAF9]/50 backdrop-blur-sm -rotate-3 z-10" />
               )}
             </motion.div>
           ))}
