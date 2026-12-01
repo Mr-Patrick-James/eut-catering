@@ -193,11 +193,15 @@ export default function BarkadaHero() {
           transition={{ delay: 0.3, duration: 0.8 }}
           className="fixed top-0 left-0 w-full z-[70] flex items-center justify-between px-6 md:px-12 py-4 pointer-events-none"
         >
-          {/* Logo — text based since no EUT logo file yet */}
-          <div className="pointer-events-auto cursor-pointer">
-            <span className="text-xl md:text-2xl font-black tracking-tighter text-black">
-              EUT <span className="text-[#D32F2F]">CaterEase</span>
-            </span>
+          {/* EUT Logo */}
+          <div className="relative w-14 h-14 md:w-16 md:h-16 pointer-events-auto cursor-pointer">
+            <Image
+              src="/eut/assets/eut-images/logo.jpg"
+              alt="EUT CaterEase Logo"
+              fill
+              sizes="64px"
+              className="object-contain rounded-full"
+            />
           </div>
 
           {/* Login / Sign Up */}

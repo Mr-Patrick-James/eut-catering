@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     siteName: "EUT CaterEase",
     images: [
       {
-        url: "/barkada/assets/og.png",
+        url: "/eut/assets/eut-hero-bg.jpg",
         width: 1200,
         height: 630,
         alt: "EUT CaterEase",
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "EUT CaterEase",
     description: "Book your catering event online with EUT CaterEase — Eat, Unwind, Tea.",
-    images: ["/barkada/assets/og.png"],
+    images: ["/eut/assets/eut-hero-bg.jpg"],
   },
 }
 
