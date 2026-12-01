@@ -75,7 +75,7 @@ export default function BarkadaWhoAreWe() {
               className="absolute top-10 left-0 w-4/5 h-4/5 border-[12px] border-white shadow-2xl z-20 overflow-hidden"
             >
               <Image
-                src="/eut/assets/eut-about1.jpg"
+                src="/eut/assets/eut-images/3.jpg"
                 alt="EUT Catering Story"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
@@ -91,7 +91,7 @@ export default function BarkadaWhoAreWe() {
               className="absolute bottom-0 right-0 w-3/5 h-1/2 border-[8px] border-white shadow-xl z-30 hidden md:block"
             >
               <Image
-                src="/eut/assets/eut-about2.jpg"
+                src="/eut/assets/eut-images/7.jpg"
                 alt="Inside EUT Catering"
                 fill
                 sizes="(max-width: 768px) 100vw, 33vw"
