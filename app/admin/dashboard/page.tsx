@@ -212,7 +212,15 @@ export default function AdminPage() {
   useEffect(() => {
     const stored = localStorage.getItem('eut_user')
     if (stored) {
-      try { setUser(JSON.parse(stored)) } catch { /* ignore */ }
+      try {
+        const parsed = JSON.parse(stored)
+        if (parsed.role === 'Admin') {
+          setUser(parsed)
+        } else {
+          window.location.href = '/user/dashboard'
+          return
+        }
+      } catch { /* ignore */ }
     }
     setChecked(true)
   }, [])
