@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react'
 import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
 import FloatingIngredients from './FloatingIngredients'
-import AuthModal from '@/components/barkada/AuthModal'
+import AuthModal from '@/components/eut/AuthModal'
 
 const navLinks = [
   { name: 'WHO ARE WE', href: '#who-are-we', desc: 'OUR STORY' },
@@ -485,3 +485,4 @@ export default function BarkadaHero() {
     </section>
   )
 }
+

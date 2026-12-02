@@ -1,13 +1,13 @@
 export const dynamic = 'force-dynamic'
 
-import BarkadaHero from '@/components/barkada/sections/BarkadaHero'
-import BarkadaWhoAreWe from '@/components/barkada/sections/BarkadaWhoAreWe'
-import BarkadaWhatWeOffer from '@/components/barkada/sections/BarkadaWhatWeOffer'
-import BarkadaFranchiseKit from '@/components/barkada/sections/BarkadaFranchiseKit'
-import BarkadaFranchise from '@/components/barkada/sections/BarkadaFranchise'
-import BarkadaCommunity from '@/components/barkada/sections/BarkadaCommunity'
-import BarkadaMenu from '@/components/barkada/sections/BarkadaMenu'
-import BarkadaLocation from '@/components/barkada/sections/BarkadaLocation'
+import BarkadaHero from '@/components/eut/sections/BarkadaHero'
+import BarkadaWhoAreWe from '@/components/eut/sections/BarkadaWhoAreWe'
+import BarkadaWhatWeOffer from '@/components/eut/sections/BarkadaWhatWeOffer'
+import BarkadaFranchiseKit from '@/components/eut/sections/BarkadaFranchiseKit'
+import BarkadaFranchise from '@/components/eut/sections/BarkadaFranchise'
+import BarkadaCommunity from '@/components/eut/sections/BarkadaCommunity'
+import BarkadaMenu from '@/components/eut/sections/BarkadaMenu'
+import BarkadaLocation from '@/components/eut/sections/BarkadaLocation'
 
 export const metadata = {
   title: 'EUT CaterEase | Catering Reservation System',
@@ -28,3 +28,4 @@ export default function EUTPage() {
     </main>
   )
 }
+
