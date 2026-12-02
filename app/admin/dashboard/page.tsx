@@ -22,7 +22,7 @@ import SystemSettings from '@/components/admin/SystemSettings'
 // ── Credentials ──────────────────────────────────────────────
 const CREDENTIALS: Record<string, { password: string; role: string; name: string }> = {
   admin: { password: 'admin123', role: 'Admin', name: 'Administrator' },
-  user:  { password: 'user123',  role: 'User',  name: 'Staff User' },
+  user:  { password: 'user123',  role: 'User',  name: 'User' },
 }
 
 interface AuthUser { username: string; role: string; name: string }
