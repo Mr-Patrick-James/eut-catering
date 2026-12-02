@@ -34,7 +34,12 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
         const user = { username: username.toLowerCase(), role: cred.role, name: cred.name }
         localStorage.setItem('eut_user', JSON.stringify(user))
         onClose()
-        window.location.href = '/admin/dashboard'
+        // Route based on role
+        if (cred.role === 'Admin') {
+          window.location.href = '/admin/dashboard'
+        } else {
+          window.location.href = '/user/dashboard'
+        }
       } else {
         setError('Invalid username or password.')
       }
