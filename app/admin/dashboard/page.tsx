@@ -10,12 +10,14 @@ import Sidebar from '@/components/admin/Sidebar'
 import NotificationPanel, { notifications } from '@/components/admin/NotificationPanel'
 import ProfileView from '@/components/admin/ProfileView'
 import AnalyticsView from '@/components/admin/AnalyticsView'
-import FranchiseView from '@/components/admin/FranchiseView'
-import MenuOrganizer from '@/components/admin/MenuOrganizer'
-import PartnerListView from '@/components/admin/PartnerListView'
-import BroadcastView from '@/components/admin/BroadcastView'
-import BranchPerformanceView from '@/components/admin/BranchPerformanceView'
+import CalendarView from '@/components/admin/CalendarView'
 import OperationalOrderBoardView from '@/components/admin/OperationalOrderBoardView'
+import PartnerListView from '@/components/admin/PartnerListView'
+import MenuOrganizer from '@/components/admin/MenuOrganizer'
+import MenuPricingView from '@/components/admin/MenuPricingView'
+import BranchPerformanceView from '@/components/admin/BranchPerformanceView'
+import BroadcastView from '@/components/admin/BroadcastView'
+import SystemSettings from '@/components/admin/SystemSettings'
 
 // ── Credentials ──────────────────────────────────────────────
 const CREDENTIALS: Record<string, { password: string; role: string; name: string }> = {
@@ -184,17 +186,14 @@ function Dashboard({ user, onLogout }: { user: AuthUser; onLogout: () => void })
         <div className="p-8 flex-1 overflow-y-auto bg-[#FDFDFD]">
           <AnimatePresence mode="wait">
             {activeTab === 'Dashboard'    && <AnalyticsView key="analytics" />}
+            {activeTab === 'Calendar'     && <CalendarView key="calendar" />}
             {activeTab === 'Reservations' && <OperationalOrderBoardView key="reservations" />}
-            {activeTab === 'Packages'     && <MenuOrganizer key="packages" />}
             {activeTab === 'Clients'      && <PartnerListView key="clients" />}
-            {activeTab === 'Events'       && <FranchiseView key="events" />}
+            {activeTab === 'Packages'     && <MenuOrganizer key="packages" />}
+            {activeTab === 'Menu & Pricing' && <MenuPricingView key="menu-pricing" />}
             {activeTab === 'Reports'      && <BranchPerformanceView key="reports" />}
             {activeTab === 'Broadcast'    && <BroadcastView key="broadcast" />}
-            {activeTab === 'Settings'     && (
-              <motion.div key="settings" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center justify-center h-64">
-                <p className="text-sm font-black tracking-widest uppercase text-black/30">Settings — Coming Soon</p>
-              </motion.div>
-            )}
+            {activeTab === 'Settings'     && <SystemSettings key="settings" />}
             {activeTab === 'Admin Profile' && <ProfileView key="profile" />}
           </AnimatePresence>
         </div>

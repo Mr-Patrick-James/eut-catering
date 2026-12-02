@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   LayoutDashboard, Users, Settings,
   LogOut, ChevronLeft, ChevronRight, Radio,
-  BarChart3, CalendarCheck, Package, Star
+  BarChart3, CalendarCheck, Package, ClipboardList, UtensilsCrossed, Bell
 } from 'lucide-react'
 
 interface SidebarProps {
@@ -22,15 +22,21 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout }: SidebarPr
       title: 'Overview',
       items: [
         { name: 'Dashboard', icon: LayoutDashboard },
-        { name: 'Reservations', icon: CalendarCheck },
+        { name: 'Calendar', icon: CalendarCheck },
       ]
     },
     {
-      title: 'Management',
+      title: 'Reservations',
+      items: [
+        { name: 'Reservations', icon: ClipboardList },
+        { name: 'Clients', icon: Users },
+      ]
+    },
+    {
+      title: 'Catering Setup',
       items: [
         { name: 'Packages', icon: Package },
-        { name: 'Clients', icon: Users },
-        { name: 'Events', icon: Star },
+        { name: 'Menu & Pricing', icon: UtensilsCrossed },
       ]
     },
     {
@@ -60,7 +66,6 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout }: SidebarPr
       {/* Header */}
       <div className="p-6 border-b-2 border-black bg-[#F9F9F9] h-20 flex items-center overflow-hidden">
         <div className="flex items-center gap-3 min-w-max">
-          {/* EUT text logo */}
           <div className="flex-shrink-0 leading-none">
             <span className="text-2xl font-black tracking-tight">
               <span className="text-[#FFD54F]">E</span>
@@ -89,11 +94,11 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout }: SidebarPr
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 p-4 space-y-6 mt-4 overflow-y-auto overflow-x-hidden">
+      <nav className="flex-1 p-4 space-y-5 mt-4 overflow-y-auto overflow-x-hidden">
         {sections.map((section) => (
-          <div key={section.title} className="space-y-2">
+          <div key={section.title} className="space-y-1">
             {!isCollapsed && (
-              <h3 className="px-4 text-[8px] font-black tracking-[0.3em] text-black/30 uppercase mb-3">
+              <h3 className="px-4 text-[8px] font-black tracking-[0.3em] text-black/30 uppercase mb-2">
                 {section.title}
               </h3>
             )}
@@ -132,7 +137,7 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout }: SidebarPr
                 )
               })}
             </div>
-            {!isCollapsed && <div className="h-[1px] bg-black/5 mx-4 mt-4" />}
+            {!isCollapsed && <div className="h-[1px] bg-black/5 mx-4 mt-3" />}
           </div>
         ))}
       </nav>
