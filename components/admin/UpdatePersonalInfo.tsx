@@ -21,8 +21,8 @@ export default function UpdatePersonalInfo({ onBack }: { onBack: () => void }) {
           <ArrowLeft size={14} strokeWidth={3} /> Back to Profile
         </button>
         <div className="text-right">
-          <h2 className="text-3xl font-[1000] tracking-tighter uppercase italic leading-none">Modify Crew <span className="text-[#D32F2F]">Record</span></h2>
-          <p className="text-[10px] font-black tracking-[0.2em] text-black/30 mt-1 uppercase">Personnel ID: BKD-2026-ADMIN</p>
+          <h2 className="text-3xl font-[1000] tracking-tighter uppercase italic leading-none">Update <span className="text-[#D32F2F]">Profile</span></h2>
+          <p className="text-[10px] font-black tracking-[0.2em] text-black/30 mt-1 uppercase">Personnel ID: EUT-2026-ADMIN</p>
         </div>
       </div>
 
@@ -43,7 +43,7 @@ export default function UpdatePersonalInfo({ onBack }: { onBack: () => void }) {
             </div>
           </div>
           <p className="text-[9px] font-bold text-black/40 uppercase text-center leading-relaxed px-4">
-            Upload a professional headshot for the official Barkada directory.
+            Upload a professional headshot for the official EUT CaterEase directory.
           </p>
         </div>
 
@@ -79,7 +79,7 @@ export default function UpdatePersonalInfo({ onBack }: { onBack: () => void }) {
                   <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-[#D32F2F]" size={16} strokeWidth={3} />
                   <input 
                     type="email" 
-                    defaultValue="admin@barkada.pizza"
+                    defaultValue="admin@eutcaterease.com"
                     className="w-full bg-white border-2 border-black p-4 pl-12 text-xs font-black tracking-widest focus:bg-[#FFD54F]/10 focus:outline-none transition-colors uppercase shadow-[4px_4px_0px_0px_rgba(0,0,0,0.05)]"
                   />
                 </div>

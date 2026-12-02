@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { X, Plus, Trash2, FolderTree, AlertCircle, CheckCircle2 } from 'lucide-react'
 
 export default function CategoryManagerModal({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) {
-  const [categories, setCategories] = useState(["Signature Pizza", "Sides", "Drinks", "Desserts"])
+  const [categories, setCategories] = useState(["Catering Package", "Event Add-ons", "Special Packages"])
   const [newCategory, setNewCategory] = useState("")
   const [showConfirmDelete, setShowConfirmDelete] = useState<string | null>(null)
 
@@ -123,7 +123,7 @@ export default function CategoryManagerModal({ isOpen, onClose }: { isOpen: bool
                           type="text" 
                           value={newCategory}
                           onChange={(e) => setNewCategory(e.target.value)}
-                          placeholder="E.G., SEASONAL_PIZZA"
+                          placeholder="E.G., SEASONAL_PACKAGE"
                           className="w-full bg-[#111] border-2 border-white/20 p-4 text-xs font-black tracking-widest uppercase focus:border-[#FFD54F] focus:outline-none transition-all"
                         />
                       </div>

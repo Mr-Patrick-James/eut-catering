@@ -35,12 +35,12 @@ export default function ProfileView() {
         {/* --- LEFT: ADMIN EXECUTIVE CARD --- */}
         <div className="lg:col-span-1 space-y-6">
           <div className="bg-white border-2 border-black p-8 relative group">
-            {/* The "Barkada" Offset Shadow */}
+            {/* Offset Shadow */}
             <div className="absolute inset-0 bg-black translate-x-2 translate-y-2 z-[-1]" />
             
-            {/* Decorative "Manager" Stamp */}
+            {/* Role stamp */}
             <div className="absolute -top-4 -right-4 w-20 h-20 bg-[#FFD54F] border-2 border-black rounded-full flex items-center justify-center -rotate-12 shadow-lg z-10">
-               <span className="text-[10px] font-[1000] text-black text-center leading-none uppercase">CHIEF<br/>OPERATOR</span>
+               <span className="text-[10px] font-[1000] text-black text-center leading-none uppercase">EUT<br/>ADMIN</span>
             </div>
 
             <div className="flex flex-col items-center text-center">
@@ -56,16 +56,16 @@ export default function ProfileView() {
               </div>
 
               <h3 className="text-3xl font-[1000] tracking-tighter uppercase italic leading-none">Admin Name</h3>
-              <p className="text-[10px] font-black tracking-[0.3em] text-[#D32F2F] uppercase mt-2 mb-6">Global Operations Director</p>
+              <p className="text-[10px] font-black tracking-[0.3em] text-[#D32F2F] uppercase mt-2 mb-6">EUT Operations Manager</p>
               
               <div className="w-full space-y-2">
                 <div className="flex items-center gap-3 p-3 bg-[#F9F9F9] border border-black/10 text-[10px] font-bold uppercase tracking-widest">
                   <Mail size={14} className="text-[#D32F2F]" />
-                  <span>admin@barkada.pizza</span>
+                  <span>admin@eutcaterease.com</span>
                 </div>
                 <div className="flex items-center gap-3 p-3 bg-[#F9F9F9] border border-black/10 text-[10px] font-bold uppercase tracking-widest">
                   <MapPin size={14} className="text-[#D32F2F]" />
-                  <span>Headquarters, Manila</span>
+                  <span>Naujan, Oriental Mindoro</span>
                 </div>
               </div>
             </div>
@@ -94,7 +94,7 @@ export default function ProfileView() {
                 <div className="space-y-4">
                   <h4 className="text-[10px] font-black text-black/40 tracking-widest uppercase">Assigned Access</h4>
                   <div className="flex flex-wrap gap-2">
-                    {['Global Analytics', 'Financials', 'Franchising', 'Brand Menu'].map(role => (
+                    {['Dashboard', 'Reservations', 'Packages', 'Clients'].map(role => (
                       <span key={role} className="px-3 py-1 bg-[#FFD54F]/20 border border-[#FFD54F] text-[9px] font-black uppercase tracking-tighter">
                         {role}
                       </span>
@@ -106,7 +106,7 @@ export default function ProfileView() {
                   <h4 className="text-[10px] font-black text-black/40 tracking-widest uppercase">Brand Milestones</h4>
                   <div className="flex items-center gap-2 text-sm font-black italic">
                     <Award size={16} className="text-[#D32F2F]" />
-                    <span>50+ Branches Achievement Unlocked</span>
+                    <span>100+ Events Successfully Served</span>
                   </div>
                 </div>
               </div>
@@ -123,7 +123,7 @@ export default function ProfileView() {
             <div className="bg-[#D32F2F] text-white border-2 border-black p-6 shadow-[6px_6px_0px_0px_#000]">
               <div className="flex justify-between items-start mb-4">
                 <PieChart size={24} />
-                <span className="text-[10px] font-black tracking-widest uppercase opacity-60">Revenue Target</span>
+              <span className="text-[#D32F2F]">Revenue Target</span>
               </div>
               <p className="text-3xl font-[1000] tracking-tighter uppercase leading-none">88% Met</p>
               <div className="w-full h-1.5 bg-white/20 mt-4 rounded-full">
@@ -138,7 +138,7 @@ export default function ProfileView() {
                 </div>
                 <div>
                   <h4 className="font-black text-xs uppercase tracking-widest leading-none">Growth Reports</h4>
-                  <p className="text-[9px] font-bold text-black/40 mt-1 uppercase group-hover:text-black transition-colors">Q1 Performance Analytics</p>
+                  <p className="text-[9px] font-bold text-black/40 mt-1 uppercase group-hover:text-black transition-colors">Booking Analytics</p>
                 </div>
               </div>
             </div>

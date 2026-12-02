@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { X, UploadCloud, Plus, DollarSign } from 'lucide-react'
 
 // Define categories to match fullMenu page
-const categories = ["Signature Pizza", "Sides", "Drinks", "Desserts"]
+const categories = ["Catering Package", "Event Add-ons", "Special Packages"]
 
 export default function AddMenuItemModal({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -44,7 +44,7 @@ export default function AddMenuItemModal({ isOpen, onClose }: { isOpen: boolean,
               <div>
                 <span className="text-[10px] font-black tracking-[0.4em] text-[#D32F2F] uppercase block mb-2">Docket: NEW_ITEM</span>
                 <h3 className="text-4xl md:text-5xl font-[1000] tracking-tighter uppercase italic leading-none">
-                  Add <span className="text-[#D32F2F]">Pizza</span> SKU
+                  Add <span className="text-[#D32F2F]">Package</span> SKU
                 </h3>
               </div>
               <button 
@@ -61,7 +61,7 @@ export default function AddMenuItemModal({ isOpen, onClose }: { isOpen: boolean,
                 {/* --- LEFT: Image Upload & Preview --- */}
                 <div className="md:col-span-1 space-y-6">
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black tracking-widest text-black/40 uppercase ml-1">Pizza Visual (SVG only)</label>
+                    <label className="text-[10px] font-black tracking-widest text-black/40 uppercase ml-1">Package Image</label>
                     <div className="relative group aspect-square border-4 border-dashed border-black/10 bg-[#F9F9F9] hover:border-[#FFD54F] hover:bg-white flex flex-col items-center justify-center p-4 transition-all">
                         {selectedImage ? (
                           <div className="relative w-full h-full p-4">
@@ -98,7 +98,7 @@ export default function AddMenuItemModal({ isOpen, onClose }: { isOpen: boolean,
                 {/* --- RIGHT: Fields & Desc --- */}
                 <div className="md:col-span-2 space-y-8">
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black tracking-widest text-black/40 uppercase ml-1">Pizza Name</label>
+                    <label className="text-[10px] font-black tracking-widest text-black/40 uppercase ml-1">Package Name</label>
                     <input 
                       type="text" 
                       placeholder="e.g., GOURMET SHROOM FEAST"
@@ -142,7 +142,7 @@ export default function AddMenuItemModal({ isOpen, onClose }: { isOpen: boolean,
               {/* ACTION FOOTER */}
               <div className="pt-10 flex flex-col sm:flex-row gap-6 border-t-2 border-black mt-12">
                   <button className="flex-1 bg-[#D32F2F] text-white py-6 font-[1000] text-xs tracking-[0.3em] uppercase flex items-center justify-center gap-4 hover:bg-black transition-all shadow-[10px_10px_0px_0px_#FFD54F] hover:shadow-none hover:translate-x-2 hover:translate-y-2">
-                    <Plus size={16} strokeWidth={4} /> Publish to Brand Menu
+                    <Plus size={16} strokeWidth={4} /> Publish Package
                   </button>
                   <button 
                     type="button" 

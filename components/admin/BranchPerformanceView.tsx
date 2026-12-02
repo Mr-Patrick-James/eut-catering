@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { 
-  BarChart3, TrendingUp, Clock, Pizza, 
+  BarChart3, TrendingUp, Clock, Star, 
   MapPin, ChevronDown, Calendar, Search, 
   ArrowUpRight, ArrowDownRight, Activity, Users
 } from 'lucide-react'
@@ -189,11 +189,11 @@ export default function BranchPerformanceView() {
                
                <div className="p-6 bg-slate-50 border-2 border-black border-dashed mt-8">
                   <div className="flex items-center gap-2 mb-2">
-                     <Pizza size={16} className="text-[#D32F2F]" />
-                     <span className="text-[10px] font-black uppercase">Asset Suggestion</span>
+                     <Star size={16} className="text-[#D32F2F]" />
+                     <span className="text-[10px] font-black uppercase">Insight</span>
                   </div>
                   <p className="text-[10px] font-bold text-black/60 uppercase leading-relaxed italic">
-                     "{selectedBranch} shows high demand for 'Overload Cheese' during lunch hours. Suggest increasing 'Thin Crust' options temporarily."
+                     "High demand for Social Package during weekends. Consider offering early-bird discounts for weekday bookings."
                   </p>
                </div>
             </div>

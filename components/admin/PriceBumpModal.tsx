@@ -79,7 +79,7 @@ export default function PriceBumpModal({ isOpen, onClose }: { isOpen: boolean, o
                    </div>
                    <h4 className="text-sm font-black tracking-widest uppercase mb-4 text-[#FFD54F]">Operational Warning</h4>
                    <p className="text-xs font-bold leading-relaxed opacity-60 uppercase tracking-tight">
-                     This command will recalculate the base price for <span className="text-[#FFD54F] font-black underline">Every Single Item</span> in the brand menu. This includes Signature Pizzas, Sides, and Drinks across all branches.
+                     This command will recalculate the base price for <span className="text-[#FFD54F] font-black underline">Every Single Package</span> in the system. This includes all Catering Packages and Event Add-ons.
                    </p>
                 </div>
 

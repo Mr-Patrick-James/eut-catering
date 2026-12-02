@@ -6,16 +6,16 @@ import { X, Bell, AlertTriangle, ArrowRight } from 'lucide-react'
 
 export interface Notification {
   id: number;
-  type: 'order' | 'system' | 'franchise';
+  type: 'reservation' | 'system' | 'inquiry';
   title: string;
   time: string;
   urgent: boolean;
 }
 
 export const notifications: Notification[] = [
-  { id: 1, type: 'franchise', title: 'New Application: Makati Branch', time: '2M AGO', urgent: true },
-  { id: 2, type: 'system', title: 'AI Sync: All systems operational', time: '1H AGO', urgent: false },
-  { id: 3, type: 'order', title: 'Sales Spike: Quezon City (200%)', time: '3H AGO', urgent: true },
+  { id: 1, type: 'inquiry', title: 'New Inquiry: Grand Package — Dec 20', time: '2M AGO', urgent: true },
+  { id: 2, type: 'system', title: 'System: All services operational', time: '1H AGO', urgent: false },
+  { id: 3, type: 'reservation', title: 'Reservation Confirmed: RES-1003', time: '3H AGO', urgent: false },
 ]
 
 export default function NotificationPanel({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) {

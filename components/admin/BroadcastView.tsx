@@ -111,7 +111,7 @@ export default function BroadcastView() {
                   <button className="w-full py-6 bg-black text-white font-[1000] text-sm tracking-[0.4em] uppercase flex items-center justify-center gap-4 hover:bg-[#D32F2F] transition-all shadow-[12px_12px_0px_0px_#FFD54F] group">
                      <Send size={20} className="group-hover:translate-x-2 transition-transform" /> Transmit Signal
                   </button>
-                  <p className="text-center text-[8px] font-black text-black/20 uppercase mt-4 tracking-widest">Caution: Signal will be pushed to all branch operational boards immediately.</p>
+                  <p className="text-center text-[8px] font-black text-black/20 uppercase mt-4 tracking-widest">Caution: Message will be sent to all EUT CaterEase staff immediately.</p>
                </div>
             </div>
          </motion.div>

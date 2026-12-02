@@ -161,7 +161,7 @@ export default function BroadcastArchive({ onBack }: { onBack: () => void }) {
                       <span className="text-xs font-black uppercase tracking-widest">{selectedSignal.author}</span>
                     </div>
                     <div className="p-5 border-2 border-black bg-[#F9F9F9]">
-                      <span className="text-[8px] font-black text-black/40 uppercase block mb-1">Branch Reach</span>
+                      <span className="text-[8px] font-black text-black/40 uppercase block mb-1">Recipient Reach</span>
                       <span className="text-xs font-black uppercase tracking-widest">{selectedSignal.reach}</span>
                     </div>
                   </div>
@@ -170,7 +170,7 @@ export default function BroadcastArchive({ onBack }: { onBack: () => void }) {
                     <div className="absolute top-0 left-0 w-full h-1 bg-[repeating-linear-gradient(90deg,#000,#000_10px,transparent_10px,transparent_20px)]" />
                     <h5 className="text-[10px] font-black tracking-widest uppercase mb-6 text-[#D32F2F]">Signal Payload:</h5>
                     <p className="font-bold text-lg text-black leading-relaxed italic">
-                      "Attention all branch managers. The mandatory menu update for Q2 is now live. Please ensure all digital boards are synced by 06:00 GMT tomorrow. Failure to sync will result in an automated compliance flag."
+                      "Attention all staff. The mandatory package update is now live. Please ensure all client-facing information is synced by 06:00 tomorrow. Failure to sync will result in an automated compliance flag."
                     </p>
                   </div>
                   

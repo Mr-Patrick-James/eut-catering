@@ -17,7 +17,7 @@ export default function EditMenuItemModal({ isOpen, onClose, item }: { isOpen: b
             className="fixed inset-0 m-auto w-full max-w-4xl h-fit bg-white border-4 border-black p-10 z-[260] shadow-[20px_20px_0px_0px_#FFD54F]"
           >
             <div className="flex justify-between mb-8 border-b-4 border-black pb-6">
-              <h3 className="text-4xl font-[1000] uppercase italic">EDIT <span className="text-[#D32F2F]">PIZZA</span></h3>
+              <h3 className="text-4xl font-[1000] uppercase italic">EDIT <span className="text-[#D32F2F]">PACKAGE</span></h3>
               <button onClick={onClose} className="p-2 border-2 border-black hover:bg-black hover:text-white transition-colors">
                 <X size={24} />
               </button>
@@ -34,7 +34,7 @@ export default function EditMenuItemModal({ isOpen, onClose, item }: { isOpen: b
               </div>
               <div className="col-span-2 space-y-6">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black tracking-widest text-black/40 uppercase ml-1">Pizza Name</label>
+                  <label className="text-[10px] font-black tracking-widest text-black/40 uppercase ml-1">Package Name</label>
                   <input defaultValue={item.name} className="w-full border-2 border-black p-4 font-black uppercase text-sm focus:bg-[#FFD54F]/10 outline-none transition-colors" />
                 </div>
                 <div className="grid grid-cols-2 gap-4">

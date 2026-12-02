@@ -75,8 +75,8 @@ export default function SystemSettings() {
                   <Cpu size={24} strokeWidth={2.5} />
                 </div>
                 <div>
-                  <h4 className="font-[1000] text-lg tracking-tighter uppercase italic">Barkada AI Core</h4>
-                  <p className="text-[10px] font-bold text-black/40 uppercase">Automated Order Routing & Predictions</p>
+                  <h4 className="font-[1000] text-lg tracking-tighter uppercase italic">EUT System Core</h4>
+                  <p className="text-[10px] font-bold text-black/40 uppercase">Automated Booking & Notifications</p>
                 </div>
               </div>
               
@@ -113,9 +113,9 @@ export default function SystemSettings() {
             
             <div className="space-y-4">
               {[
-                { label: 'Branch Critical Alerts', desc: 'Notify Global Admins on system failure' },
-                { label: 'Franchise App Webhooks', desc: 'Real-time pings for new applications' },
-                { label: 'Maintenance Mode', desc: 'Suspend branch operations for upgrades' },
+                { label: 'Reservation Alerts', desc: 'Notify admins on new bookings' },
+                { label: 'Inquiry Webhooks', desc: 'Real-time pings for new event inquiries' },
+                { label: 'Maintenance Mode', desc: 'Suspend booking system for upgrades' },
               ].map((item, i) => (
                 <div key={i} className="flex items-center justify-between py-3 border-b-2 border-black/5 last:border-0">
                   <div>

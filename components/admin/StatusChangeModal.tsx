@@ -61,7 +61,7 @@ export default function StatusChangeModal({ isOpen, onClose, itemName, currentSt
                    </div>
                    <h4 className="text-sm font-black tracking-widest uppercase mb-4">Command Impact</h4>
                    <p className="text-xs font-bold leading-relaxed opacity-60 uppercase tracking-tight">
-                     Changing the status of <span className="text-black font-black underline">"{itemName}"</span> will trigger a global sync across all franchise branches and digital platforms.
+                     Changing the status of <span className="text-black font-black underline">"{itemName}"</span> will update this package across the EUT CaterEase system.
                    </p>
                 </div>
 
@@ -69,7 +69,7 @@ export default function StatusChangeModal({ isOpen, onClose, itemName, currentSt
                   <span className="text-[10px] font-black tracking-widest text-[#D32F2F] uppercase">Verification Required</span>
                   <div className="p-4 border-2 border-black bg-slate-50 flex items-center gap-4">
                     <input type="checkbox" className="w-5 h-5 accent-black cursor-pointer" id="confirm-sync" />
-                    <label htmlFor="confirm-sync" className="text-[10px] font-black uppercase cursor-pointer">I confirm this change affects global operations.</label>
+                    <label htmlFor="confirm-sync" className="text-[10px] font-black uppercase cursor-pointer">I confirm this change affects the EUT system.</label>
                   </div>
                 </div>
               </div>

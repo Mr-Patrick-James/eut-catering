@@ -7,9 +7,9 @@ import { Maximize2, Minimize2, Plus, Minus, X, MapPin } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import 'leaflet/dist/leaflet.css'
 
-// Custom Marker to match Barkada Style using the main logo
-const barkadaMarker = typeof window !== 'undefined' ? L.icon({
-  iconUrl: '/shared/logos/barkadalogo.svg',
+// Custom Marker for EUT CaterEase
+const eutMarker = typeof window !== 'undefined' ? L.icon({
+  iconUrl: '/eut/assets/eut-images/logo.jpg',
   iconSize: [32, 32],
   iconAnchor: [16, 16],
   popupAnchor: [0, -16],
@@ -64,7 +64,7 @@ export default function MapComponent({
                       attribution='&copy; CARTO'
                       url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
                     />
-          {barkadaMarker && <Marker position={position} icon={barkadaMarker} />}
+          {eutMarker && <Marker position={position} icon={eutMarker} />}
           <LocationEvents setPosition={setPosition} />
           <MapResizer />
           
@@ -138,7 +138,7 @@ export default function MapComponent({
                       attribution='&copy; CARTO'
                       url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
                     />
-                    {barkadaMarker && <Marker position={position} icon={barkadaMarker} />}
+                    {eutMarker && <Marker position={position} icon={eutMarker} />}
                     <LocationEvents setPosition={setPosition} />
                     <MapResizer />
                     

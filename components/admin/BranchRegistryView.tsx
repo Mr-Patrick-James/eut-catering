@@ -204,7 +204,7 @@ export default function BranchRegistryView() {
         <div className="p-6 bg-black text-white flex justify-between items-center overflow-hidden relative">
            <p className="text-[9px] font-black tracking-[0.5em] uppercase opacity-40">CoreLux Infrastructure v1.2.0 • Data Sync 100%</p>
            <div className="flex items-center gap-6">
-              <span className="text-[9px] font-black italic opacity-60">BARKADA_SLICE_CORP</span>
+              <span className="text-[9px] font-black italic opacity-60">EUT_CATEREASE_CORP</span>
               <div className="w-12 h-12 bg-[#D32F2F] flex items-center justify-center rotate-12 scale-150 transform translate-y-4">
                  <Building2 size={24} />
               </div>
@@ -409,7 +409,7 @@ export default function BranchRegistryView() {
                       <Globe size={14} className="animate-[spin_10s_linear_infinite]" />
                     </div>
                     <p className="text-[8px] font-bold text-black/60 uppercase leading-tight italic">
-                      Map data is used to calculate "Barkada Delivery Radius" and local territory tax compliance.
+                      Map data is used to calculate "EUT Service Radius" and local territory coverage.
                     </p>
                   </div>
                 </div>
@@ -538,7 +538,7 @@ export default function BranchRegistryView() {
                       <Globe size={14} className="animate-[spin_10s_linear_infinite]" />
                     </div>
                     <p className="text-[8px] font-bold text-black/60 uppercase leading-tight italic">
-                      Map data is used to calculate "Barkada Delivery Radius" and local territory tax compliance.
+                      Map data is used to calculate "EUT Service Radius" and local territory coverage.
                     </p>
                   </div>
                 </div>
