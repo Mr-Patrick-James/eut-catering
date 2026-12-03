@@ -6,6 +6,12 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 export const supabase = createClient(supabaseUrl, supabaseAnonKey)
 
 // ── Types matching our schema ──────────────────────────────────
+export interface PackageChecklistItem {
+  qty: string
+  item: string
+  charge: string
+}
+
 export interface Package {
   id: string
   name: string
@@ -18,6 +24,9 @@ export interface Package {
   tier?: string | null
   sort_order?: number
   includes?: string[] | null
+  checklist?: PackageChecklistItem[] | null
+  motif?: string | null
+  notes?: string | null
 }
 
 export interface MenuItem {
