@@ -11,10 +11,10 @@ import { supabase } from '@/lib/supabase'
 import type { Package, PackageChecklistItem } from '@/lib/supabase'
 
 const BORDER_COLORS: Record<string, string> = {
-  'Intimate Package':  '#FFD54F',
-  'Social Package':    '#D32F2F',
-  'Grand Package':     '#000000',
-  'Corporate Package': '#000000',
+  'Wedding Cater Package':   '#D32F2F',
+  'Debut Cater Package':     '#FFD54F',
+  'Birthday Cater Package':  '#D32F2F',
+  'Corporate Cater Package': '#000000',
 }
 
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=800&q=80'

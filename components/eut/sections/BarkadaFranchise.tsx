@@ -10,16 +10,16 @@ import type { Package } from '@/lib/supabase'
 
 // Per-package accent styles keyed by name
 const ACCENT: Record<string, { accentBg: string; capacityBg: string; btnBg: string; tierColor: string; shadow: string }> = {
-  'Intimate Package':  { accentBg: 'bg-[#FFD54F]', capacityBg: 'bg-black text-white',     btnBg: 'bg-black hover:bg-[#D32F2F]', tierColor: 'text-[#D32F2F]', shadow: 'hover:shadow-[8px_8px_0px_0px_#000]' },
-  'Social Package':    { accentBg: 'bg-[#D32F2F]', capacityBg: 'bg-[#D32F2F] text-white', btnBg: 'bg-[#D32F2F] hover:bg-black', tierColor: 'text-[#D32F2F]', shadow: 'hover:shadow-[8px_8px_0px_0px_#D32F2F]' },
-  'Grand Package':     { accentBg: 'bg-black',      capacityBg: 'bg-black text-white',     btnBg: 'bg-black hover:bg-[#D32F2F]', tierColor: 'text-black/40',  shadow: 'hover:shadow-[8px_8px_0px_0px_#D32F2F]' },
-  'Corporate Package': { accentBg: 'bg-black',      capacityBg: 'bg-black text-white',     btnBg: 'bg-black hover:bg-[#D32F2F]', tierColor: 'text-black/40',  shadow: 'hover:shadow-[8px_8px_0px_0px_#FFD54F]' },
+  'Wedding Cater Package':   { accentBg: 'bg-[#D32F2F]', capacityBg: 'bg-[#D32F2F] text-white', btnBg: 'bg-[#D32F2F] hover:bg-black', tierColor: 'text-[#D32F2F]', shadow: 'hover:shadow-[8px_8px_0px_0px_#D32F2F]' },
+  'Debut Cater Package':     { accentBg: 'bg-[#FFD54F]', capacityBg: 'bg-black text-white',       btnBg: 'bg-black hover:bg-[#D32F2F]', tierColor: 'text-[#D32F2F]', shadow: 'hover:shadow-[8px_8px_0px_0px_#FFD54F]' },
+  'Birthday Cater Package':  { accentBg: 'bg-[#D32F2F]', capacityBg: 'bg-[#D32F2F] text-white', btnBg: 'bg-[#D32F2F] hover:bg-black', tierColor: 'text-[#D32F2F]', shadow: 'hover:shadow-[8px_8px_0px_0px_#D32F2F]' },
+  'Corporate Cater Package': { accentBg: 'bg-black',      capacityBg: 'bg-black text-white',       btnBg: 'bg-black hover:bg-[#D32F2F]', tierColor: 'text-black/40',  shadow: 'hover:shadow-[8px_8px_0px_0px_#FFD54F]' },
 }
 const DEFAULT_ACCENT = { accentBg: 'bg-black', capacityBg: 'bg-black text-white', btnBg: 'bg-black hover:bg-[#D32F2F]', tierColor: 'text-black/40', shadow: 'hover:shadow-[8px_8px_0px_0px_#000]' }
 
-// Social & Grand get a wider card
+// Wedding & Debut get wider cards
 const colSpan = (name: string) =>
-  name === 'Social Package' || name === 'Grand Package' ? 'md:col-span-2' : 'md:col-span-1'
+  name === 'Wedding Cater Package' || name === 'Debut Cater Package' ? 'md:col-span-2' : 'md:col-span-1'
 
 const steps = [
   { title: "Browse Packages",     desc: "Explore our four tiers and choose the one that fits your event size and style." },
