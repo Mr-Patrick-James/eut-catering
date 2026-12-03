@@ -197,8 +197,8 @@ export default function MenuPricingView() {
           <div className="flex items-center gap-1">
             {/* Prev */}
             <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-              className="px-3 py-2 border-2 border-black text-[10px] font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed shadow-[2px_2px_0px_0px_#000] active:shadow-none">
-              ←
+              className="px-4 py-2.5 border-2 border-black text-[11px] font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed shadow-[2px_2px_0px_0px_#000] active:shadow-none">
+              ← PREV
             </button>
 
             {/* Smart page numbers */}
@@ -218,8 +218,10 @@ export default function MenuPricingView() {
                   <span key={`ellipsis-${i}`} className="w-9 h-9 flex items-center justify-center text-[10px] font-black text-black/30">…</span>
                 ) : (
                   <button key={p} onClick={() => setPage(p as number)}
-                    className={`w-9 h-9 border-2 border-black text-[10px] font-black transition-all shadow-[2px_2px_0px_0px_#000] active:shadow-none ${
-                      p === page ? 'bg-black text-white' : 'bg-white hover:bg-black/5'
+                    className={`w-9 h-9 border-2 text-[10px] font-black transition-all shadow-[2px_2px_0px_0px_#000] active:shadow-none ${
+                      p === page
+                        ? 'bg-[#D32F2F] border-[#D32F2F] text-white'
+                        : 'bg-white border-black hover:bg-black/5'
                     }`}>
                     {p}
                   </button>
@@ -229,8 +231,8 @@ export default function MenuPricingView() {
 
             {/* Next */}
             <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
-              className="px-3 py-2 border-2 border-black text-[10px] font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed shadow-[2px_2px_0px_0px_#000] active:shadow-none">
-              →
+              className="px-4 py-2.5 border-2 border-black text-[11px] font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed shadow-[2px_2px_0px_0px_#000] active:shadow-none">
+              NEXT →
             </button>
           </div>
         </div>
