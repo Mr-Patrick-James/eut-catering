@@ -1,84 +1,20 @@
 "use client"
 
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import Image from 'next/image'
+import { supabase } from '@/lib/supabase'
+import type { Package } from '@/lib/supabase'
 
-const packages = [
-  {
-    name: "INTIMATE",
-    capacity: "Up to 50 pax",
-    desc: "Birthdays, anniversaries & small family celebrations.",
-    tag: "INTIMATE",
-    tagColor: "#FFD54F",
-    image: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=800&q=80",
-    includes: [
-      "50 monobloc chairs with cover & sash",
-      "Round tables with floor-length cloth",
-      "Buffet table with food warmers",
-      "Cake table with cloth & skirt",
-      "Disposable utensils & table napkins",
-      "Water jag with service",
-      "1 food server (up to 4 hrs)",
-      "Venue set-up & clean-up",
-    ],
-  },
-  {
-    name: "SOCIAL",
-    capacity: "Up to 150 pax",
-    desc: "Debuts, reunions, graduations & small weddings.",
-    tag: "SOCIAL",
-    tagColor: "#D32F2F",
-    image: "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?w=800&q=80",
-    includes: [
-      "150 Tiffany chairs with cushions",
-      "Round tables with centerpieces",
-      "Presidential table with premium styling",
-      "Full buffet set-up with sentra board",
-      "Food warmers & chafing dishes",
-      "Disposable utensils & table napkins",
-      "2 food servers (up to 4 hrs)",
-      "Full venue set-up & clean-up",
-    ],
-  },
-  {
-    name: "GRAND",
-    capacity: "150 – 300 pax",
-    desc: "Weddings, corporate galas & grand celebrations.",
-    tag: "GRAND",
-    tagColor: "#000000",
-    image: "https://images.unsplash.com/photo-1519741497674-611481863552?w=800&q=80",
-    includes: [
-      "Up to 300 Tiffany chairs with covers",
-      "Round tables with floral centerpieces",
-      "Presidential table — premium styling",
-      "Multiple buffet stations with warmers",
-      "Tent & marquee set-up (outdoor venues)",
-      "Full venue draping & styling",
-      "4 food servers + 1 supervisor (5 hrs)",
-      "On-the-day coordination & clean-up",
-    ],
-  },
-  {
-    name: "CORPORATE",
-    capacity: "300+ pax",
-    desc: "Company events, conventions & product launches.",
-    tag: "CORPORATE",
-    tagColor: "#D32F2F",
-    image: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800&q=80",
-    includes: [
-      "Tables & chairs per venue layout",
-      "VIP / presidential table for executives",
-      "Multiple high-volume buffet stations",
-      "Registration table with cloth & signage",
-      "1 server per 50 guests + supervisor",
-      "Tent for outdoor / overflow areas",
-      "On-the-day event coordination",
-      "Full venue set-up, break-down & clean-up",
-    ],
-  },
-]
+const TAG_COLORS: Record<string, string> = {
+  'Intimate Package':  '#FFD54F',
+  'Social Package':    '#D32F2F',
+  'Grand Package':     '#000000',
+  'Corporate Package': '#D32F2F',
+}
+
+const FALLBACK_IMAGE = '/eut/assets/eut-pkg-intimate.jpg'
 
 const containerVariants = {
   hidden: {},
@@ -94,6 +30,17 @@ const cardVariants = {
 }
 
 export default function EUTPackages() {
+  const [packages, setPackages] = useState<Package[]>([])
+
+  useEffect(() => {
+    supabase
+      .from('packages')
+      .select('*')
+      .eq('status', 'Available')
+      .order('sort_order')
+      .then(({ data }) => { if (data) setPackages(data) })
+  }, [])
+
   return (
     <section id="the-packages" className="relative w-full bg-[#FDFDFD] overflow-hidden py-24 md:py-32">
       <div className="mx-6 md:mx-12 lg:mx-20 relative bg-black overflow-hidden">
@@ -145,60 +92,67 @@ export default function EUTPackages() {
             className="flex gap-4 overflow-x-auto pb-4 md:overflow-visible md:grid md:grid-cols-4 md:gap-5 scrollbar-none"
             style={{ scrollSnapType: "x mandatory" }}
           >
-            {packages.map((pkg) => (
-              <motion.div
-                key={pkg.name}
-                variants={cardVariants}
-                className="group relative flex-shrink-0 w-72 md:w-auto flex flex-col
-                           bg-white/[0.04] border border-white/10
-                           hover:bg-white/[0.08] hover:border-white/20
-                           transition-colors duration-300 overflow-hidden"
-                style={{ scrollSnapAlign: "start" }}
-              >
-                {/* Cover image */}
-                <div className="relative h-40 w-full overflow-hidden">
-                  <Image
-                    src={pkg.image} alt={pkg.name} fill
-                    className="object-cover opacity-70 group-hover:opacity-90 group-hover:scale-105 transition-all duration-500"
-                  />
-                  <div className="absolute bottom-0 left-0 px-4 py-1.5" style={{ backgroundColor: pkg.tagColor }}>
-                    <span className="text-[10px] font-[900] tracking-[0.35em] uppercase"
-                      style={{ color: pkg.tagColor === "#FFD54F" ? "#000" : "#fff" }}>
-                      {pkg.tag}
-                    </span>
+            {packages.map((pkg) => {
+              const tagColor = TAG_COLORS[pkg.name] ?? '#D32F2F'
+              const imgSrc = pkg.image_url || FALLBACK_IMAGE
+              const inclusions = pkg.includes ?? []
+              return (
+                <motion.div
+                  key={pkg.id}
+                  variants={cardVariants}
+                  className="group relative flex-shrink-0 w-72 md:w-auto flex flex-col
+                             bg-white/[0.04] border border-white/10
+                             hover:bg-white/[0.08] hover:border-white/20
+                             transition-colors duration-300 overflow-hidden"
+                  style={{ scrollSnapAlign: "start" }}
+                >
+                  {/* Cover image */}
+                  <div className="relative h-40 w-full overflow-hidden">
+                    <Image
+                      src={imgSrc} alt={pkg.name} fill
+                      className="object-cover opacity-70 group-hover:opacity-90 group-hover:scale-105 transition-all duration-500"
+                    />
+                    <div className="absolute bottom-0 left-0 px-4 py-1.5" style={{ backgroundColor: tagColor }}>
+                      <span className="text-[10px] font-[900] tracking-[0.35em] uppercase"
+                        style={{ color: tagColor === '#FFD54F' ? '#000' : '#fff' }}>
+                        {pkg.tier ?? pkg.name}
+                      </span>
+                    </div>
                   </div>
-                </div>
 
-                {/* Card body */}
-                <div className="flex flex-col flex-1 p-6 gap-4">
-                  <div>
-                    <h3 className="text-2xl font-[1000] text-white uppercase tracking-tight leading-none mb-1">{pkg.name}</h3>
-                    <span className="text-[#FFD54F] text-xs font-bold">{pkg.capacity}</span>
-                  </div>
-                  <p className="text-white/50 text-xs leading-relaxed">{pkg.desc}</p>
-                  <ul className="space-y-1.5">
-                    {pkg.includes.slice(0, 4).map((item) => (
-                      <li key={item} className="flex items-start gap-2 text-white/60 text-xs">
-                        <span className="text-[#FFD54F] font-bold mt-px">✓</span>{item}
-                      </li>
-                    ))}
-                    {pkg.includes.length > 4 && (
-                      <li className="text-white/30 text-[10px] font-black tracking-widest uppercase">
-                        +{pkg.includes.length - 4} more inclusions
-                      </li>
+                  {/* Card body */}
+                  <div className="flex flex-col flex-1 p-6 gap-4">
+                    <div>
+                      <h3 className="text-2xl font-[1000] text-white uppercase tracking-tight leading-none mb-1">{pkg.name}</h3>
+                      <span className="text-[#FFD54F] text-xs font-bold">{pkg.capacity}</span>
+                    </div>
+                    <p className="text-white/50 text-xs leading-relaxed">{pkg.description}</p>
+                    {inclusions.length > 0 && (
+                      <ul className="space-y-1.5">
+                        {inclusions.slice(0, 4).map((item) => (
+                          <li key={item} className="flex items-start gap-2 text-white/60 text-xs">
+                            <span className="text-[#FFD54F] font-bold mt-px">✓</span>{item}
+                          </li>
+                        ))}
+                        {inclusions.length > 4 && (
+                          <li className="text-white/30 text-[10px] font-black tracking-widest uppercase">
+                            +{inclusions.length - 4} more inclusions
+                          </li>
+                        )}
+                      </ul>
                     )}
-                  </ul>
-                  <div className="flex-1" />
-                  <div className="flex items-center justify-between pt-4 border-t border-white/10">
-                    <span className="text-white/30 text-[10px] font-[900] tracking-[0.3em] uppercase">FROM</span>
-                    <Link href="/franchise"
-                      className="px-5 py-2 bg-[#D32F2F] text-white text-[10px] font-[900] tracking-[0.25em] uppercase hover:bg-black transition-colors duration-200">
-                      INQUIRE
-                    </Link>
+                    <div className="flex-1" />
+                    <div className="flex items-center justify-between pt-4 border-t border-white/10">
+                      <span className="text-white/30 text-[10px] font-[900] tracking-[0.3em] uppercase">FROM</span>
+                      <Link href="/franchise"
+                        className="px-5 py-2 bg-[#D32F2F] text-white text-[10px] font-[900] tracking-[0.25em] uppercase hover:bg-black transition-colors duration-200">
+                        INQUIRE
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              </motion.div>
-            ))}
+                </motion.div>
+              )
+            })}
           </motion.div>
 
           {/* ── BOTTOM CTA BAR ── */}
