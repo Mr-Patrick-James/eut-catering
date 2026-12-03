@@ -96,7 +96,7 @@ export default function SystemSettings() {
       </div>
 
       {/* DB Status Bar */}
-      <div className="flex items-center gap-4 p-4 border-2 border-black bg-white">
+      <div className="flex items-center gap-4 p-4 border-2 border-black bg-white hover:shadow-[8px_8px_0px_0px_#000] transition-all duration-200">
         <div className={`w-2.5 h-2.5 rounded-full ${dbStatus === 'connected' ? 'bg-green-500' : dbStatus === 'error' ? 'bg-red-500' : 'bg-yellow-400 animate-pulse'}`} />
         <span className="text-[10px] font-black uppercase tracking-widest">
           {dbStatus === 'connected' ? 'Supabase Connected' : dbStatus === 'error' ? 'Database Error' : 'Checking connection...'}
@@ -118,7 +118,7 @@ export default function SystemSettings() {
       </div>
 
       {/* Business Info */}
-      <div className="bg-white border-2 border-black p-6 space-y-5">
+      <div className="bg-white border-2 border-black p-6 space-y-5 hover:shadow-[8px_8px_0px_0px_#000] transition-all duration-200">
         <h4 className="text-[10px] font-black tracking-widest uppercase border-l-4 border-[#FFD54F] pl-3">Business Information</h4>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -165,7 +165,7 @@ export default function SystemSettings() {
       </div>
 
       {/* Booking Rules */}
-      <div className="bg-white border-2 border-black p-6 space-y-5">
+      <div className="bg-white border-2 border-black p-6 space-y-5 hover:shadow-[8px_8px_0px_0px_#D32F2F] transition-all duration-200">
         <h4 className="text-[10px] font-black tracking-widest uppercase border-l-4 border-[#D32F2F] pl-3">Booking Rules</h4>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
@@ -197,7 +197,7 @@ export default function SystemSettings() {
       </div>
 
       {/* Notification Preferences */}
-      <div className="bg-white border-2 border-black p-6 space-y-4">
+      <div className="bg-white border-2 border-black p-6 space-y-4 hover:shadow-[8px_8px_0px_0px_#FFD54F] transition-all duration-200">
         <h4 className="text-[10px] font-black tracking-widest uppercase border-l-4 border-black pl-3">Notifications & Automation</h4>
         {[
           { key: 'admin_email_notify' as keyof Settings, label: 'Email notification on new reservation', desc: 'Send an email to admin when a new booking is submitted' },
