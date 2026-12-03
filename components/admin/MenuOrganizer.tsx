@@ -16,13 +16,35 @@ const EMPTY_PKG = {
 
 const EMPTY_ROW: PackageChecklistItem = { qty: '', item: '', charge: '' }
 
+// Compress image before upload — resizes to max 1200px and converts to webp-quality jpeg
+async function compressImage(file: File, maxPx = 1200, quality = 0.82): Promise<Blob> {
+  return new Promise((resolve) => {
+    const img = new window.Image()
+    const url = URL.createObjectURL(file)
+    img.onload = () => {
+      URL.revokeObjectURL(url)
+      const scale = Math.min(1, maxPx / Math.max(img.width, img.height))
+      const w = Math.round(img.width * scale)
+      const h = Math.round(img.height * scale)
+      const canvas = document.createElement('canvas')
+      canvas.width = w
+      canvas.height = h
+      canvas.getContext('2d')!.drawImage(img, 0, 0, w, h)
+      canvas.toBlob(blob => resolve(blob!), 'image/jpeg', quality)
+    }
+    img.src = url
+  })
+}
+
 // Upload image to Supabase Storage and return public URL
-async function uploadPackageImage(file: File): Promise<string | null> {
-  const ext = file.name.split('.').pop()
-  const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
+async function uploadPackageImage(file: File, onProgress?: (msg: string) => void): Promise<string | null> {
+  onProgress?.('Compressing...')
+  const compressed = await compressImage(file)
+  onProgress?.('Uploading...')
+  const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.jpg`
   const { error } = await supabase.storage
     .from('package-images')
-    .upload(path, file, { upsert: true, contentType: file.type })
+    .upload(path, compressed, { upsert: true, contentType: 'image/jpeg' })
   if (error) { console.error('Upload error:', error); return null }
   const { data } = supabase.storage.from('package-images').getPublicUrl(path)
   return data.publicUrl
@@ -36,6 +58,7 @@ function ImageUploader({
 }) {
   const [preview, setPreview] = useState<string | null>(current ?? null)
   const [uploading, setUploading] = useState(false)
+  const [progress, setProgress] = useState('')
   const ref = useRef<HTMLInputElement>(null)
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -43,8 +66,10 @@ function ImageUploader({
     if (!file) return
     setPreview(URL.createObjectURL(file))
     setUploading(true)
-    const url = await uploadPackageImage(file)
+    setProgress('Compressing...')
+    const url = await uploadPackageImage(file, (msg) => setProgress(msg))
     setUploading(false)
+    setProgress('')
     if (url) onUploaded(url)
   }
 
@@ -64,12 +89,13 @@ function ImageUploader({
         <div className="flex flex-col items-center gap-2 text-black/30 group-hover:text-[#D32F2F] transition-colors">
           <UploadCloud size={32} strokeWidth={1.5} />
           <span className="text-[10px] font-black uppercase tracking-widest">Click to Upload Image</span>
-          <span className="text-[9px] font-semibold">JPG, PNG, WEBP</span>
+          <span className="text-[9px] font-semibold">JPG, PNG, WEBP — auto compressed</span>
         </div>
       )}
       {uploading && (
-        <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
+        <div className="absolute inset-0 bg-white/90 flex flex-col items-center justify-center gap-2">
           <div className="w-6 h-6 border-4 border-black border-t-[#D32F2F] rounded-full animate-spin" />
+          <span className="text-[10px] font-black uppercase tracking-widest text-black/60">{progress}</span>
         </div>
       )}
       <input ref={ref} type="file" accept="image/*" onChange={handleFile} className="hidden" />
@@ -140,7 +166,7 @@ export default function MenuOrganizer() {
 
   const fetchPackages = useCallback(async () => {
     setLoading(true)
-    const { data } = await supabase.from('packages').select('*').order('sort_order')
+    const { data } = await supabase.from('packages').select('*').order('created_at', { ascending: false })
     if (data) setPackages(data)
     setLoading(false)
   }, [])
