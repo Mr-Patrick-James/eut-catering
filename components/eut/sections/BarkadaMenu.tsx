@@ -31,6 +31,7 @@ const cardVariants = {
 
 export default function EUTPackages() {
   const [packages, setPackages] = useState<Package[]>([])
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     supabase
@@ -38,7 +39,11 @@ export default function EUTPackages() {
       .select('*')
       .eq('status', 'Available')
       .order('sort_order')
-      .then(({ data }) => { if (data) setPackages(data) })
+      .then(({ data, error }) => {
+        if (error) console.error('BarkadaMenu fetch error:', error)
+        if (data) setPackages(data)
+        setLoading(false)
+      })
   }, [])
 
   return (
@@ -86,6 +91,13 @@ export default function EUTPackages() {
           </div>
 
           {/* ── PACKAGE CARDS ── */}
+          {loading ? (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {[1,2,3,4].map(i => (
+                <div key={i} className="bg-white/[0.04] border border-white/10 h-64 animate-pulse" />
+              ))}
+            </div>
+          ) : (
           <motion.div
             variants={containerVariants} initial="hidden" whileInView="visible"
             viewport={{ once: true, margin: "-80px" }}
@@ -154,6 +166,7 @@ export default function EUTPackages() {
               )
             })}
           </motion.div>
+          )} {/* end loading conditional */}
 
           {/* ── BOTTOM CTA BAR ── */}
           <motion.div
