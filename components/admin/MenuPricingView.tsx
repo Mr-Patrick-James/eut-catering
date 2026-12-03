@@ -15,6 +15,8 @@ export default function MenuPricingView() {
   const [isAddOpen, setIsAddOpen]   = useState(false)
   const [newItem, setNewItem]       = useState({ name: '', category: '', price: '', description: '' })
   const [saving, setSaving]         = useState(false)
+  const [page, setPage]             = useState(1)
+  const PAGE_SIZE = 10
 
   const fetchItems = useCallback(async () => {
     setLoading(true)
@@ -31,6 +33,13 @@ export default function MenuPricingView() {
     (activeCategory === 'All' || item.category === activeCategory) &&
     item.name.toLowerCase().includes(search.toLowerCase())
   )
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const paginated  = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+
+  // Reset to page 1 when filter/search changes
+  const handleCategoryChange = (cat: string) => { setActiveCategory(cat); setPage(1) }
+  const handleSearchChange   = (val: string) => { setSearch(val); setPage(1) }
 
   const handleToggleStatus = async (item: MenuItem) => {
     const newStatus = item.status === 'Available' ? 'Unavailable' : 'Available'
@@ -94,12 +103,12 @@ export default function MenuPricingView() {
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative w-full sm:max-w-xs">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-black/30" />
-            <input type="text" placeholder="Search items..." value={search} onChange={e => setSearch(e.target.value)}
+            <input type="text" placeholder="Search items..." value={search} onChange={e => handleSearchChange(e.target.value)}
               className="w-full bg-white border-2 border-black p-3 pl-9 text-xs font-semibold focus:outline-none focus:border-[#D32F2F] transition-colors" />
           </div>
           <select
             value={activeCategory}
-            onChange={e => setActiveCategory(e.target.value)}
+            onChange={e => handleCategoryChange(e.target.value)}
             className="sm:hidden border-2 border-black p-3 text-xs font-black uppercase tracking-widest focus:outline-none focus:border-[#D32F2F] bg-white appearance-none"
           >
             {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
@@ -108,7 +117,7 @@ export default function MenuPricingView() {
         {/* Category chips — hidden on mobile, shown on sm+ */}
         <div className="hidden sm:flex flex-wrap gap-2">
           {categories.map(cat => (
-            <button key={cat} onClick={() => setActiveCategory(cat)}
+            <button key={cat} onClick={() => handleCategoryChange(cat)}
               className={`px-4 py-2 text-[10px] font-black tracking-widest uppercase border-2 border-black transition-all whitespace-nowrap ${activeCategory === cat ? 'bg-black text-white' : 'bg-white hover:bg-slate-50'}`}>
               {cat}
             </button>
@@ -134,7 +143,7 @@ export default function MenuPricingView() {
             <tbody className="divide-y-2 divide-black/5">
               {filtered.length === 0 ? (
                 <tr><td colSpan={5} className="p-10 text-center text-[10px] font-black uppercase text-black/30">No items found</td></tr>
-              ) : filtered.map(item => (
+              ) : paginated.map(item => (
                 <tr key={item.id} className="hover:bg-[#FFD54F]/5 transition-colors group">
                   <td className="p-5">
                     <div className="flex items-center gap-3">
@@ -178,6 +187,39 @@ export default function MenuPricingView() {
           </table>
         )}
       </div>
+
+      {/* Pagination */}
+      {!loading && filtered.length > PAGE_SIZE && (
+        <div className="flex items-center justify-between pt-2">
+          <p className="text-[10px] font-black uppercase tracking-widest text-black/40">
+            Showing {((page - 1) * PAGE_SIZE) + 1}–{Math.min(page * PAGE_SIZE, filtered.length)} of {filtered.length} items
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setPage(p => Math.max(1, p - 1))}
+              disabled={page === 1}
+              className="px-4 py-2 border-2 border-black text-[10px] font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed shadow-[2px_2px_0px_0px_#000] active:shadow-none"
+            >
+              ← Prev
+            </button>
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
+              <button key={p} onClick={() => setPage(p)}
+                className={`w-9 h-9 border-2 border-black text-[10px] font-black transition-all shadow-[2px_2px_0px_0px_#000] active:shadow-none ${
+                  p === page ? 'bg-black text-white' : 'bg-white hover:bg-black/5'
+                }`}>
+                {p}
+              </button>
+            ))}
+            <button
+              onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+              disabled={page === totalPages}
+              className="px-4 py-2 border-2 border-black text-[10px] font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed shadow-[2px_2px_0px_0px_#000] active:shadow-none"
+            >
+              Next →
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Edit modal */}
       {editItem && (
