@@ -194,28 +194,43 @@ export default function MenuPricingView() {
           <p className="text-[10px] font-black uppercase tracking-widest text-black/40">
             Showing {((page - 1) * PAGE_SIZE) + 1}–{Math.min(page * PAGE_SIZE, filtered.length)} of {filtered.length} items
           </p>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setPage(p => Math.max(1, p - 1))}
-              disabled={page === 1}
-              className="px-4 py-2 border-2 border-black text-[10px] font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed shadow-[2px_2px_0px_0px_#000] active:shadow-none"
-            >
-              ← Prev
+          <div className="flex items-center gap-1">
+            {/* Prev */}
+            <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
+              className="px-3 py-2 border-2 border-black text-[10px] font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed shadow-[2px_2px_0px_0px_#000] active:shadow-none">
+              ←
             </button>
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
-              <button key={p} onClick={() => setPage(p)}
-                className={`w-9 h-9 border-2 border-black text-[10px] font-black transition-all shadow-[2px_2px_0px_0px_#000] active:shadow-none ${
-                  p === page ? 'bg-black text-white' : 'bg-white hover:bg-black/5'
-                }`}>
-                {p}
-              </button>
-            ))}
-            <button
-              onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-              disabled={page === totalPages}
-              className="px-4 py-2 border-2 border-black text-[10px] font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed shadow-[2px_2px_0px_0px_#000] active:shadow-none"
-            >
-              Next →
+
+            {/* Smart page numbers */}
+            {(() => {
+              const pages: (number | '...')[] = []
+              if (totalPages <= 7) {
+                for (let i = 1; i <= totalPages; i++) pages.push(i)
+              } else {
+                pages.push(1)
+                if (page > 3) pages.push('...')
+                for (let i = Math.max(2, page - 1); i <= Math.min(totalPages - 1, page + 1); i++) pages.push(i)
+                if (page < totalPages - 2) pages.push('...')
+                pages.push(totalPages)
+              }
+              return pages.map((p, i) =>
+                p === '...' ? (
+                  <span key={`ellipsis-${i}`} className="w-9 h-9 flex items-center justify-center text-[10px] font-black text-black/30">…</span>
+                ) : (
+                  <button key={p} onClick={() => setPage(p as number)}
+                    className={`w-9 h-9 border-2 border-black text-[10px] font-black transition-all shadow-[2px_2px_0px_0px_#000] active:shadow-none ${
+                      p === page ? 'bg-black text-white' : 'bg-white hover:bg-black/5'
+                    }`}>
+                    {p}
+                  </button>
+                )
+              )
+            })()}
+
+            {/* Next */}
+            <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
+              className="px-3 py-2 border-2 border-black text-[10px] font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed shadow-[2px_2px_0px_0px_#000] active:shadow-none">
+              →
             </button>
           </div>
         </div>
