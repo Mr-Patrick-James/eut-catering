@@ -1,8 +1,8 @@
 "use client"
 
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { motion } from 'framer-motion'
-import { Plus, Edit2, Search, X, Save, Ban, CheckCircle, Package, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
+import { Plus, Edit2, Search, X, Save, Ban, CheckCircle, Package, Trash2, ChevronDown, ChevronUp, UploadCloud } from 'lucide-react'
 import Image from 'next/image'
 import { supabase } from '@/lib/supabase'
 import type { Package as PkgType, PackageChecklistItem } from '@/lib/supabase'
@@ -15,6 +15,67 @@ const EMPTY_PKG = {
 }
 
 const EMPTY_ROW: PackageChecklistItem = { qty: '', item: '', charge: '' }
+
+// Upload image to Supabase Storage and return public URL
+async function uploadPackageImage(file: File): Promise<string | null> {
+  const ext = file.name.split('.').pop()
+  const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
+  const { error } = await supabase.storage
+    .from('package-images')
+    .upload(path, file, { upsert: true, contentType: file.type })
+  if (error) { console.error('Upload error:', error); return null }
+  const { data } = supabase.storage.from('package-images').getPublicUrl(path)
+  return data.publicUrl
+}
+
+function ImageUploader({
+  current, onUploaded,
+}: {
+  current: string | null | undefined
+  onUploaded: (url: string) => void
+}) {
+  const [preview, setPreview] = useState<string | null>(current ?? null)
+  const [uploading, setUploading] = useState(false)
+  const ref = useRef<HTMLInputElement>(null)
+
+  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setPreview(URL.createObjectURL(file))
+    setUploading(true)
+    const url = await uploadPackageImage(file)
+    setUploading(false)
+    if (url) onUploaded(url)
+  }
+
+  return (
+    <div
+      onClick={() => ref.current?.click()}
+      className="relative w-full h-40 border-4 border-dashed border-black/20 hover:border-[#D32F2F] bg-black/[0.02] hover:bg-[#D32F2F]/5 cursor-pointer transition-all flex items-center justify-center overflow-hidden group"
+    >
+      {preview ? (
+        <>
+          <Image src={preview} alt="Package preview" fill className="object-cover" />
+          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+            <span className="text-white text-[10px] font-black uppercase tracking-widest">Change Image</span>
+          </div>
+        </>
+      ) : (
+        <div className="flex flex-col items-center gap-2 text-black/30 group-hover:text-[#D32F2F] transition-colors">
+          <UploadCloud size={32} strokeWidth={1.5} />
+          <span className="text-[10px] font-black uppercase tracking-widest">Click to Upload Image</span>
+          <span className="text-[9px] font-semibold">JPG, PNG, WEBP</span>
+        </div>
+      )}
+      {uploading && (
+        <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
+          <div className="w-6 h-6 border-4 border-black border-t-[#D32F2F] rounded-full animate-spin" />
+        </div>
+      )}
+      <input ref={ref} type="file" accept="image/*" onChange={handleFile} className="hidden" />
+    </div>
+  )
+}
 
 function ChecklistEditor({
   value, onChange,
@@ -297,10 +358,11 @@ export default function MenuOrganizer() {
                   className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20" />
               </div>
               <div>
-                <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Image URL</label>
-                <input value={editItem.image_url ?? ''} onChange={e => setEditItem({ ...editItem, image_url: e.target.value })}
-                  placeholder="https://..."
-                  className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20" />
+                <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Package Image</label>
+                <ImageUploader
+                  current={editItem.image_url}
+                  onUploaded={url => setEditItem({ ...editItem, image_url: url })}
+                />
               </div>
 
               {/* Checklist editor */}
@@ -386,10 +448,11 @@ export default function MenuOrganizer() {
                   className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20" />
               </div>
               <div>
-                <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Image URL</label>
-                <input value={newPkg.image_url} onChange={e => setNewPkg({ ...newPkg, image_url: e.target.value })}
-                  placeholder="https://..."
-                  className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20" />
+                <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Package Image</label>
+                <ImageUploader
+                  current={newPkg.image_url}
+                  onUploaded={url => setNewPkg({ ...newPkg, image_url: url })}
+                />
               </div>
 
               {/* Checklist editor */}
