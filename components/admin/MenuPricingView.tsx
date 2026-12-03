@@ -34,40 +34,45 @@ export default function MenuPricingView() {
 
   const handleToggleStatus = async (item: MenuItem) => {
     const newStatus = item.status === 'Available' ? 'Unavailable' : 'Available'
-    await supabase.from('menu_items').update({ status: newStatus }).eq('id', item.id)
+    const { error } = await supabase.from('menu_items').update({ status: newStatus }).eq('id', item.id)
+    if (error) console.error('Toggle status error:', error)
     fetchItems()
   }
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this item?')) return
-    await supabase.from('menu_items').delete().eq('id', id)
-    fetchItems()
+    const { error } = await supabase.from('menu_items').delete().eq('id', id)
+    if (error) { console.error('Delete error:', error); alert(`Error: ${error.message}`) }
+    else fetchItems()
   }
 
   const handleSaveEdit = async () => {
     if (!editItem) return
     setSaving(true)
-    await supabase.from('menu_items').update({
+    const { error } = await supabase.from('menu_items').update({
       name: editItem.name, category: editItem.category, price: editItem.price,
       description: editItem.description || null
     }).eq('id', editItem.id)
+    if (error) { console.error('Save edit error:', error); alert(`Error: ${error.message}`) }
     setSaving(false)
-    setEditItem(null)
-    fetchItems()
+    if (!error) { setEditItem(null); fetchItems() }
   }
 
   const handleAddItem = async () => {
     if (!newItem.name || !newItem.price || !newItem.category) return
     setSaving(true)
-    await supabase.from('menu_items').insert({
+    const { error } = await supabase.from('menu_items').insert({
       name: newItem.name, category: newItem.category,
       price: Number(newItem.price), description: newItem.description || null,
       status: 'Available'
     })
+    if (error) { console.error('Add item error:', error); alert(`Error: ${error.message}`) }
     setSaving(false)
-    setNewItem({ name: '', category: newItem.category, price: '', description: '' })
-    setIsAddOpen(false)
-    fetchItems()
+    if (!error) {
+      setNewItem({ name: '', category: newItem.category, price: '', description: '' })
+      setIsAddOpen(false)
+      fetchItems()
+    }
   }
 
   return (
