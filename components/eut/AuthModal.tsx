@@ -64,7 +64,7 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
-        className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-sm flex items-center justify-center px-4"
+        className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-sm flex items-start justify-center px-4 py-6 overflow-y-auto"
       >
         <motion.div
           key="modal"
@@ -73,7 +73,7 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
           exit={{ opacity: 0, y: 40, scale: 0.95 }}
           transition={{ duration: 0.35, ease: 'easeOut' as const }}
           onClick={(e) => e.stopPropagation()}
-          className="relative w-full max-w-md group"
+          className="relative w-full max-w-md group my-auto"
         >
           {/* Offset shadow */}
           <div className={`absolute inset-0 translate-x-3 translate-y-3 group-hover:translate-x-1 group-hover:translate-y-1 transition-transform duration-300 ${isLogin ? 'bg-[#FFD54F]' : 'bg-[#D32F2F]'}`} />
