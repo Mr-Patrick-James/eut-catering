@@ -4,7 +4,7 @@ import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   LayoutDashboard, Users, Settings,
-  LogOut, ChevronLeft, ChevronRight, Radio,
+  LogOut, ChevronLeft, ChevronRight,
   BarChart3, CalendarCheck, Package, ClipboardList, UtensilsCrossed, Bell
 } from 'lucide-react'
 
@@ -43,7 +43,6 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout }: SidebarPr
       title: 'System',
       items: [
         { name: 'Reports', icon: BarChart3 },
-        { name: 'Broadcast', icon: Radio },
         { name: 'Settings', icon: Settings },
       ]
     }
