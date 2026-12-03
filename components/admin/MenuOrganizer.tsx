@@ -151,7 +151,8 @@ export default function MenuOrganizer() {
 
   const handleToggleStatus = async (pkg: PkgType) => {
     const newStatus = pkg.status === 'Available' ? 'Unavailable' : 'Available'
-    await supabase.from('packages').update({ status: newStatus }).eq('id', pkg.id)
+    const { error } = await supabase.from('packages').update({ status: newStatus }).eq('id', pkg.id)
+    if (error) console.error('Toggle status error:', error)
     fetchPackages()
   }
 
@@ -164,7 +165,7 @@ export default function MenuOrganizer() {
   const handleSaveEdit = async () => {
     if (!editItem) return
     setSaving(true)
-    await supabase.from('packages').update({
+    const { error } = await supabase.from('packages').update({
       name:        editItem.name,
       description: editItem.description,
       capacity:    editItem.capacity,
@@ -176,15 +177,15 @@ export default function MenuOrganizer() {
       notes:       editItem.notes || null,
       checklist:   editChecklist.length > 0 ? editChecklist : null,
     }).eq('id', editItem.id)
+    if (error) { console.error('Save package error:', error); alert(`Error: ${error.message}`) }
     setSaving(false)
-    setEditItem(null)
-    fetchPackages()
+    if (!error) { setEditItem(null); fetchPackages() }
   }
 
   const handleAdd = async () => {
     if (!newPkg.name || !newPkg.capacity) return
     setSaving(true)
-    await supabase.from('packages').insert({
+    const { error } = await supabase.from('packages').insert({
       name:        newPkg.name,
       description: newPkg.description,
       capacity:    newPkg.capacity,
@@ -198,17 +199,21 @@ export default function MenuOrganizer() {
       status:      'Available',
       sort_order:  packages.length + 1,
     })
+    if (error) { console.error('Add package error:', error); alert(`Error: ${error.message}`) }
     setSaving(false)
-    setNewPkg({ ...EMPTY_PKG })
-    setNewChecklist([])
-    setIsAddOpen(false)
-    fetchPackages()
+    if (!error) {
+      setNewPkg({ ...EMPTY_PKG })
+      setNewChecklist([])
+      setIsAddOpen(false)
+      fetchPackages()
+    }
   }
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this package?')) return
-    await supabase.from('packages').delete().eq('id', id)
-    fetchPackages()
+    const { error } = await supabase.from('packages').delete().eq('id', id)
+    if (error) { console.error('Delete package error:', error); alert(`Error: ${error.message}`) }
+    else fetchPackages()
   }
 
   return (

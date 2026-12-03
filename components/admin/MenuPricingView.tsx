@@ -18,7 +18,7 @@ export default function MenuPricingView() {
 
   const fetchItems = useCallback(async () => {
     setLoading(true)
-    const { data } = await supabase.from('menu_items').select('*').order('category').order('name')
+    const { data } = await supabase.from('menu_items').select('*').order('created_at', { ascending: false })
     if (data) setItems(data)
     setLoading(false)
   }, [])
