@@ -227,7 +227,7 @@ export default function AdminPage() {
 
   const handleLogout = () => {
     localStorage.removeItem('eut_user')
-    setUser(null)
+    window.location.href = '/'
   }
 
   if (!checked) return null // wait for hydration

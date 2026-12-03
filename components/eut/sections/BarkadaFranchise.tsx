@@ -17,9 +17,8 @@ const ACCENT: Record<string, { accentBg: string; capacityBg: string; btnBg: stri
 }
 const DEFAULT_ACCENT = { accentBg: 'bg-black', capacityBg: 'bg-black text-white', btnBg: 'bg-black hover:bg-[#D32F2F]', tierColor: 'text-black/40', shadow: 'hover:shadow-[8px_8px_0px_0px_#000]' }
 
-// Wedding & Debut get wider cards
-const colSpan = (name: string) =>
-  name === 'Wedding Cater Package' || name === 'Debut Cater Package' ? 'md:col-span-2' : 'md:col-span-1'
+// All cards equal — 2 cols on md, 1 on mobile
+const colSpan = (_name: string) => 'md:col-span-1'
 
 const steps = [
   { title: "Browse Packages",     desc: "Explore our four tiers and choose the one that fits your event size and style." },
@@ -67,26 +66,25 @@ export default function BarkadaFranchise() {
         </motion.div>
 
         {/* ── BENTO GRID ── */}
-        <motion.div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-24"
+        <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-24"
           initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-60px" }}>
           {packages.map((pkg, i) => {
             const a = ACCENT[pkg.name] ?? DEFAULT_ACCENT
             const inclusions = pkg.includes ?? []
             const imgSrc = pkg.image_url ?? '/eut/assets/eut-pkg-intimate.jpg'
-            const isWide = colSpan(pkg.name) === 'md:col-span-2'
             return (
               <motion.div key={pkg.id} variants={fadeUp} custom={i}
                 className={`relative flex flex-col border-2 border-black bg-white ${a.shadow} transition-all duration-300 overflow-hidden ${colSpan(pkg.name)}`}>
                 {/* Cover image */}
-                <div className="relative h-44 w-full overflow-hidden">
+                <div className="relative h-36 w-full overflow-hidden">
                   <Image src={imgSrc} alt={pkg.name} fill
                     className="object-cover opacity-80 hover:scale-105 transition-transform duration-500" />
                   <div className={`absolute bottom-0 left-0 right-0 h-1 ${a.accentBg}`} />
                 </div>
                 {/* Body */}
-                <div className="flex flex-col flex-1 p-6 gap-3">
+                <div className="flex flex-col flex-1 p-5 gap-2.5">
                   <span className={`text-[10px] font-black tracking-[0.3em] uppercase ${a.tierColor}`}>{pkg.tier}</span>
-                  <h3 className={`${isWide ? 'text-5xl md:text-6xl' : 'text-4xl'} font-black italic tracking-tighter text-black leading-none`}>
+                  <h3 className="text-4xl font-black italic tracking-tighter text-black leading-none">
                     {pkg.name.replace(' Package', '')}
                   </h3>
                   <span className={`inline-block self-start px-3 py-1 text-[10px] font-black tracking-widest uppercase ${a.capacityBg}`}>
@@ -95,13 +93,13 @@ export default function BarkadaFranchise() {
                   {pkg.ideal_for && (
                     <p className="text-[11px] font-semibold text-black/40 uppercase tracking-widest">{pkg.ideal_for}</p>
                   )}
-                  <ul className={`flex-1 ${isWide ? 'grid grid-cols-2 gap-x-6 gap-y-1' : 'space-y-1'}`}>
-                    {inclusions.slice(0, isWide ? 8 : 5).map(item => (
+                  <ul className="space-y-1 flex-1">
+                    {inclusions.slice(0, 5).map(item => (
                       <li key={item} className="flex items-start gap-2 text-xs text-black/60">
                         <Check size={11} className="text-[#D32F2F] shrink-0 mt-0.5" strokeWidth={3} />{item}
                       </li>
                     ))}
-                    {!isWide && inclusions.length > 5 && (
+                    {inclusions.length > 5 && (
                       <li className="text-[10px] font-black text-black/30 uppercase tracking-widest">+{inclusions.length - 5} more</li>
                     )}
                   </ul>
