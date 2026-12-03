@@ -2,19 +2,31 @@
 
 import React from 'react'
 import { motion, Variants } from 'framer-motion'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Check } from 'lucide-react'
 import Link from 'next/link'
+import Image from 'next/image'
 
 const packages = [
   {
     id: "intimate",
     name: "INTIMATE",
     tier: "STARTER TIER",
-    tagline: "Small moments, big memories.",
+    tagline: "Big flavor for life's little celebrations.",
     capacity: "Up to 50 pax",
+    idealFor: "Birthdays · Anniversaries · Christenings",
+    includes: [
+      "50 monobloc chairs with cover & sash",
+      "Round tables with floor-length cloth",
+      "Buffet table with food warmers",
+      "Cake table with cloth & skirt",
+      "Disposable utensils & table napkins",
+      "Water jag with service",
+      "1 food server (up to 4 hrs)",
+      "Venue set-up & clean-up",
+    ],
+    image: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=800&q=80",
     bg: "bg-white",
     accentBg: "bg-[#FFD54F]",
-    accentText: "text-black",
     capacityBg: "bg-black text-white",
     btnBg: "bg-black hover:bg-[#D32F2F]",
     tierColor: "text-[#D32F2F]",
@@ -25,11 +37,22 @@ const packages = [
     id: "social",
     name: "SOCIAL",
     tier: "MID TIER",
-    tagline: "Gather your circle, we'll handle the rest.",
+    tagline: "Where milestones meet memorable feasts.",
     capacity: "Up to 150 pax",
+    idealFor: "Debuts · Reunions · Small Weddings",
+    includes: [
+      "150 Tiffany chairs with cushions",
+      "Round tables with centerpieces",
+      "Presidential table with premium styling",
+      "Full buffet set-up with sentra board",
+      "Food warmers & chafing dishes",
+      "Disposable utensils & table napkins",
+      "2 food servers (up to 4 hrs)",
+      "Full venue set-up & clean-up",
+    ],
+    image: "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?w=800&q=80",
     bg: "bg-[#FFF5F5]",
     accentBg: "bg-[#D32F2F]",
-    accentText: "text-white",
     capacityBg: "bg-[#D32F2F] text-white",
     btnBg: "bg-[#D32F2F] hover:bg-black",
     tierColor: "text-[#D32F2F]",
@@ -40,11 +63,22 @@ const packages = [
     id: "grand",
     name: "GRAND",
     tier: "PREMIUM TIER",
-    tagline: "Full-scale catering for your biggest day.",
+    tagline: "Your once-in-a-lifetime feast, done right.",
     capacity: "150 – 300 pax",
+    idealFor: "Weddings · Corporate Galas · Grand Debuts",
+    includes: [
+      "Up to 300 Tiffany chairs with covers",
+      "Round tables with floral centerpieces",
+      "Presidential table — premium styling",
+      "Multiple buffet stations with warmers",
+      "Tent & marquee set-up (outdoor)",
+      "Full venue draping & styling",
+      "4 food servers + 1 supervisor (5 hrs)",
+      "On-the-day coordination & clean-up",
+    ],
+    image: "https://images.unsplash.com/photo-1519741497674-611481863552?w=800&q=80",
     bg: "bg-[#F9F9F9]",
     accentBg: "bg-black",
-    accentText: "text-white",
     capacityBg: "bg-black text-white",
     btnBg: "bg-black hover:bg-[#D32F2F]",
     tierColor: "text-black/40",
@@ -55,11 +89,22 @@ const packages = [
     id: "corporate",
     name: "CORPORATE",
     tier: "ENTERPRISE TIER",
-    tagline: "Professional service, flawless execution.",
+    tagline: "Seamless service that scales with your ambitions.",
     capacity: "300+ pax",
+    idealFor: "Company Events · Conventions · Product Launches",
+    includes: [
+      "Tables & chairs per venue layout",
+      "VIP / presidential table for executives",
+      "Multiple high-volume buffet stations",
+      "Registration table with cloth & signage",
+      "1 server per 50 guests + supervisor",
+      "Tent for outdoor / overflow areas",
+      "On-the-day event coordination",
+      "Full venue set-up, break-down & clean-up",
+    ],
+    image: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800&q=80",
     bg: "bg-[#F5F5F5]",
     accentBg: "bg-black",
-    accentText: "text-white",
     capacityBg: "bg-black text-white",
     btnBg: "bg-black hover:bg-[#D32F2F]",
     tierColor: "text-black/40",
@@ -123,17 +168,25 @@ export default function BarkadaFranchise() {
           viewport={{ once: true, margin: "-60px" }}
         >
           {/* Intimate — col 1 */}
-          <motion.div
-            variants={fadeUp}
-            custom={0}
-            className={`relative flex flex-col border-2 border-black ${packages[0].bg} ${packages[0].shadow} transition-all duration-300 cursor-pointer overflow-hidden ${packages[0].col}`}
-          >
-            <div className={`h-3 w-full ${packages[0].accentBg}`} />
-            <div className="flex flex-col flex-1 p-8 gap-4">
+          <motion.div variants={fadeUp} custom={0}
+            className={`relative flex flex-col border-2 border-black ${packages[0].bg} ${packages[0].shadow} transition-all duration-300 overflow-hidden ${packages[0].col}`}>
+            <div className="relative h-44 w-full overflow-hidden">
+              <Image src={packages[0].image} alt={packages[0].name} fill className="object-cover opacity-80 group-hover:scale-105 transition-transform duration-500" />
+              <div className={`absolute bottom-0 left-0 right-0 h-1 ${packages[0].accentBg}`} />
+            </div>
+            <div className="flex flex-col flex-1 p-6 gap-3">
               <span className={`text-[10px] font-black tracking-[0.3em] uppercase ${packages[0].tierColor}`}>{packages[0].tier}</span>
-              <h3 className="text-5xl font-black italic tracking-tighter text-black leading-none">{packages[0].name}</h3>
+              <h3 className="text-4xl font-black italic tracking-tighter text-black leading-none">{packages[0].name}</h3>
               <span className={`inline-block self-start px-3 py-1 text-[10px] font-black tracking-widest uppercase ${packages[0].capacityBg}`}>{packages[0].capacity}</span>
-              <p className="text-sm font-semibold text-black/50 leading-relaxed flex-1">{packages[0].tagline}</p>
+              <p className="text-[11px] font-semibold text-black/40 uppercase tracking-widest">{packages[0].idealFor}</p>
+              <ul className="space-y-1 flex-1">
+                {packages[0].includes.slice(0, 5).map(item => (
+                  <li key={item} className="flex items-start gap-2 text-xs text-black/60">
+                    <Check size={11} className="text-[#D32F2F] shrink-0 mt-0.5" strokeWidth={3} />{item}
+                  </li>
+                ))}
+                {packages[0].includes.length > 5 && <li className="text-[10px] font-black text-black/30 uppercase tracking-widest">+{packages[0].includes.length - 5} more</li>}
+              </ul>
               <Link href="/franchise" className={`flex items-center justify-center gap-2 h-11 w-full text-white text-[10px] font-black tracking-[0.25em] uppercase transition-colors duration-200 ${packages[0].btnBg}`}>
                 BOOK NOW <ArrowRight size={13} />
               </Link>
@@ -141,17 +194,25 @@ export default function BarkadaFranchise() {
           </motion.div>
 
           {/* Social — col 2 */}
-          <motion.div
-            variants={fadeUp}
-            custom={1}
-            className={`relative flex flex-col border-2 border-black ${packages[1].bg} ${packages[1].shadow} transition-all duration-300 cursor-pointer overflow-hidden ${packages[1].col}`}
-          >
-            <div className={`h-3 w-full ${packages[1].accentBg}`} />
-            <div className="flex flex-col flex-1 p-8 gap-4">
+          <motion.div variants={fadeUp} custom={1}
+            className={`relative flex flex-col border-2 border-black ${packages[1].bg} ${packages[1].shadow} transition-all duration-300 overflow-hidden ${packages[1].col}`}>
+            <div className="relative h-44 w-full overflow-hidden">
+              <Image src={packages[1].image} alt={packages[1].name} fill className="object-cover opacity-80 transition-transform duration-500" />
+              <div className={`absolute bottom-0 left-0 right-0 h-1 ${packages[1].accentBg}`} />
+            </div>
+            <div className="flex flex-col flex-1 p-6 gap-3">
               <span className={`text-[10px] font-black tracking-[0.3em] uppercase ${packages[1].tierColor}`}>{packages[1].tier}</span>
-              <h3 className="text-5xl font-black italic tracking-tighter text-black leading-none">{packages[1].name}</h3>
+              <h3 className="text-4xl font-black italic tracking-tighter text-black leading-none">{packages[1].name}</h3>
               <span className={`inline-block self-start px-3 py-1 text-[10px] font-black tracking-widest uppercase ${packages[1].capacityBg}`}>{packages[1].capacity}</span>
-              <p className="text-sm font-semibold text-black/50 leading-relaxed flex-1">{packages[1].tagline}</p>
+              <p className="text-[11px] font-semibold text-black/40 uppercase tracking-widest">{packages[1].idealFor}</p>
+              <ul className="space-y-1 flex-1">
+                {packages[1].includes.slice(0, 5).map(item => (
+                  <li key={item} className="flex items-start gap-2 text-xs text-black/60">
+                    <Check size={11} className="text-[#D32F2F] shrink-0 mt-0.5" strokeWidth={3} />{item}
+                  </li>
+                ))}
+                {packages[1].includes.length > 5 && <li className="text-[10px] font-black text-black/30 uppercase tracking-widest">+{packages[1].includes.length - 5} more</li>}
+              </ul>
               <Link href="/franchise" className={`flex items-center justify-center gap-2 h-11 w-full text-white text-[10px] font-black tracking-[0.25em] uppercase transition-colors duration-200 ${packages[1].btnBg}`}>
                 BOOK NOW <ArrowRight size={13} />
               </Link>
@@ -159,17 +220,24 @@ export default function BarkadaFranchise() {
           </motion.div>
 
           {/* Grand — col span 2 */}
-          <motion.div
-            variants={fadeUp}
-            custom={2}
-            className={`relative flex flex-col border-2 border-black ${packages[2].bg} ${packages[2].shadow} transition-all duration-300 cursor-pointer overflow-hidden ${packages[2].col}`}
-          >
-            <div className={`h-3 w-full ${packages[2].accentBg}`} />
-            <div className="flex flex-col flex-1 p-8 gap-4">
+          <motion.div variants={fadeUp} custom={2}
+            className={`relative flex flex-col border-2 border-black ${packages[2].bg} ${packages[2].shadow} transition-all duration-300 overflow-hidden ${packages[2].col}`}>
+            <div className="relative h-44 w-full overflow-hidden">
+              <Image src={packages[2].image} alt={packages[2].name} fill className="object-cover opacity-80 transition-transform duration-500" />
+              <div className={`absolute bottom-0 left-0 right-0 h-1 ${packages[2].accentBg}`} />
+            </div>
+            <div className="flex flex-col flex-1 p-6 gap-3">
               <span className={`text-[10px] font-black tracking-[0.3em] uppercase ${packages[2].tierColor}`}>{packages[2].tier}</span>
-              <h3 className="text-6xl md:text-7xl font-black italic tracking-tighter text-black leading-none">{packages[2].name}</h3>
+              <h3 className="text-5xl md:text-6xl font-black italic tracking-tighter text-black leading-none">{packages[2].name}</h3>
               <span className={`inline-block self-start px-3 py-1 text-[10px] font-black tracking-widest uppercase ${packages[2].capacityBg}`}>{packages[2].capacity}</span>
-              <p className="text-sm font-semibold text-black/50 leading-relaxed flex-1">{packages[2].tagline}</p>
+              <p className="text-[11px] font-semibold text-black/40 uppercase tracking-widest">{packages[2].idealFor}</p>
+              <ul className="grid grid-cols-2 gap-x-6 gap-y-1 flex-1">
+                {packages[2].includes.map(item => (
+                  <li key={item} className="flex items-start gap-2 text-xs text-black/60">
+                    <Check size={11} className="text-[#D32F2F] shrink-0 mt-0.5" strokeWidth={3} />{item}
+                  </li>
+                ))}
+              </ul>
               <Link href="/franchise" className={`flex items-center justify-center gap-2 h-11 w-full text-white text-[10px] font-black tracking-[0.25em] uppercase transition-colors duration-200 ${packages[2].btnBg}`}>
                 BOOK NOW <ArrowRight size={13} />
               </Link>
@@ -177,17 +245,25 @@ export default function BarkadaFranchise() {
           </motion.div>
 
           {/* Corporate — col 1 */}
-          <motion.div
-            variants={fadeUp}
-            custom={3}
-            className={`relative flex flex-col border-2 border-black ${packages[3].bg} ${packages[3].shadow} transition-all duration-300 cursor-pointer overflow-hidden ${packages[3].col}`}
-          >
-            <div className={`h-3 w-full ${packages[3].accentBg}`} />
-            <div className="flex flex-col flex-1 p-8 gap-4">
+          <motion.div variants={fadeUp} custom={3}
+            className={`relative flex flex-col border-2 border-black ${packages[3].bg} ${packages[3].shadow} transition-all duration-300 overflow-hidden ${packages[3].col}`}>
+            <div className="relative h-44 w-full overflow-hidden">
+              <Image src={packages[3].image} alt={packages[3].name} fill className="object-cover opacity-80 transition-transform duration-500" />
+              <div className={`absolute bottom-0 left-0 right-0 h-1 ${packages[3].accentBg}`} />
+            </div>
+            <div className="flex flex-col flex-1 p-6 gap-3">
               <span className={`text-[10px] font-black tracking-[0.3em] uppercase ${packages[3].tierColor}`}>{packages[3].tier}</span>
-              <h3 className="text-5xl font-black italic tracking-tighter text-black leading-none">{packages[3].name}</h3>
+              <h3 className="text-4xl font-black italic tracking-tighter text-black leading-none">{packages[3].name}</h3>
               <span className={`inline-block self-start px-3 py-1 text-[10px] font-black tracking-widest uppercase ${packages[3].capacityBg}`}>{packages[3].capacity}</span>
-              <p className="text-sm font-semibold text-black/50 leading-relaxed flex-1">{packages[3].tagline}</p>
+              <p className="text-[11px] font-semibold text-black/40 uppercase tracking-widest">{packages[3].idealFor}</p>
+              <ul className="space-y-1 flex-1">
+                {packages[3].includes.slice(0, 5).map(item => (
+                  <li key={item} className="flex items-start gap-2 text-xs text-black/60">
+                    <Check size={11} className="text-[#D32F2F] shrink-0 mt-0.5" strokeWidth={3} />{item}
+                  </li>
+                ))}
+                {packages[3].includes.length > 5 && <li className="text-[10px] font-black text-black/30 uppercase tracking-widest">+{packages[3].includes.length - 5} more</li>}
+              </ul>
               <Link href="/franchise" className={`flex items-center justify-center gap-2 h-11 w-full text-white text-[10px] font-black tracking-[0.25em] uppercase transition-colors duration-200 ${packages[3].btnBg}`}>
                 BOOK NOW <ArrowRight size={13} />
               </Link>
