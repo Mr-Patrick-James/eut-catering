@@ -120,7 +120,7 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
                       value={name}
                       onChange={e => { setName(e.target.value); setError('') }}
                       placeholder="Juan dela Cruz"
-                      className="w-full bg-[#F9F9F9] border-2 border-black/10 p-3.5 pl-11 text-xs font-semibold placeholder:text-black/20 focus:border-[#D32F2F] focus:outline-none transition-colors"
+                      className="w-full bg-[#F9F9F9] border-2 border-black/10 p-3.5 pl-11 text-xs font-semibold text-black placeholder:text-black/20 focus:border-[#D32F2F] focus:outline-none transition-colors"
                       required
                     />
                   </div>
@@ -139,7 +139,7 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
                     value={username}
                     onChange={e => { setUsername(e.target.value); setError('') }}
                     placeholder={isLogin ? 'admin or user' : 'Choose a username'}
-                    className="w-full bg-[#F9F9F9] border-2 border-black/10 p-3.5 pl-11 text-xs font-semibold placeholder:text-black/20 focus:border-[#D32F2F] focus:outline-none transition-colors"
+                    className="w-full bg-[#F9F9F9] border-2 border-black/10 p-3.5 pl-11 text-xs font-semibold text-black placeholder:text-black/20 focus:border-[#D32F2F] focus:outline-none transition-colors"
                     required
                   />
                 </div>
@@ -160,7 +160,7 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
                     value={password}
                     onChange={e => { setPassword(e.target.value); setError('') }}
                     placeholder="••••••••"
-                    className="w-full bg-[#F9F9F9] border-2 border-black/10 p-3.5 pl-11 text-xs font-semibold focus:border-[#D32F2F] focus:outline-none transition-colors"
+                    className="w-full bg-[#F9F9F9] border-2 border-black/10 p-3.5 pl-11 text-xs font-semibold text-black focus:border-[#D32F2F] focus:outline-none transition-colors"
                     required
                   />
                 </div>
@@ -177,7 +177,7 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
                       value={confirmPw}
                       onChange={e => { setConfirm(e.target.value); setError('') }}
                       placeholder="••••••••"
-                      className="w-full bg-[#F9F9F9] border-2 border-black/10 p-3.5 pl-11 text-xs font-semibold focus:border-[#D32F2F] focus:outline-none transition-colors"
+                      className="w-full bg-[#F9F9F9] border-2 border-black/10 p-3.5 pl-11 text-xs font-semibold text-black focus:border-[#D32F2F] focus:outline-none transition-colors"
                       required
                     />
                   </div>
