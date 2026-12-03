@@ -85,16 +85,26 @@ export default function MenuPricingView() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1 max-w-xs">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-black/30" />
-          <input type="text" placeholder="Search items..." value={search} onChange={e => setSearch(e.target.value)}
-            className="w-full bg-white border-2 border-black p-3 pl-9 text-xs font-semibold focus:outline-none focus:border-[#D32F2F] transition-colors" />
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative w-full sm:max-w-xs">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-black/30" />
+            <input type="text" placeholder="Search items..." value={search} onChange={e => setSearch(e.target.value)}
+              className="w-full bg-white border-2 border-black p-3 pl-9 text-xs font-semibold focus:outline-none focus:border-[#D32F2F] transition-colors" />
+          </div>
+          <select
+            value={activeCategory}
+            onChange={e => setActiveCategory(e.target.value)}
+            className="sm:hidden border-2 border-black p-3 text-xs font-black uppercase tracking-widest focus:outline-none focus:border-[#D32F2F] bg-white appearance-none"
+          >
+            {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+          </select>
         </div>
-        <div className="flex gap-2 flex-wrap max-h-28 overflow-y-auto pr-1">
+        {/* Category chips — hidden on mobile, shown on sm+ */}
+        <div className="hidden sm:flex flex-wrap gap-2">
           {categories.map(cat => (
             <button key={cat} onClick={() => setActiveCategory(cat)}
-              className={`px-4 py-2 text-[10px] font-black tracking-widest uppercase border-2 border-black transition-all ${activeCategory === cat ? 'bg-black text-white' : 'bg-white hover:bg-slate-50'}`}>
+              className={`px-4 py-2 text-[10px] font-black tracking-widest uppercase border-2 border-black transition-all whitespace-nowrap ${activeCategory === cat ? 'bg-black text-white' : 'bg-white hover:bg-slate-50'}`}>
               {cat}
             </button>
           ))}
@@ -102,13 +112,13 @@ export default function MenuPricingView() {
       </div>
 
       {/* Table */}
-      <div className="bg-white border-2 border-black shadow-[8px_8px_0px_0px_#000] overflow-hidden">
+      <div className="bg-white border-2 border-black shadow-[8px_8px_0px_0px_#000] overflow-x-auto">
         {loading ? (
           <div className="flex justify-center py-16">
             <div className="w-8 h-8 border-4 border-black border-t-[#D32F2F] rounded-full animate-spin" />
           </div>
         ) : (
-          <table className="w-full text-left">
+          <table className="w-full text-left min-w-[640px]">
             <thead className="bg-[#F9F9F9] border-b-2 border-black">
               <tr>
                 {['Item', 'Category', 'Price', 'Status', 'Actions'].map(h => (
