@@ -2,31 +2,91 @@
 
 import React, { useState, useEffect, useCallback } from 'react'
 import { motion } from 'framer-motion'
-import { Plus, Edit2, Search, X, Save, Ban, CheckCircle, Package } from 'lucide-react'
+import { Plus, Edit2, Search, X, Save, Ban, CheckCircle, Package, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
+import Image from 'next/image'
 import { supabase } from '@/lib/supabase'
-import type { Package as PkgType } from '@/lib/supabase'
+import type { Package as PkgType, PackageChecklistItem } from '@/lib/supabase'
+
+const VENUE_TYPES = ['Both', 'Indoor', 'Outdoor']
+
+const EMPTY_PKG = {
+  name: '', description: '', capacity: '', venue_type: 'Both',
+  image_url: '', ideal_for: '', tier: '', motif: '', notes: '',
+}
+
+const EMPTY_ROW: PackageChecklistItem = { qty: '', item: '', charge: '' }
+
+function ChecklistEditor({
+  value, onChange,
+}: {
+  value: PackageChecklistItem[]
+  onChange: (v: PackageChecklistItem[]) => void
+}) {
+  const update = (i: number, field: keyof PackageChecklistItem, val: string) => {
+    const next = [...value]
+    next[i] = { ...next[i], [field]: val }
+    onChange(next)
+  }
+  const addRow = () => onChange([...value, { ...EMPTY_ROW }])
+  const removeRow = (i: number) => onChange(value.filter((_, idx) => idx !== i))
+
+  return (
+    <div className="space-y-2">
+      <div className="grid grid-cols-[60px_1fr_100px_32px] gap-1 text-[9px] font-black uppercase tracking-widest text-black/40 px-1">
+        <span>QTY</span><span>ITEM</span><span>CHARGE (₱)</span><span />
+      </div>
+      {value.map((row, i) => (
+        <div key={i} className="grid grid-cols-[60px_1fr_100px_32px] gap-1">
+          <input value={row.qty} onChange={e => update(i, 'qty', e.target.value)}
+            placeholder="100"
+            className="border-2 border-black/20 p-1.5 text-xs font-semibold focus:outline-none focus:border-[#D32F2F]" />
+          <input value={row.item} onChange={e => update(i, 'item', e.target.value)}
+            placeholder="e.g. Tiffany Chairs"
+            className="border-2 border-black/20 p-1.5 text-xs font-semibold focus:outline-none focus:border-[#D32F2F]" />
+          <input value={row.charge} onChange={e => update(i, 'charge', e.target.value)}
+            placeholder="N/A or 1,000"
+            className="border-2 border-black/20 p-1.5 text-xs font-semibold focus:outline-none focus:border-[#D32F2F]" />
+          <button type="button" onClick={() => removeRow(i)}
+            className="flex items-center justify-center border-2 border-black/20 hover:bg-[#D32F2F] hover:text-white hover:border-[#D32F2F] transition-colors">
+            <X size={11} />
+          </button>
+        </div>
+      ))}
+      <button type="button" onClick={addRow}
+        className="w-full py-2 border-2 border-dashed border-black/20 text-[10px] font-black uppercase tracking-widest text-black/40 hover:border-black hover:text-black transition-colors flex items-center justify-center gap-1">
+        <Plus size={11} /> Add Row
+      </button>
+    </div>
+  )
+}
+
+type FormPkg = {
+  name: string; description: string; capacity: string; venue_type: string
+  image_url: string; ideal_for: string; tier: string; motif: string; notes: string
+}
 
 export default function MenuOrganizer() {
-  const [packages, setPackages] = useState<PkgType[]>([])
-  const [loading, setLoading]   = useState(true)
-  const [search, setSearch]     = useState('')
-  const [editItem, setEditItem] = useState<PkgType | null>(null)
+  const [packages, setPackages]   = useState<PkgType[]>([])
+  const [loading, setLoading]     = useState(true)
+  const [search, setSearch]       = useState('')
+  const [editItem, setEditItem]   = useState<PkgType | null>(null)
+  const [editChecklist, setEditChecklist] = useState<PackageChecklistItem[]>([])
+  const [showChecklist, setShowChecklist] = useState(false)
   const [isAddOpen, setIsAddOpen] = useState(false)
-  const [saving, setSaving]     = useState(false)
-  const [newPkg, setNewPkg]     = useState({ name: '', description: '', capacity: '', venue_type: 'Both' })
+  const [newPkg, setNewPkg]       = useState<FormPkg>({ ...EMPTY_PKG })
+  const [newChecklist, setNewChecklist] = useState<PackageChecklistItem[]>([])
+  const [saving, setSaving]       = useState(false)
 
   const fetchPackages = useCallback(async () => {
     setLoading(true)
-    const { data } = await supabase.from('packages').select('*').order('created_at')
+    const { data } = await supabase.from('packages').select('*').order('sort_order')
     if (data) setPackages(data)
     setLoading(false)
   }, [])
 
   useEffect(() => { fetchPackages() }, [fetchPackages])
 
-  const filtered = packages.filter(p =>
-    p.name.toLowerCase().includes(search.toLowerCase())
-  )
+  const filtered = packages.filter(p => p.name.toLowerCase().includes(search.toLowerCase()))
 
   const handleToggleStatus = async (pkg: PkgType) => {
     const newStatus = pkg.status === 'Available' ? 'Unavailable' : 'Available'
@@ -34,14 +94,26 @@ export default function MenuOrganizer() {
     fetchPackages()
   }
 
+  const openEdit = (pkg: PkgType) => {
+    setEditItem({ ...pkg })
+    setEditChecklist(pkg.checklist ?? [])
+    setShowChecklist(false)
+  }
+
   const handleSaveEdit = async () => {
     if (!editItem) return
     setSaving(true)
     await supabase.from('packages').update({
-      name: editItem.name,
+      name:        editItem.name,
       description: editItem.description,
-      capacity: editItem.capacity,
-      venue_type: editItem.venue_type,
+      capacity:    editItem.capacity,
+      venue_type:  editItem.venue_type,
+      image_url:   editItem.image_url || null,
+      ideal_for:   editItem.ideal_for || null,
+      tier:        editItem.tier || null,
+      motif:       editItem.motif || null,
+      notes:       editItem.notes || null,
+      checklist:   editChecklist.length > 0 ? editChecklist : null,
     }).eq('id', editItem.id)
     setSaving(false)
     setEditItem(null)
@@ -52,12 +124,29 @@ export default function MenuOrganizer() {
     if (!newPkg.name || !newPkg.capacity) return
     setSaving(true)
     await supabase.from('packages').insert({
-      name: newPkg.name, description: newPkg.description,
-      capacity: newPkg.capacity, venue_type: newPkg.venue_type, status: 'Available'
+      name:        newPkg.name,
+      description: newPkg.description,
+      capacity:    newPkg.capacity,
+      venue_type:  newPkg.venue_type,
+      image_url:   newPkg.image_url || null,
+      ideal_for:   newPkg.ideal_for || null,
+      tier:        newPkg.tier || null,
+      motif:       newPkg.motif || null,
+      notes:       newPkg.notes || null,
+      checklist:   newChecklist.length > 0 ? newChecklist : null,
+      status:      'Available',
+      sort_order:  packages.length + 1,
     })
     setSaving(false)
-    setNewPkg({ name: '', description: '', capacity: '', venue_type: 'Both' })
+    setNewPkg({ ...EMPTY_PKG })
+    setNewChecklist([])
     setIsAddOpen(false)
+    fetchPackages()
+  }
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Delete this package?')) return
+    await supabase.from('packages').delete().eq('id', id)
     fetchPackages()
   }
 
@@ -84,13 +173,13 @@ export default function MenuOrganizer() {
       </div>
 
       {/* Table */}
-      <div className="bg-white border-2 border-black shadow-[8px_8px_0px_0px_#000] overflow-hidden">
+      <div className="bg-white border-2 border-black shadow-[8px_8px_0px_0px_#000] overflow-x-auto">
         {loading ? (
           <div className="flex justify-center py-16">
             <div className="w-8 h-8 border-4 border-black border-t-[#D32F2F] rounded-full animate-spin" />
           </div>
         ) : (
-          <table className="w-full text-left">
+          <table className="w-full text-left min-w-[640px]">
             <thead className="bg-[#F9F9F9] border-b-2 border-black">
               <tr>
                 {['Package', 'Capacity', 'Venue', 'Status', 'Actions'].map(h => (
@@ -102,15 +191,23 @@ export default function MenuOrganizer() {
               {filtered.length === 0 ? (
                 <tr><td colSpan={5} className="p-10 text-center text-[10px] font-black uppercase text-black/30">No packages found</td></tr>
               ) : filtered.map(pkg => (
-                <tr key={pkg.id} className="hover:bg-[#FFD54F]/5 transition-colors group">
+                <tr key={pkg.id} className="hover:bg-[#FFD54F]/5 transition-colors">
                   <td className="p-5">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-black flex items-center justify-center shrink-0">
-                        <Package size={14} className="text-[#FFD54F]" />
+                      {/* Package thumbnail */}
+                      <div className="w-12 h-12 border-2 border-black shrink-0 overflow-hidden relative bg-black/5">
+                        {pkg.image_url
+                          ? <Image src={pkg.image_url} alt={pkg.name} fill className="object-cover" />
+                          : <div className="w-full h-full flex items-center justify-center"><Package size={16} className="text-[#FFD54F]" /></div>
+                        }
                       </div>
                       <div>
                         <p className="font-[1000] text-sm tracking-tight uppercase">{pkg.name}</p>
-                        <p className="text-[9px] text-black/40 font-bold mt-0.5">{pkg.description}</p>
+                        {pkg.tier && <p className="text-[9px] font-black text-[#D32F2F] uppercase tracking-widest">{pkg.tier}</p>}
+                        <p className="text-[9px] text-black/40 font-semibold mt-0.5 line-clamp-1 max-w-xs">{pkg.description}</p>
+                        {pkg.checklist && pkg.checklist.length > 0 && (
+                          <p className="text-[9px] font-black text-black/30 uppercase tracking-widest">{pkg.checklist.length} checklist items</p>
+                        )}
                       </div>
                     </div>
                   </td>
@@ -125,13 +222,17 @@ export default function MenuOrganizer() {
                   </td>
                   <td className="p-5">
                     <div className="flex gap-2">
-                      <button onClick={() => setEditItem({ ...pkg })}
+                      <button onClick={() => openEdit(pkg)}
                         className="p-2 border-2 border-black hover:bg-black hover:text-white transition-all shadow-[2px_2px_0px_0px_#000] active:shadow-none">
                         <Edit2 size={13} />
                       </button>
                       <button onClick={() => handleToggleStatus(pkg)}
                         className={`p-2 border-2 border-black transition-all shadow-[2px_2px_0px_0px_#000] active:shadow-none ${pkg.status === 'Available' ? 'hover:bg-[#D32F2F] hover:text-white' : 'hover:bg-green-600 hover:text-white'}`}>
                         {pkg.status === 'Available' ? <Ban size={13} /> : <CheckCircle size={13} />}
+                      </button>
+                      <button onClick={() => handleDelete(pkg.id)}
+                        className="p-2 border-2 border-black hover:bg-[#D32F2F] hover:text-white transition-all shadow-[2px_2px_0px_0px_#000] active:shadow-none">
+                        <Trash2 size={13} />
                       </button>
                     </div>
                   </td>
@@ -142,16 +243,17 @@ export default function MenuOrganizer() {
         )}
       </div>
 
-      {/* Edit modal */}
+      {/* ── EDIT MODAL ── */}
       {editItem && (
-        <div className="fixed inset-0 z-[200] bg-black/50 backdrop-blur-sm flex items-center justify-center px-4">
+        <div className="fixed inset-0 z-[200] bg-black/50 backdrop-blur-sm flex items-center justify-center px-4 py-8">
           <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-            className="bg-white border-4 border-black p-8 w-full max-w-md shadow-[12px_12px_0px_0px_#FFD54F]">
-            <div className="flex justify-between items-center mb-6 border-b-2 border-black pb-4">
+            className="bg-white border-4 border-black w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-[12px_12px_0px_0px_#FFD54F]">
+            <div className="sticky top-0 bg-white z-10 flex justify-between items-center p-6 border-b-2 border-black">
               <h4 className="font-[1000] text-xl uppercase tracking-tighter">Edit <span className="text-[#D32F2F]">Package</span></h4>
               <button onClick={() => setEditItem(null)} className="p-2 border-2 border-black hover:bg-black hover:text-white transition-all"><X size={14} /></button>
             </div>
-            <div className="space-y-4">
+            <div className="p-6 space-y-4">
+              {/* Basic fields */}
               <div>
                 <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Package Name</label>
                 <input value={editItem.name} onChange={e => setEditItem({ ...editItem, name: e.target.value })}
@@ -172,10 +274,51 @@ export default function MenuOrganizer() {
                   <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Venue Type</label>
                   <select value={editItem.venue_type} onChange={e => setEditItem({ ...editItem, venue_type: e.target.value })}
                     className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none appearance-none">
-                    {['Both', 'Indoor', 'Outdoor'].map(v => <option key={v}>{v}</option>)}
+                    {VENUE_TYPES.map(v => <option key={v}>{v}</option>)}
                   </select>
                 </div>
               </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Tier Label</label>
+                  <input value={editItem.tier ?? ''} onChange={e => setEditItem({ ...editItem, tier: e.target.value })}
+                    placeholder="e.g. WEDDING" className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20" />
+                </div>
+                <div>
+                  <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Motif</label>
+                  <input value={editItem.motif ?? ''} onChange={e => setEditItem({ ...editItem, motif: e.target.value })}
+                    placeholder="e.g. BURGUNDY, GOLD" className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20" />
+                </div>
+              </div>
+              <div>
+                <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Ideal For</label>
+                <input value={editItem.ideal_for ?? ''} onChange={e => setEditItem({ ...editItem, ideal_for: e.target.value })}
+                  placeholder="e.g. Weddings · Church Set Up · Reception"
+                  className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20" />
+              </div>
+              <div>
+                <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Image URL</label>
+                <input value={editItem.image_url ?? ''} onChange={e => setEditItem({ ...editItem, image_url: e.target.value })}
+                  placeholder="https://..."
+                  className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20" />
+              </div>
+
+              {/* Checklist editor */}
+              <div className="border-2 border-black">
+                <button type="button" onClick={() => setShowChecklist(!showChecklist)}
+                  className="w-full flex items-center justify-between p-4 bg-black/5 hover:bg-black/10 transition-colors">
+                  <span className="text-[10px] font-black uppercase tracking-widest">
+                    Checklist ({editChecklist.length} items)
+                  </span>
+                  {showChecklist ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                </button>
+                {showChecklist && (
+                  <div className="p-4 border-t-2 border-black">
+                    <ChecklistEditor value={editChecklist} onChange={setEditChecklist} />
+                  </div>
+                )}
+              </div>
+
               <button onClick={handleSaveEdit} disabled={saving}
                 className="w-full py-3 bg-[#D32F2F] text-white font-black tracking-widest uppercase flex items-center justify-center gap-2 hover:bg-black transition-colors shadow-[4px_4px_0px_0px_#000] hover:shadow-none disabled:opacity-50">
                 <Save size={14} /> {saving ? 'Saving...' : 'Save Changes'}
@@ -185,20 +328,20 @@ export default function MenuOrganizer() {
         </div>
       )}
 
-      {/* Add modal */}
+      {/* ── ADD MODAL ── */}
       {isAddOpen && (
-        <div className="fixed inset-0 z-[200] bg-black/50 backdrop-blur-sm flex items-center justify-center px-4">
+        <div className="fixed inset-0 z-[200] bg-black/50 backdrop-blur-sm flex items-center justify-center px-4 py-8">
           <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-            className="bg-white border-4 border-black p-8 w-full max-w-md shadow-[12px_12px_0px_0px_#000]">
-            <div className="flex justify-between items-center mb-6 border-b-2 border-black pb-4">
+            className="bg-white border-4 border-black w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-[12px_12px_0px_0px_#000]">
+            <div className="sticky top-0 bg-white z-10 flex justify-between items-center p-6 border-b-2 border-black">
               <h4 className="font-[1000] text-xl uppercase tracking-tighter">Add <span className="text-[#D32F2F]">Package</span></h4>
               <button onClick={() => setIsAddOpen(false)} className="p-2 border-2 border-black hover:bg-black hover:text-white transition-all"><X size={14} /></button>
             </div>
-            <div className="space-y-4">
+            <div className="p-6 space-y-4">
               <div>
                 <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Package Name</label>
                 <input value={newPkg.name} onChange={e => setNewPkg({ ...newPkg, name: e.target.value })}
-                  placeholder="e.g. VIP Package"
+                  placeholder="e.g. Wedding Cater Package"
                   className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20" />
               </div>
               <div>
@@ -211,17 +354,56 @@ export default function MenuOrganizer() {
                 <div>
                   <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Capacity</label>
                   <input value={newPkg.capacity} onChange={e => setNewPkg({ ...newPkg, capacity: e.target.value })}
-                    placeholder="e.g. Up to 100 pax"
+                    placeholder="e.g. Up to 150 pax"
                     className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20" />
                 </div>
                 <div>
                   <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Venue Type</label>
                   <select value={newPkg.venue_type} onChange={e => setNewPkg({ ...newPkg, venue_type: e.target.value })}
                     className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none appearance-none">
-                    {['Both', 'Indoor', 'Outdoor'].map(v => <option key={v}>{v}</option>)}
+                    {VENUE_TYPES.map(v => <option key={v}>{v}</option>)}
                   </select>
                 </div>
               </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Tier Label</label>
+                  <input value={newPkg.tier} onChange={e => setNewPkg({ ...newPkg, tier: e.target.value })}
+                    placeholder="e.g. WEDDING"
+                    className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20" />
+                </div>
+                <div>
+                  <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Motif</label>
+                  <input value={newPkg.motif} onChange={e => setNewPkg({ ...newPkg, motif: e.target.value })}
+                    placeholder="e.g. BURGUNDY, GOLD"
+                    className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20" />
+                </div>
+              </div>
+              <div>
+                <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Ideal For</label>
+                <input value={newPkg.ideal_for} onChange={e => setNewPkg({ ...newPkg, ideal_for: e.target.value })}
+                  placeholder="e.g. Weddings · Church Set Up · Reception"
+                  className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20" />
+              </div>
+              <div>
+                <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Image URL</label>
+                <input value={newPkg.image_url} onChange={e => setNewPkg({ ...newPkg, image_url: e.target.value })}
+                  placeholder="https://..."
+                  className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20" />
+              </div>
+
+              {/* Checklist editor */}
+              <div className="border-2 border-black">
+                <div className="flex items-center justify-between p-4 bg-black/5">
+                  <span className="text-[10px] font-black uppercase tracking-widest">
+                    Checklist ({newChecklist.length} items)
+                  </span>
+                </div>
+                <div className="p-4 border-t-2 border-black">
+                  <ChecklistEditor value={newChecklist} onChange={setNewChecklist} />
+                </div>
+              </div>
+
               <button onClick={handleAdd} disabled={saving}
                 className="w-full py-3 bg-[#D32F2F] text-white font-black tracking-widest uppercase flex items-center justify-center gap-2 hover:bg-black transition-colors shadow-[4px_4px_0px_0px_#FFD54F] hover:shadow-none disabled:opacity-50">
                 <Plus size={14} strokeWidth={3} /> {saving ? 'Adding...' : 'Add Package'}
