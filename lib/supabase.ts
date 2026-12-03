@@ -20,6 +20,7 @@ export interface MenuItem {
   name: string
   category: string
   price: number
+  description?: string | null
   status: string
 }
 

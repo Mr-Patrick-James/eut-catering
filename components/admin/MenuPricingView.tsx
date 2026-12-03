@@ -6,8 +6,6 @@ import { Plus, Edit2, Trash2, Search, UtensilsCrossed, X, Save, CheckCircle, Ban
 import { supabase } from '@/lib/supabase'
 import type { MenuItem } from '@/lib/supabase'
 
-const categories = ['All', 'Main Course', 'Noodles', 'Rice', 'Dessert', 'Drinks']
-
 export default function MenuPricingView() {
   const [items, setItems]           = useState<MenuItem[]>([])
   const [loading, setLoading]       = useState(true)
@@ -15,7 +13,7 @@ export default function MenuPricingView() {
   const [activeCategory, setActiveCategory] = useState('All')
   const [editItem, setEditItem]     = useState<MenuItem | null>(null)
   const [isAddOpen, setIsAddOpen]   = useState(false)
-  const [newItem, setNewItem]       = useState({ name: '', category: 'Main Course', price: '' })
+  const [newItem, setNewItem]       = useState({ name: '', category: '', price: '', description: '' })
   const [saving, setSaving]         = useState(false)
 
   const fetchItems = useCallback(async () => {
@@ -26,6 +24,8 @@ export default function MenuPricingView() {
   }, [])
 
   useEffect(() => { fetchItems() }, [fetchItems])
+
+  const categories = ['All', ...Array.from(new Set(items.map(i => i.category))).sort()]
 
   const filtered = items.filter(item =>
     (activeCategory === 'All' || item.category === activeCategory) &&
@@ -48,7 +48,8 @@ export default function MenuPricingView() {
     if (!editItem) return
     setSaving(true)
     await supabase.from('menu_items').update({
-      name: editItem.name, category: editItem.category, price: editItem.price
+      name: editItem.name, category: editItem.category, price: editItem.price,
+      description: editItem.description || null
     }).eq('id', editItem.id)
     setSaving(false)
     setEditItem(null)
@@ -56,14 +57,15 @@ export default function MenuPricingView() {
   }
 
   const handleAddItem = async () => {
-    if (!newItem.name || !newItem.price) return
+    if (!newItem.name || !newItem.price || !newItem.category) return
     setSaving(true)
     await supabase.from('menu_items').insert({
       name: newItem.name, category: newItem.category,
-      price: Number(newItem.price), status: 'Available'
+      price: Number(newItem.price), description: newItem.description || null,
+      status: 'Available'
     })
     setSaving(false)
-    setNewItem({ name: '', category: 'Main Course', price: '' })
+    setNewItem({ name: '', category: newItem.category, price: '', description: '' })
     setIsAddOpen(false)
     fetchItems()
   }
@@ -89,7 +91,7 @@ export default function MenuPricingView() {
           <input type="text" placeholder="Search items..." value={search} onChange={e => setSearch(e.target.value)}
             className="w-full bg-white border-2 border-black p-3 pl-9 text-xs font-semibold focus:outline-none focus:border-[#D32F2F] transition-colors" />
         </div>
-        <div className="flex gap-2 flex-wrap">
+        <div className="flex gap-2 flex-wrap max-h-28 overflow-y-auto pr-1">
           {categories.map(cat => (
             <button key={cat} onClick={() => setActiveCategory(cat)}
               className={`px-4 py-2 text-[10px] font-black tracking-widest uppercase border-2 border-black transition-all ${activeCategory === cat ? 'bg-black text-white' : 'bg-white hover:bg-slate-50'}`}>
@@ -124,7 +126,12 @@ export default function MenuPricingView() {
                       <div className="w-8 h-8 bg-black flex items-center justify-center shrink-0">
                         <UtensilsCrossed size={14} className="text-[#FFD54F]" />
                       </div>
-                      <span className="font-[1000] text-sm tracking-tight uppercase">{item.name}</span>
+                      <div className="min-w-0">
+                        <span className="font-[1000] text-sm tracking-tight uppercase">{item.name}</span>
+                        {item.description ? (
+                          <p className="text-[11px] text-black/50 leading-snug line-clamp-2 max-w-md mt-0.5">{item.description}</p>
+                        ) : null}
+                      </div>
                     </div>
                   </td>
                   <td className="p-5 text-[10px] font-black tracking-widest text-black/50 uppercase">{item.category}</td>
@@ -186,6 +193,11 @@ export default function MenuPricingView() {
                     className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F]" />
                 </div>
               </div>
+              <div>
+                <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Description (optional)</label>
+                <textarea value={editItem.description ?? ''} onChange={e => setEditItem({ ...editItem, description: e.target.value })} rows={3}
+                  className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] resize-none" />
+              </div>
               <button onClick={handleSaveEdit} disabled={saving}
                 className="w-full py-3 bg-[#D32F2F] text-white font-black tracking-widest uppercase flex items-center justify-center gap-2 hover:bg-black transition-colors shadow-[4px_4px_0px_0px_#000] hover:shadow-none disabled:opacity-50">
                 <Save size={14} /> {saving ? 'Saving...' : 'Save Changes'}
@@ -216,7 +228,9 @@ export default function MenuPricingView() {
                   <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Category</label>
                   <select value={newItem.category} onChange={e => setNewItem({ ...newItem, category: e.target.value })}
                     className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none appearance-none">
+                    <option value="">Select category...</option>
                     {categories.filter(c => c !== 'All').map(c => <option key={c}>{c}</option>)}
+                    {!loading && ['Main Course', 'Noodles', 'Rice', 'Dessert', 'Drinks'].filter(c => !categories.includes(c)).map(c => <option key={c}>{c}</option>)}
                   </select>
                 </div>
                 <div>
@@ -224,6 +238,12 @@ export default function MenuPricingView() {
                   <input type="number" value={newItem.price} onChange={e => setNewItem({ ...newItem, price: e.target.value })}
                     placeholder="0" className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20" />
                 </div>
+              </div>
+              <div>
+                <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Description (optional)</label>
+                <textarea value={newItem.description} onChange={e => setNewItem({ ...newItem, description: e.target.value })} rows={3}
+                  placeholder="e.g. Served with unli rice and drinks"
+                  className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] resize-none placeholder:text-black/20" />
               </div>
               <button onClick={handleAddItem} disabled={saving}
                 className="w-full py-3 bg-[#D32F2F] text-white font-black tracking-widest uppercase flex items-center justify-center gap-2 hover:bg-black transition-colors shadow-[4px_4px_0px_0px_#FFD54F] hover:shadow-none disabled:opacity-50">

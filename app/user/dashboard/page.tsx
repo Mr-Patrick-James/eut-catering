@@ -550,8 +550,13 @@ export default function UserDashboard() {
                       </thead>
                       <tbody className="divide-y-2 divide-black/5">
                         {menuItems.filter(m => m.status === 'Available').map((item, i) => (
-                          <tr key={i} className="hover:bg-[#FFD54F]/5 transition-colors">
-                            <td className="p-4 font-[1000] text-sm uppercase tracking-tight">{item.name}</td>
+                          <tr key={item.id ?? i} className="hover:bg-[#FFD54F]/5 transition-colors">
+                            <td className="p-4">
+                              <span className="font-[1000] text-sm uppercase tracking-tight">{item.name}</span>
+                              {item.description ? (
+                                <p className="text-[11px] font-semibold text-black/50 leading-snug line-clamp-2 max-w-md mt-0.5">{item.description}</p>
+                              ) : null}
+                            </td>
                             <td className="p-4 hidden sm:table-cell text-[9px] font-black uppercase tracking-widest text-black/40">{item.category}</td>
                             <td className="p-4 text-right font-[1000] text-[#D32F2F]">₱{item.price.toLocaleString()}</td>
                           </tr>

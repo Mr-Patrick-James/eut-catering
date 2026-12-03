@@ -30,6 +30,7 @@ create table if not exists menu_items (
   name text not null,
   category text not null,
   price numeric(10, 2) not null,
+  description text,
   status text not null default 'Available', -- 'Available' | 'Unavailable'
   created_at timestamptz default now()
 );
@@ -75,17 +76,12 @@ insert into packages (name, description, capacity, venue_type) values
   ('Corporate Package', 'Tailored solutions for company events, meetings, and team celebrations.', 'Custom pax', 'Indoor');
 
 -- ─────────────────────────────────────────────
--- SEED: Default menu items
+-- SEED: Real EUT Restaurant menu (324 items,
+-- 32 categories) — generated from the
+-- eut_restaurant menu_items dump by
+-- scripts/convert-menu-dump.mjs.
+-- Run supabase/seed_menu_items.sql after this.
 -- ─────────────────────────────────────────────
-insert into menu_items (name, category, price) values
-  ('Chicken Adobo', 'Main Course', 350),
-  ('Pork Liempo', 'Main Course', 380),
-  ('Pancit Bihon', 'Noodles', 280),
-  ('Steamed Rice', 'Rice', 50),
-  ('Buko Pandan', 'Dessert', 120),
-  ('Iced Tea (1L)', 'Drinks', 80),
-  ('Lomi', 'Noodles', 300),
-  ('Leche Flan', 'Dessert', 150);
 
 -- ─────────────────────────────────────────────
 -- FUNCTION: Auto-update daily_capacity when
