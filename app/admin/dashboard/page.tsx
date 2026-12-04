@@ -140,14 +140,14 @@ function Dashboard({ user, onLogout }: { user: AuthUser; onLogout: () => void })
   const [isNotifOpen, setIsNotifOpen] = useState(false)
 
   return (
-    <div className="flex min-h-screen bg-[#FDFDFD] text-black font-sans">
+    <div className="flex h-screen overflow-hidden bg-[#FDFDFD] text-black font-sans">
       <div className="fixed inset-0 pointer-events-none z-[100] opacity-[0.02] mix-blend-multiply bg-[url('https://grainy-gradients.vercel.app/noise.svg')]" />
 
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} onLogout={onLogout} />
 
-      <main className="flex-1 flex flex-col relative">
+      <main className="flex-1 flex flex-col relative overflow-hidden">
         {/* Top bar */}
-        <header className="h-20 bg-white border-b-2 border-black flex items-center justify-between px-8 relative z-10">
+        <header className="h-20 bg-white border-b-2 border-black flex items-center justify-between px-8 relative z-10 shrink-0">
           <h2 className="text-2xl font-[1000] tracking-tighter uppercase italic">{activeTab}</h2>
           <div className="flex items-center gap-5">
             <div className="relative">
