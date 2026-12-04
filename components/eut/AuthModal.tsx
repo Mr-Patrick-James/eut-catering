@@ -19,7 +19,14 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
   const [error, setError]       = useState('')
   const [loading, setLoading]   = useState(false)
   const [success, setSuccess]   = useState('')
+  const [debugLog, setDebugLog] = useState<string[]>([])
   const isLogin = mode === 'login'
+
+  const log = (...args: unknown[]) => {
+    const msg = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ')
+    console.log('[EUT AUTH]', msg)
+    setDebugLog(prev => [...prev.slice(-6), msg])
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -77,7 +84,8 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
       if (password.length < 6)     { setError('Password must be at least 6 characters.'); setLoading(false); return }
       if (password !== confirmPw)  { setError('Passwords do not match.');               setLoading(false); return }
 
-      const { error: signUpError } = await supabase.auth.signUp({
+      log('Attempting signUp for:', email.trim())
+      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
         email:    email.trim(),
         password,
         options: {
@@ -85,8 +93,12 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
           emailRedirectTo: 'https://eut-catering.vercel.app',
         },
       })
+      log('signUp result — data:', signUpData, 'error:', signUpError)
 
       if (signUpError) {
+        console.error('SignUp error full object:', JSON.stringify(signUpError, null, 2))
+        console.error('SignUp error message:', signUpError.message)
+        console.error('SignUp error status:', signUpError.status)
         setError(
           signUpError.message.includes('already registered')
             ? 'This email is already registered. Try logging in.'
@@ -102,6 +114,7 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
   }
 
   return (
+    <>
     <AnimatePresence>
       <motion.div
         key="backdrop"
@@ -257,5 +270,16 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
         </motion.div>
       </motion.div>
     </AnimatePresence>
+    {/* Floating debug log */}
+    {debugLog.length > 0 && (
+      <div className="fixed bottom-4 left-4 z-[9999] max-w-sm bg-black/90 text-green-400 font-mono text-[10px] p-3 rounded space-y-1 border border-green-500">
+        <div className="flex justify-between items-center mb-1">
+          <span className="text-white font-bold text-[9px] uppercase tracking-widest">Auth Debug</span>
+          <button onClick={() => setDebugLog([])} className="text-red-400 hover:text-white">✕</button>
+        </div>
+        {debugLog.map((line, i) => <div key={i} className="break-all">{line}</div>)}
+      </div>
+    )}
+    </>
   )
 }
