@@ -37,14 +37,14 @@ function OTPInput({ value, onChange }: { value: string[]; onChange: (v: string[]
     const next = [...value]
     next[i] = digit
     onChange(next)
-    if (digit && i < 5) refs.current[i + 1]?.focus()
+    if (digit && i < 7) refs.current[i + 1]?.focus()
   }
 
   const handlePaste = (e: React.ClipboardEvent) => {
-    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6)
-    if (pasted.length === 6) {
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 8)
+    if (pasted.length === 8) {
       onChange(pasted.split(''))
-      refs.current[5]?.focus()
+      refs.current[7]?.focus()
     }
     e.preventDefault()
   }
@@ -81,7 +81,7 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
   const [error, setError]       = useState('')
   const [loading, setLoading]   = useState(false)
   const [step, setStep]         = useState<Step>('form')
-  const [otp, setOtp]           = useState(['', '', '', '', '', ''])
+  const [otp, setOtp] = useState(['', '', '', '', '', '', '', ''])
   const [resending, setResending] = useState(false)
   const passwordRef = useRef('')
 
@@ -177,7 +177,7 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
   // ── STEP 2: Verify OTP ───────────────────────────────
   const handleVerifyOtp = async () => {
     const code = otp.join('')
-    if (code.length < 6) { setError('Please enter all 6 digits.'); return }
+    if (code.length < 8) { setError('Please enter all 8 digits.'); return }
     setError('')
     setLoading(true)
 
@@ -270,7 +270,7 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
             {step === 'otp' ? (
               <div className="space-y-6">
                 <p className="text-center text-xs font-semibold text-black/50 leading-relaxed">
-                  Enter the <strong className="text-black">6-digit code</strong> we sent to your email to verify your account.
+                  Enter the <strong className="text-black">8-digit code</strong> we sent to your email to verify your account.
                 </p>
 
                 <OTPInput value={otp} onChange={setOtp} />
@@ -282,7 +282,7 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
                   </div>
                 )}
 
-                <button onClick={handleVerifyOtp} disabled={loading || otp.join('').length < 6}
+                <button onClick={handleVerifyOtp} disabled={loading || otp.join('').length < 8}
                   className="w-full bg-[#D32F2F] text-white py-4 font-black tracking-[0.3em] text-xs uppercase flex items-center justify-center gap-3 hover:bg-black transition-all shadow-[4px_4px_0px_0px_#000] hover:shadow-none disabled:opacity-50 disabled:cursor-not-allowed">
                   {loading
                     ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
