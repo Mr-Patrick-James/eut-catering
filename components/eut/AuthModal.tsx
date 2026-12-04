@@ -83,6 +83,7 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
   const [step, setStep]         = useState<Step>('form')
   const [otp, setOtp]           = useState(['', '', '', '', '', ''])
   const [resending, setResending] = useState(false)
+  const passwordRef = useRef('')
 
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const touch = (f: string) => setTouched(t => ({ ...t, [f]: true }))
@@ -141,14 +142,10 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
       if (!isValidPass(password)){ setError('Password must be at least 8 characters.');  return }
       if (password !== confirmPw){ setError('Passwords do not match.');                  return }
 
-      setLoading(true)
-      // Sign up — Supabase will send OTP code via email
+      // First create the account
       const { error: err } = await supabase.auth.signUp({
         email: email.trim(), password,
-        options: {
-          data: { full_name: name.trim() },
-          emailRedirectTo: 'https://eut-catering.vercel.app',
-        },
+        options: { data: { full_name: name.trim() } },
       })
       setLoading(false)
 
@@ -161,7 +158,10 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
         return
       }
 
-      // Now send OTP for verification
+      // Store password for post-OTP login
+      passwordRef.current = password
+
+      // Send OTP
       setLoading(true)
       const { error: otpErr } = await supabase.auth.signInWithOtp({
         email: email.trim(),
@@ -169,11 +169,7 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
       })
       setLoading(false)
 
-      if (otpErr) {
-        setError(otpErr.message)
-        return
-      }
-
+      if (otpErr) { setError(otpErr.message); return }
       setStep('otp')
     }
   }
@@ -199,10 +195,16 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
     }
 
     if (data.user) {
+      // Sign in with password to get a proper session
+      const { data: loginData } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password: passwordRef.current,
+      })
+      const u = loginData?.user ?? data.user
       localStorage.setItem('eut_user', JSON.stringify({
-        id: data.user.id, email: data.user.email,
-        name: data.user.user_metadata?.full_name ?? data.user.email,
-        role: 'User', username: data.user.email,
+        id: u.id, email: u.email,
+        name: u.user_metadata?.full_name ?? u.email,
+        role: 'User', username: u.email,
       }))
       onClose()
       window.location.href = '/user/dashboard'
