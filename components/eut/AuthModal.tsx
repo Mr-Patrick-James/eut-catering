@@ -100,7 +100,8 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
         // SMTP broken but user may have been created — log them in directly
         if (signUpError.message === 'Error sending confirmation email' && signUpData?.user) {
           log('SMTP failed but user exists — logging in directly')
-          const user = { id: signUpData.user.id, email: signUpData.user.email, name: name.trim(), role: 'User', username: signUpData.user.email }
+          const u = signUpData.user as { id: string; email: string }
+          const user = { id: u.id, email: u.email, name: name.trim(), role: 'User', username: u.email }
           localStorage.setItem('eut_user', JSON.stringify(user))
           setLoading(false)
           onClose()
@@ -119,7 +120,8 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
       // Auto-confirmed (email verification disabled in Supabase)
       if (signUpData?.session) {
         log('Auto-confirmed — going to dashboard')
-        const user = { id: signUpData.user?.id, email: signUpData.user?.email, name: name.trim(), role: 'User', username: signUpData.user?.email }
+        const u = signUpData.user as { id: string; email: string } | null
+        const user = { id: u?.id, email: u?.email, name: name.trim(), role: 'User', username: u?.email }
         localStorage.setItem('eut_user', JSON.stringify(user))
         setLoading(false)
         onClose()
