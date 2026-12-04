@@ -1,16 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import nodemailer from 'nodemailer'
 
-const transporter = nodemailer.createTransport({
-  host:   process.env.SMTP_HOST,
-  port:   Number(process.env.SMTP_PORT ?? 465),
-  secure: true,
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  },
-})
-
 // ── Email templates ──────────────────────────────────────────
 
 function newReservationAdminEmail(data: {
@@ -210,18 +200,40 @@ function reservationStatusEmail(data: {
 // ── API Handler ──────────────────────────────────────────────
 export async function POST(req: NextRequest) {
   try {
+    // Debug: log env vars (remove after testing)
+    console.log('SMTP Config:', {
+      host: process.env.SMTP_HOST,
+      port: process.env.SMTP_PORT,
+      user: process.env.SMTP_USER,
+      passSet: !!process.env.SMTP_PASS,
+    })
+
     const body = await req.json()
     const { type, ...data } = body
+
+    if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+      console.error('SMTP env vars missing')
+      return NextResponse.json({ error: 'SMTP not configured' }, { status: 500 })
+    }
+
+    // Create transporter per-request to avoid cold-start issues
+    const transporter = nodemailer.createTransport({
+      host:   process.env.SMTP_HOST,
+      port:   Number(process.env.SMTP_PORT ?? 465),
+      secure: Number(process.env.SMTP_PORT ?? 465) === 465,
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
+      },
+    })
 
     let mailOptions: { subject: string; html: string }
     let to: string
 
     if (type === 'new_reservation') {
-      // Email goes to admin
       mailOptions = newReservationAdminEmail(data)
       to = process.env.SMTP_USER!
     } else if (type === 'reservation_confirmed' || type === 'reservation_cancelled') {
-      // Email goes to client
       mailOptions = reservationStatusEmail({
         ...data,
         status: type === 'reservation_confirmed' ? 'Confirmed' : 'Cancelled',
@@ -231,16 +243,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unknown email type' }, { status: 400 })
     }
 
-    await transporter.sendMail({
-      from: process.env.SMTP_FROM,
+    console.log('Sending email to:', to, 'subject:', mailOptions.subject)
+
+    const info = await transporter.sendMail({
+      from: process.env.SMTP_FROM ?? `EUT CaterEase <${process.env.SMTP_USER}>`,
       to,
       subject: mailOptions.subject,
       html: mailOptions.html,
     })
 
-    return NextResponse.json({ success: true })
-  } catch (err) {
-    console.error('Email send error:', err)
-    return NextResponse.json({ error: 'Failed to send email' }, { status: 500 })
+    console.log('Email sent:', info.messageId)
+    return NextResponse.json({ success: true, messageId: info.messageId })
+
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err)
+    console.error('Email send error:', message)
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }

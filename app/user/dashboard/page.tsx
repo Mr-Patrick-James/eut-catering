@@ -76,7 +76,7 @@ function BookingForm({ user, packages, onSuccess }: { user: AuthUser; packages: 
 
     // Send admin notification email
     try {
-      await fetch('/api/send-email', {
+      const emailRes = await fetch('/api/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -94,7 +94,9 @@ function BookingForm({ user, packages, onSuccess }: { user: AuthUser; packages: 
           reservationId: 'pending',
         }),
       })
-    } catch { /* non-blocking */ }
+      const emailData = await emailRes.json()
+      console.log('Email API response:', emailData)
+    } catch (emailErr) { console.error('Email fetch error:', emailErr) }
 
     setSubmitted(true)
     onSuccess()
