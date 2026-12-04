@@ -74,30 +74,6 @@ function BookingForm({ user, packages, onSuccess }: { user: AuthUser; packages: 
     setSubmitting(false)
     if (err) { setError(err.message); return }
 
-    // Send admin notification email
-    try {
-      const emailRes = await fetch('/api/send-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type:          'new_reservation',
-          clientName:    form.fullName,
-          clientEmail:   form.email,
-          clientPhone:   form.phone,
-          eventType:     form.eventType,
-          packageName:   form.pkg,
-          eventDate:     form.date,
-          eventTime:     form.time,
-          venueType:     form.venue,
-          guestCount:    Number(form.guests),
-          specialRequests: form.notes || '',
-          reservationId: 'pending',
-        }),
-      })
-      const emailData = await emailRes.json()
-      console.log('Email API response:', emailData)
-    } catch (emailErr) { console.error('Email fetch error:', emailErr) }
-
     setSubmitted(true)
     onSuccess()
   }
