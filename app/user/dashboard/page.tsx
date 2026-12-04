@@ -8,11 +8,12 @@ import {
   LayoutDashboard, CalendarCheck, ClipboardList,
   Package, UtensilsCrossed, LogOut, User,
   CheckCircle, XCircle, AlertCircle, ArrowRight,
-  Send, X, Clock, ChevronRight
+  Send, X, Clock, ChevronRight, Settings
 } from 'lucide-react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import type { Package as PkgType, MenuItem, Reservation } from '@/lib/supabase'
+import ProfileSettings from '@/components/user/ProfileSettings'
 
 interface AuthUser { username: string; role: string; name: string }
 
@@ -29,6 +30,7 @@ const navItems = [
   { name: 'Book Now',        icon: CalendarCheck },
   { name: 'Packages',        icon: Package },
   { name: 'Menu',            icon: UtensilsCrossed },
+  { name: 'Profile',         icon: Settings },
 ]
 
 // ── Booking Form ───────────────────────────────────────────────
@@ -71,6 +73,29 @@ function BookingForm({ user, packages, onSuccess }: { user: AuthUser; packages: 
 
     setSubmitting(false)
     if (err) { setError(err.message); return }
+
+    // Send admin notification email
+    try {
+      await fetch('/api/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type:          'new_reservation',
+          clientName:    form.fullName,
+          clientEmail:   form.email,
+          clientPhone:   form.phone,
+          eventType:     form.eventType,
+          packageName:   form.pkg,
+          eventDate:     form.date,
+          eventTime:     form.time,
+          venueType:     form.venue,
+          guestCount:    Number(form.guests),
+          specialRequests: form.notes || '',
+          reservationId: 'pending',
+        }),
+      })
+    } catch { /* non-blocking */ }
+
     setSubmitted(true)
     onSuccess()
   }
@@ -574,6 +599,16 @@ export default function UserDashboard() {
                   <AlertCircle size={15} className="text-black/40 shrink-0 mt-0.5" />
                   <p className="text-[11px] font-semibold text-black/50 leading-relaxed">Menu items and prices are subject to change. Contact us for custom options.</p>
                 </div>
+              </motion.div>
+            )}
+
+            {/* ── PROFILE ── */}
+            {activeTab === 'Profile' && (
+              <motion.div key="profile" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+                <ProfileSettings
+                  user={user}
+                  onUserUpdate={(name) => setUser(u => u ? { ...u, name } : u)}
+                />
               </motion.div>
             )}
 

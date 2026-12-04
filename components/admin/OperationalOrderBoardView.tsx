@@ -49,6 +49,30 @@ export default function OperationalOrderBoardView() {
     if (!error) {
       await fetchReservations()
       setSelected(prev => prev ? { ...prev, status: newStatus } : null)
+
+      // Send email notification to client
+      if ((newStatus === 'Confirmed' || newStatus === 'Cancelled') && selected) {
+        try {
+          await fetch('/api/send-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              type: newStatus === 'Confirmed' ? 'reservation_confirmed' : 'reservation_cancelled',
+              clientName:    selected.full_name,
+              clientEmail:   selected.email,
+              packageName:   selected.package_name,
+              eventType:     selected.event_type,
+              eventDate:     selected.event_date,
+              eventTime:     selected.event_time,
+              venueType:     selected.venue_type,
+              guestCount:    selected.guest_count,
+              reservationId: selected.id,
+            }),
+          })
+        } catch (emailErr) {
+          console.error('Email notification failed:', emailErr)
+        }
+      }
     }
     setUpdating(false)
   }

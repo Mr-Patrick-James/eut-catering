@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Bell, Search, User, Lock, ArrowRight } from 'lucide-react'
 
 import Sidebar from '@/components/admin/Sidebar'
-import NotificationPanel, { notifications } from '@/components/admin/NotificationPanel'
+import NotificationPanel, { useNotifCount } from '@/components/admin/NotificationPanel'
 import ProfileView from '@/components/admin/ProfileView'
 import AnalyticsView from '@/components/admin/AnalyticsView'
 import CalendarView from '@/components/admin/CalendarView'
@@ -138,6 +138,7 @@ function LoginScreen({ onLogin }: { onLogin: (user: AuthUser) => void }) {
 function Dashboard({ user, onLogout }: { user: AuthUser; onLogout: () => void }) {
   const [activeTab, setActiveTab]     = useState('Dashboard')
   const [isNotifOpen, setIsNotifOpen] = useState(false)
+  const notifCount = useNotifCount()
 
   return (
     <div className="flex h-screen overflow-hidden bg-[#FDFDFD] text-black font-sans">
@@ -164,7 +165,7 @@ function Dashboard({ user, onLogout }: { user: AuthUser; onLogout: () => void })
             >
               <Bell size={18} />
               <span className="absolute -top-1 -right-1 w-4 h-4 bg-[#D32F2F] text-white text-[8px] flex items-center justify-center font-black">
-                {notifications.length}
+                {notifCount > 9 ? '9+' : notifCount}
               </span>
             </button>
             <div
