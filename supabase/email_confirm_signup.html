@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Confirm your EUT CaterEase account</title>
+</head>
+<body style="margin:0;padding:0;background:#F9F9F9;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
+
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#F9F9F9;padding:40px 16px;">
+    <tr>
+      <td align="center">
+        <table width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
+
+          <!-- HEADER -->
+          <tr>
+            <td align="center" style="padding-bottom:32px;">
+              <span style="font-size:36px;font-weight:900;letter-spacing:-1px;text-transform:uppercase;">
+                <span style="color:#FFD54F;">E</span><span style="color:#111;">U</span><span style="color:#D32F2F;">T</span>
+              </span>
+              <p style="margin:4px 0 0;font-size:10px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:#999;">
+                CATEREASE
+              </p>
+            </td>
+          </tr>
+
+          <!-- CARD -->
+          <tr>
+            <td style="background:#fff;border:2px solid #111;padding:48px 40px;position:relative;box-shadow:6px 6px 0px #D32F2F;">
+
+              <!-- Top accent bar -->
+              <div style="position:absolute;top:0;left:0;right:0;height:4px;background:#D32F2F;"></div>
+
+              <h1 style="margin:0 0 8px;font-size:28px;font-weight:900;letter-spacing:-1px;text-transform:uppercase;color:#111;">
+                CONFIRM YOUR EMAIL
+              </h1>
+              <p style="margin:0 0 32px;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#999;">
+                One last step to get started
+              </p>
+
+              <p style="margin:0 0 24px;font-size:14px;font-weight:600;color:#444;line-height:1.6;">
+                Hi there! Thanks for signing up for <strong>EUT CaterEase</strong>. 
+                Click the button below to confirm your email address and activate your account.
+              </p>
+
+              <!-- CTA Button -->
+              <table cellpadding="0" cellspacing="0" style="margin:0 0 32px;">
+                <tr>
+                  <td style="background:#D32F2F;border:2px solid #111;box-shadow:4px 4px 0px #111;">
+                    <a href="{{ .ConfirmationURL }}"
+                      style="display:inline-block;padding:14px 36px;font-size:11px;font-weight:900;letter-spacing:3px;text-transform:uppercase;color:#fff;text-decoration:none;">
+                      CONFIRM EMAIL ADDRESS →
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin:0 0 8px;font-size:12px;font-weight:600;color:#999;line-height:1.6;">
+                If the button doesn't work, copy and paste this link into your browser:
+              </p>
+              <p style="margin:0 0 32px;font-size:11px;color:#D32F2F;word-break:break-all;">
+                {{ .ConfirmationURL }}
+              </p>
+
+              <!-- Divider -->
+              <div style="border-top:2px dashed #eee;margin:0 0 24px;"></div>
+
+              <p style="margin:0;font-size:11px;font-weight:600;color:#bbb;line-height:1.6;">
+                This link expires in <strong>24 hours</strong>. If you didn't create an account, you can safely ignore this email.
+              </p>
+
+            </td>
+          </tr>
+
+          <!-- FOOTER -->
+          <tr>
+            <td align="center" style="padding-top:32px;">
+              <p style="margin:0;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#bbb;">
+                EUT CaterEase — Eat, Unwind, and Tea
+              </p>
+              <p style="margin:4px 0 0;font-size:10px;color:#ccc;">
+                © 2026 EUT CaterEase. All rights reserved.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>

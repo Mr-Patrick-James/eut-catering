@@ -13,7 +13,7 @@ interface AuthModalProps {
 // Validation helpers
 const isValidEmail  = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())
 const isValidName   = (v: string) => v.trim().length >= 2 && /^[a-zA-Z\s\-'.]+$/.test(v.trim())
-const isStrongPass  = (v: string) => v.length >= 8 && /[A-Z]/.test(v) && /[0-9]/.test(v)
+const isStrongPass  = (v: string) => v.length >= 8
 
 function FieldError({ msg }: { msg: string }) {
   return msg ? (
@@ -42,7 +42,7 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
   const nameErr    = touched.name    && !isValidName(name)   ? 'Full name must be at least 2 letters (letters only).' : ''
   const emailErr   = touched.email   && !isValidEmail(email) ? 'Enter a valid email address.' : ''
   const passErr    = touched.password && !isStrongPass(password)
-    ? 'Min 8 characters, at least 1 uppercase and 1 number.' : ''
+    ? 'Password must be at least 8 characters.' : ''
   const cpassErr   = touched.confirmPw && password !== confirmPw ? 'Passwords do not match.' : ''
 
   const isLogin = mode === 'login'
@@ -96,7 +96,7 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
       setTouched({ name: true, email: true, password: true, confirmPw: true })
       if (!isValidName(name))      { setError('Please enter a valid full name.');           return }
       if (!isValidEmail(email))    { setError('Enter a valid email address.');              return }
-      if (!isStrongPass(password)) { setError('Password must be 8+ chars, 1 uppercase, 1 number.'); return }
+      if (!isStrongPass(password)) { setError('Password must be at least 8 characters.'); return }
       if (password !== confirmPw)  { setError('Passwords do not match.');                  return }
 
       setLoading(true)
@@ -240,7 +240,7 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
                   </div>
                   <FieldError msg={passErr} />
                   {!isLogin && !passErr && (
-                    <p className="text-[9px] text-black/30 font-semibold mt-1 ml-1">Min 8 characters, 1 uppercase, 1 number</p>
+                    <p className="text-[9px] text-black/30 font-semibold mt-1 ml-1">Minimum 8 characters</p>
                   )}
                 </div>
 
