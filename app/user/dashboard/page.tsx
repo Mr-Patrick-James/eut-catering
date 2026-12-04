@@ -49,7 +49,12 @@ function BookingForm({ user, packages, onSuccess }: { user: AuthUser; packages: 
 
     const selectedPkg = packages.find(p => p.name === form.pkg.split(' —')[0])
 
+    // Get current auth session user id
+    const { data: { session } } = await supabase.auth.getSession()
+    const userId = session?.user?.id ?? null
+
     const { error: err } = await supabase.from('reservations').insert({
+      user_id: userId,
       full_name: form.fullName,
       email: form.email,
       phone: form.phone,
