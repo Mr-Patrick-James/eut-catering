@@ -503,6 +503,28 @@ function CateringReservationInquiryInner() {
       return
     }
 
+    // Send admin notification email
+    try {
+      await fetch('/api/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type:          'new_reservation',
+          clientName:    form.fullName,
+          clientEmail:   form.email,
+          clientPhone:   form.phone,
+          eventType:     form.eventType,
+          packageName:   form.packageName,
+          eventDate:     form.eventDate,
+          eventTime:     '12:00',
+          venueType:     'TBD',
+          guestCount:    Number(form.guests),
+          specialRequests: form.notes || '',
+          reservationId: 'pending',
+        }),
+      })
+    } catch { /* non-blocking */ }
+
     // Update localStorage name if needed
     const stored = localStorage.getItem('eut_user')
     if (stored) {
