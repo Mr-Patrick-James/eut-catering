@@ -97,14 +97,33 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
 
       if (signUpError) {
         console.error('SignUp error full object:', JSON.stringify(signUpError, null, 2))
-        console.error('SignUp error message:', signUpError.message)
-        console.error('SignUp error status:', signUpError.status)
+        // SMTP broken but user may have been created — log them in directly
+        if (signUpError.message === 'Error sending confirmation email' && signUpData?.user) {
+          log('SMTP failed but user exists — logging in directly')
+          const user = { id: signUpData.user.id, email: signUpData.user.email, name: name.trim(), role: 'User', username: signUpData.user.email }
+          localStorage.setItem('eut_user', JSON.stringify(user))
+          setLoading(false)
+          onClose()
+          window.location.href = '/user/dashboard'
+          return
+        }
         setError(
           signUpError.message.includes('already registered')
             ? 'This email is already registered. Try logging in.'
             : signUpError.message
         )
         setLoading(false)
+        return
+      }
+
+      // Auto-confirmed (email verification disabled in Supabase)
+      if (signUpData?.session) {
+        log('Auto-confirmed — going to dashboard')
+        const user = { id: signUpData.user?.id, email: signUpData.user?.email, name: name.trim(), role: 'User', username: signUpData.user?.email }
+        localStorage.setItem('eut_user', JSON.stringify(user))
+        setLoading(false)
+        onClose()
+        window.location.href = '/user/dashboard'
         return
       }
 
