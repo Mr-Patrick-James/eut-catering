@@ -103,7 +103,7 @@ export default function BarkadaFranchise() {
                       <li className="text-[10px] font-black text-black/30 uppercase tracking-widest">+{inclusions.length - 5} more</li>
                     )}
                   </ul>
-                  <Link href="/franchise"
+                  <Link href={`/franchise?packageId=${pkg.id}`}
                     className={`flex items-center justify-center gap-2 h-11 w-full text-white text-[10px] font-black tracking-[0.25em] uppercase transition-colors duration-200 ${a.btnBg}`}>
                     BOOK NOW <ArrowRight size={13} />
                   </Link>

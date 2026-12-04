@@ -2,7 +2,8 @@
 
 export const dynamic = 'force-dynamic'
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, Suspense } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Send, MapPin, Phone, Mail, CheckCircle2, ArrowLeft,
@@ -399,10 +400,13 @@ const EMPTY_FORM: FormData = {
   packageId: '', packageName: '', notes: '',
 }
 
-export default function CateringReservationInquiry() {
+function CateringReservationInquiryInner() {
+  const searchParams = useSearchParams()
+  const preselectedId = searchParams.get('packageId') ?? ''
+
   const [packages, setPackages]     = useState<PkgType[]>([])
   const [menuItems, setMenuItems]   = useState<MenuItem[]>([])
-  const [form, setForm]             = useState<FormData>(EMPTY_FORM)
+  const [form, setForm]             = useState<FormData>({ ...EMPTY_FORM, packageId: preselectedId })
   const [checklistSelected, setChecklistSelected] = useState<Record<number, boolean>>({})
   const [menuSelected, setMenuSelected]           = useState<Record<string, boolean>>({})
   const [showAuth, setShowAuth]     = useState(false)
@@ -416,6 +420,14 @@ export default function CateringReservationInquiry() {
     supabase.from('menu_items').select('*').order('category').order('name')
       .then(({ data }) => { if (data) setMenuItems(data) })
   }, [])
+
+  // Once packages load, sync the package name for the preselected ID
+  useEffect(() => {
+    if (preselectedId && packages.length > 0) {
+      const pkg = packages.find(p => p.id === preselectedId)
+      if (pkg) setForm(f => ({ ...f, packageId: pkg.id, packageName: pkg.name }))
+    }
+  }, [packages, preselectedId])
 
   // When package changes, reset checklist selection and pre-select all items
   const selectedPkg = packages.find(p => p.id === form.packageId)
@@ -731,5 +743,13 @@ export default function CateringReservationInquiry() {
         )}
       </AnimatePresence>
     </div>
+  )
+}
+
+export default function CateringReservationInquiry() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-black flex items-center justify-center"><div className="w-8 h-8 border-4 border-[#D32F2F] border-t-transparent rounded-full animate-spin" /></div>}>
+      <CateringReservationInquiryInner />
+    </Suspense>
   )
 }
