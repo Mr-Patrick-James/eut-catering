@@ -110,22 +110,27 @@ function MultiImageUploader({
   onUploaded: (urls: string[]) => void
 }) {
   const [images, setImages] = useState<string[]>(current ?? [])
-  const [uploading, setUploading] = useState(false)
+  const [uploadingCount, setUploadingCount] = useState(0)
   const ref = useRef<HTMLInputElement>(null)
 
   const handleFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? [])
     if (!files.length) return
-    setUploading(true)
+    setUploadingCount(files.length)
     const urls: string[] = []
     for (const file of files) {
       const url = await uploadPackageImage(file)
-      if (url) urls.push(url)
+      if (url) {
+        urls.push(url)
+        setUploadingCount(c => c - 1)
+      }
     }
-    setUploading(false)
+    setUploadingCount(0)
     const updated = [...images, ...urls]
     setImages(updated)
     onUploaded(updated)
+    // Reset input so same files can be re-selected
+    if (ref.current) ref.current.value = ''
   }
 
   const removeImage = (i: number) => {
@@ -134,42 +139,86 @@ function MultiImageUploader({
     onUploaded(updated)
   }
 
+  const moveToFirst = (i: number) => {
+    const updated = [...images]
+    const [item] = updated.splice(i, 1)
+    updated.unshift(item)
+    setImages(updated)
+    onUploaded(updated)
+  }
+
   return (
     <div className="space-y-3">
+
+      {/* Image count indicator */}
+      <div className="flex items-center justify-between">
+        <span className="text-[9px] font-black uppercase tracking-widest text-black/40">
+          {images.length} image{images.length !== 1 ? 's' : ''} uploaded
+          {images.length > 0 && ' · First = Cover'}
+        </span>
+        {images.length > 0 && (
+          <button type="button" onClick={() => { setImages([]); onUploaded([]) }}
+            className="text-[9px] font-black uppercase tracking-widest text-[#D32F2F] hover:underline">
+            Clear All
+          </button>
+        )}
+      </div>
+
       {/* Image grid */}
       {images.length > 0 && (
         <div className="grid grid-cols-3 gap-2">
           {images.map((url, i) => (
-            <div key={i} className="relative h-24 border-2 border-black overflow-hidden group">
-              <Image src={url} alt={`Package image ${i + 1}`} fill className="object-cover" />
-              <button type="button" onClick={() => removeImage(i)}
-                className="absolute top-1 right-1 w-6 h-6 bg-[#D32F2F] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                <X size={10} />
-              </button>
-              {i === 0 && (
-                <span className="absolute bottom-1 left-1 px-1.5 py-0.5 bg-black text-white text-[7px] font-black uppercase">Cover</span>
-              )}
+            <div key={i} className="relative h-28 border-2 border-black overflow-hidden group bg-black/5">
+              <Image src={url} alt={`Image ${i + 1}`} fill className="object-cover" />
+              {/* Overlay */}
+              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
+                {i !== 0 && (
+                  <button type="button" onClick={() => moveToFirst(i)}
+                    title="Set as cover"
+                    className="px-2 py-1 bg-[#FFD54F] text-black text-[8px] font-black uppercase">
+                    Cover
+                  </button>
+                )}
+                <button type="button" onClick={() => removeImage(i)}
+                  className="px-2 py-1 bg-[#D32F2F] text-white text-[8px] font-black uppercase">
+                  Remove
+                </button>
+              </div>
+              {/* Badge */}
+              <span className={`absolute top-1 left-1 px-1.5 py-0.5 text-[7px] font-black uppercase ${i === 0 ? 'bg-[#FFD54F] text-black' : 'bg-black/60 text-white'}`}>
+                {i === 0 ? 'Cover' : `#${i + 1}`}
+              </span>
             </div>
           ))}
         </div>
       )}
+
       {/* Upload button */}
-      <div onClick={() => ref.current?.click()}
-        className="relative w-full h-20 border-4 border-dashed border-black/20 hover:border-[#D32F2F] bg-black/[0.02] hover:bg-[#D32F2F]/5 cursor-pointer transition-all flex items-center justify-center gap-3 group">
-        {uploading ? (
+      {uploadingCount > 0 ? (
+        <div className="w-full h-20 border-4 border-dashed border-[#D32F2F] bg-[#D32F2F]/5 flex items-center justify-center gap-3">
           <div className="w-5 h-5 border-4 border-black border-t-[#D32F2F] rounded-full animate-spin" />
-        ) : (
-          <>
-            <UploadCloud size={20} strokeWidth={1.5} className="text-black/30 group-hover:text-[#D32F2F] transition-colors" />
-            <span className="text-[10px] font-black uppercase tracking-widest text-black/30 group-hover:text-[#D32F2F] transition-colors">
-              Add Images (multiple)
+          <span className="text-[10px] font-black uppercase tracking-widest text-[#D32F2F]">
+            Uploading {uploadingCount} image{uploadingCount !== 1 ? 's' : ''}...
+          </span>
+        </div>
+      ) : (
+        <label className="relative w-full h-20 border-4 border-dashed border-black/20 hover:border-[#D32F2F] bg-black/[0.02] hover:bg-[#D32F2F]/5 cursor-pointer transition-all flex items-center justify-center gap-3 group">
+          <UploadCloud size={20} strokeWidth={1.5} className="text-black/30 group-hover:text-[#D32F2F] transition-colors" />
+          <div className="flex flex-col">
+            <span className="text-[10px] font-black uppercase tracking-widest text-black/40 group-hover:text-[#D32F2F] transition-colors">
+              Click to Add Images
             </span>
-          </>
-        )}
-        <input ref={ref} type="file" accept="image/*" multiple onChange={handleFiles} className="hidden" />
-      </div>
-      {images.length > 0 && (
-        <p className="text-[9px] text-black/30 font-semibold">First image is used as the cover. Hover to remove.</p>
+            <span className="text-[9px] text-black/30 font-semibold">Hold Ctrl to select multiple files</span>
+          </div>
+          <input
+            ref={ref}
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={handleFiles}
+            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+          />
+        </label>
       )}
     </div>
   )
