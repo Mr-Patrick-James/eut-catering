@@ -39,6 +39,7 @@ function ImageCarousel({ images, name, tier, onClose }: {
   images: string[]; name: string; tier?: string | null; onClose: () => void
 }) {
   const [current, setCurrent] = useState(0)
+
   if (images.length === 0) return (
     <div className="p-6 border-b-2 border-black flex justify-between items-start shrink-0">
       <div>
@@ -50,38 +51,69 @@ function ImageCarousel({ images, name, tier, onClose }: {
       </button>
     </div>
   )
+
   return (
-    <div className="relative h-56 w-full overflow-hidden shrink-0">
-      <Image src={images[current]} alt={name} fill className="object-cover transition-all duration-300" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-      <div className="absolute bottom-4 left-6">
-        {tier && <p className="text-white text-[10px] font-black uppercase tracking-widest opacity-70">{tier}</p>}
-        <h3 className="text-white text-3xl font-[1000] uppercase tracking-tighter leading-none">{name}</h3>
-      </div>
-      <button onClick={onClose}
-        className="absolute top-4 right-4 w-9 h-9 bg-white border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-all">
+    <div className="shrink-0 w-full" style={{ height: '220px', position: 'relative', overflow: 'hidden' }}>
+      {/* Image */}
+      <img
+        src={images[current]}
+        alt={name}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+      />
+
+      {/* Dark gradient at bottom */}
+      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.80) 0%, rgba(0,0,0,0.05) 60%, transparent 100%)', pointerEvents: 'none' }} />
+
+      {/* Close button — top right */}
+      <button
+        onClick={onClose}
+        style={{ position: 'absolute', top: 12, right: 12, zIndex: 20 }}
+        className="w-9 h-9 bg-white border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-all">
         <X size={14} />
       </button>
+
+      {/* Counter — top left */}
       {images.length > 1 && (
-        <>
-          <button onClick={() => setCurrent(c => (c - 1 + images.length) % images.length)}
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/80 border-2 border-black flex items-center justify-center hover:bg-white transition-all font-black text-lg">
-            ‹
-          </button>
-          <button onClick={() => setCurrent(c => (c + 1) % images.length)}
-            className="absolute right-14 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/80 border-2 border-black flex items-center justify-center hover:bg-white transition-all font-black text-lg">
-            ›
-          </button>
-          <div className="absolute bottom-3 right-6 flex gap-1.5 items-center">
-            {images.map((_, i) => (
-              <button key={i} onClick={() => setCurrent(i)}
-                className={`rounded-full border border-white transition-all ${i === current ? 'w-3 h-3 bg-white' : 'w-2 h-2 bg-white/40'}`} />
-            ))}
-          </div>
-          <div className="absolute top-4 left-4 px-2 py-1 bg-black/50 text-white text-[9px] font-black">
-            {current + 1} / {images.length}
-          </div>
-        </>
+        <span style={{ position: 'absolute', top: 12, left: 12, zIndex: 20 }}
+          className="px-2 py-1 bg-black/60 text-white text-[9px] font-black">
+          {current + 1} / {images.length}
+        </span>
+      )}
+
+      {/* Prev arrow */}
+      {images.length > 1 && (
+        <button
+          onClick={() => setCurrent(c => (c - 1 + images.length) % images.length)}
+          style={{ position: 'absolute', top: '50%', left: 12, transform: 'translateY(-50%)', zIndex: 20 }}
+          className="w-9 h-9 bg-white border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-all font-black text-xl">
+          ‹
+        </button>
+      )}
+
+      {/* Next arrow */}
+      {images.length > 1 && (
+        <button
+          onClick={() => setCurrent(c => (c + 1) % images.length)}
+          style={{ position: 'absolute', top: '50%', right: 12, transform: 'translateY(-50%)', zIndex: 20 }}
+          className="w-9 h-9 bg-white border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-all font-black text-xl">
+          ›
+        </button>
+      )}
+
+      {/* Tier + name — bottom left */}
+      <div style={{ position: 'absolute', bottom: 14, left: 20, right: 20, pointerEvents: 'none', zIndex: 10 }}>
+        {tier && <p className="text-white text-[10px] font-black uppercase tracking-widest opacity-70 mb-0.5">{tier}</p>}
+        <h3 className="text-white text-2xl font-[1000] uppercase tracking-tighter leading-tight">{name}</h3>
+      </div>
+
+      {/* Dot indicators — bottom right */}
+      {images.length > 1 && (
+        <div style={{ position: 'absolute', bottom: 10, right: 16, zIndex: 20 }} className="flex gap-1.5 items-center">
+          {images.map((_, i) => (
+            <button key={i} onClick={() => setCurrent(i)}
+              className={`rounded-full border border-white transition-all ${i === current ? 'w-3 h-3 bg-white' : 'w-2 h-2 bg-white/40'}`} />
+          ))}
+        </div>
       )}
     </div>
   )
@@ -100,8 +132,8 @@ function PackagesGrid({ packages, onBook }: { packages: PkgType[]; onBook: () =>
 
             {/* Package image */}
             {pkg.image_url ? (
-              <div className="relative h-44 w-full overflow-hidden">
-                <Image src={pkg.image_url} alt={pkg.name} fill className="object-cover hover:scale-105 transition-transform duration-500" />
+              <div className="relative w-full shrink-0 overflow-hidden" style={{ height: '176px' }}>
+                <img src={pkg.image_url} alt={pkg.name} className="absolute inset-0 w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                 {pkg.tier && (
                   <span className="absolute top-3 left-3 px-2 py-1 bg-[#D32F2F] text-white text-[8px] font-black uppercase tracking-widest">
@@ -161,10 +193,10 @@ function PackagesGrid({ packages, onBook }: { packages: PkgType[]; onBook: () =>
       {/* Detail Modal */}
       <AnimatePresence>
         {selected && (
-          <div className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-sm flex items-center justify-center px-4 py-6 overflow-y-auto">
+          <div className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-sm flex items-start justify-center px-4 py-8 overflow-y-auto">
             <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="relative w-full max-w-2xl bg-white border-4 border-black shadow-[12px_12px_0px_0px_#FFD54F] my-auto flex flex-col max-h-[90vh] min-w-[600px]">
+              className="relative w-full max-w-2xl bg-white border-4 border-black shadow-[12px_12px_0px_0px_#FFD54F] flex flex-col" style={{ minWidth: 0 }}>
 
               {/* Image carousel header */}
               <ImageCarousel
@@ -174,7 +206,7 @@ function PackagesGrid({ packages, onBook }: { packages: PkgType[]; onBook: () =>
                 onClose={() => setSelected(null)}
               />
 
-              <div className="p-6 space-y-5 overflow-y-auto flex-1">
+              <div className="p-6 space-y-5">
 
                 {/* Basic info */}
                 <div className="grid grid-cols-2 gap-3">

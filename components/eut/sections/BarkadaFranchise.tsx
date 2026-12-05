@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react'
 import { motion, Variants } from 'framer-motion'
 import { ArrowRight, Check } from 'lucide-react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { supabase } from '@/lib/supabase'
 import type { Package } from '@/lib/supabase'
 
@@ -17,8 +16,7 @@ const ACCENT: Record<string, { accentBg: string; capacityBg: string; btnBg: stri
 }
 const DEFAULT_ACCENT = { accentBg: 'bg-black', capacityBg: 'bg-black text-white', btnBg: 'bg-black hover:bg-[#D32F2F]', tierColor: 'text-black/40', shadow: 'hover:shadow-[8px_8px_0px_0px_#000]' }
 
-// All cards equal — 2 cols on md, 1 on mobile
-const colSpan = (_name: string) => 'md:col-span-1'
+
 
 const steps = [
   { title: "Browse Packages",     desc: "Explore our four tiers and choose the one that fits your event size and style." },
@@ -65,49 +63,113 @@ export default function BarkadaFranchise() {
           </motion.h2>
         </motion.div>
 
-        {/* ── BENTO GRID ── */}
-        <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-24"
+        {/* ── COLLAGE GRID ── */}
+        <motion.div
+          className="grid grid-cols-12 gap-3 mb-24 max-w-5xl mx-auto"
+          style={{ gridTemplateRows: '280px 280px 180px' }}
           initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-60px" }}>
-          {packages.map((pkg, i) => {
+          {packages.slice(0, 5).map((pkg, i) => {
             const a = ACCENT[pkg.name] ?? DEFAULT_ACCENT
             const inclusions = pkg.includes ?? []
             const imgSrc = pkg.image_url ?? '/eut/assets/eut-pkg-intimate.jpg'
+
+            // Layout:
+            // i=0 → big hero left   (col 1–8,  row 1–2)
+            // i=1 → small top-right (col 9–13, row 1)
+            // i=2 → small bot-right (col 9–13, row 2)
+            // i=3 → narrow bottom   (col 1–5,  row 3)
+            // i=4 → wide bottom     (col 5–13, row 3)
+            const gridStyle: React.CSSProperties =
+              i === 0 ? { gridColumn: '1 / 9',  gridRow: '1 / 3' } :
+              i === 1 ? { gridColumn: '9 / 13', gridRow: '1 / 2' } :
+              i === 2 ? { gridColumn: '9 / 13', gridRow: '2 / 3' } :
+              i === 3 ? { gridColumn: '1 / 6',  gridRow: '3 / 4' } :
+                        { gridColumn: '6 / 13', gridRow: '3 / 4' }
+
+            const isHero   = i === 0
+            const isBanner = i === 4
+            const imgH     = isHero ? 200 : isBanner ? 80 : 140
+
             return (
               <motion.div key={pkg.id} variants={fadeUp} custom={i}
-                className={`relative flex flex-col border-2 border-black bg-white ${a.shadow} transition-all duration-300 overflow-hidden ${colSpan(pkg.name)}`}>
-                {/* Cover image */}
-                <div className="relative h-36 w-full overflow-hidden">
-                  <Image src={imgSrc} alt={pkg.name} fill
-                    className="object-cover opacity-80 hover:scale-105 transition-transform duration-500" />
+                style={gridStyle}
+                className="flex flex-col border-2 border-black bg-white overflow-hidden shadow-[6px_6px_0px_0px_#000] hover:shadow-[8px_8px_0px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 transition-all duration-300 group">
+
+                {/* ── Image strip ── */}
+                <div className="relative shrink-0 overflow-hidden" style={{ height: imgH }}>
+                  <img src={imgSrc} alt={pkg.name}
+                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  {/* Accent bar at bottom of image */}
                   <div className={`absolute bottom-0 left-0 right-0 h-1 ${a.accentBg}`} />
-                </div>
-                {/* Body */}
-                <div className="flex flex-col flex-1 p-5 gap-2.5">
-                  <span className={`text-[10px] font-black tracking-[0.3em] uppercase ${a.tierColor}`}>{pkg.tier}</span>
-                  <h3 className="text-4xl font-black italic tracking-tighter text-black leading-none">
-                    {pkg.name.replace(' Package', '')}
-                  </h3>
-                  <span className={`inline-block self-start px-3 py-1 text-[10px] font-black tracking-widest uppercase ${a.capacityBg}`}>
-                    {pkg.capacity}
-                  </span>
-                  {pkg.ideal_for && (
-                    <p className="text-[11px] font-semibold text-black/40 uppercase tracking-widest">{pkg.ideal_for}</p>
+                  {/* Tier badge */}
+                  {pkg.tier && (
+                    <span className={`absolute top-2 left-2 px-2 py-0.5 text-[8px] font-black tracking-[0.3em] uppercase ${a.accentBg} ${a.capacityBg.includes('text-white') ? 'text-white' : 'text-black'}`}>
+                      {pkg.tier}
+                    </span>
                   )}
-                  <ul className="space-y-1 flex-1">
-                    {inclusions.slice(0, 5).map(item => (
-                      <li key={item} className="flex items-start gap-2 text-xs text-black/60">
-                        <Check size={11} className="text-[#D32F2F] shrink-0 mt-0.5" strokeWidth={3} />{item}
-                      </li>
-                    ))}
-                    {inclusions.length > 5 && (
-                      <li className="text-[10px] font-black text-black/30 uppercase tracking-widest">+{inclusions.length - 5} more</li>
-                    )}
-                  </ul>
-                  <Link href={`/franchise?packageId=${pkg.id}`}
-                    className={`flex items-center justify-center gap-2 h-11 w-full text-white text-[10px] font-black tracking-[0.25em] uppercase transition-colors duration-200 ${a.btnBg}`}>
-                    BOOK NOW <ArrowRight size={13} />
-                  </Link>
                 </div>
+
+                {/* ── Text content ── */}
+                {isBanner ? (
+                  // Wide banner: horizontal layout
+                  <div className="flex flex-row items-center justify-between flex-1 px-6 py-4 gap-6">
+                    <div className="flex flex-col gap-1 min-w-0">
+                      <h3 className="text-2xl font-[1000] italic tracking-tighter text-black leading-none">
+                        {pkg.name.replace(' Cater Package', '')}
+                        <span className="text-black/30"> Cater</span>
+                      </h3>
+                      <span className={`inline-block self-start px-2 py-0.5 text-[8px] font-black tracking-widest uppercase ${a.capacityBg}`}>
+                        {pkg.capacity}
+                      </span>
+                      {pkg.ideal_for && (
+                        <p className="text-[10px] font-semibold text-black/40 uppercase tracking-widest mt-0.5">{pkg.ideal_for}</p>
+                      )}
+                    </div>
+                    <ul className="hidden md:flex flex-col gap-1 flex-1">
+                      {inclusions.slice(0, 3).map(item => (
+                        <li key={item} className="flex items-center gap-1.5 text-xs text-black/60">
+                          <Check size={9} className="text-[#D32F2F] shrink-0" strokeWidth={3} />{item}
+                        </li>
+                      ))}
+                    </ul>
+                    <Link href={`/franchise?packageId=${pkg.id}`}
+                      className={`shrink-0 flex items-center gap-2 px-6 py-2.5 text-white text-[10px] font-black tracking-[0.2em] uppercase transition-colors duration-200 ${a.btnBg}`}>
+                      BOOK NOW <ArrowRight size={11} />
+                    </Link>
+                  </div>
+                ) : (
+                  // Card: vertical layout
+                  <div className="flex flex-col flex-1 p-4 gap-2 min-h-0">
+                    <div>
+                      <h3 className={`font-[1000] italic tracking-tighter text-black leading-none ${isHero ? 'text-3xl' : 'text-xl'}`}>
+                        {pkg.name.replace(' Cater Package', '')}
+                        <span className="text-black/30"> Cater</span>
+                      </h3>
+                      <span className={`inline-block mt-1 px-2 py-0.5 text-[8px] font-black tracking-widest uppercase ${a.capacityBg}`}>
+                        {pkg.capacity}
+                      </span>
+                    </div>
+                    {pkg.ideal_for && (
+                      <p className="text-[9px] font-semibold text-black/40 uppercase tracking-widest">{pkg.ideal_for}</p>
+                    )}
+                    <ul className="space-y-1 flex-1 overflow-hidden">
+                      {inclusions.slice(0, isHero ? 5 : 2).map(item => (
+                        <li key={item} className="flex items-start gap-1.5 text-xs text-black/60 leading-snug">
+                          <Check size={9} className="text-[#D32F2F] shrink-0 mt-0.5" strokeWidth={3} />{item}
+                        </li>
+                      ))}
+                      {inclusions.length > (isHero ? 5 : 2) && (
+                        <li className="text-[9px] font-black text-black/30 uppercase tracking-widest">
+                          +{inclusions.length - (isHero ? 5 : 2)} more
+                        </li>
+                      )}
+                    </ul>
+                    <Link href={`/franchise?packageId=${pkg.id}`}
+                      className={`mt-auto flex items-center justify-center gap-2 py-2 w-full text-white text-[9px] font-black tracking-[0.2em] uppercase transition-colors duration-200 ${a.btnBg}`}>
+                      BOOK NOW <ArrowRight size={11} />
+                    </Link>
+                  </div>
+                )}
               </motion.div>
             )
           })}

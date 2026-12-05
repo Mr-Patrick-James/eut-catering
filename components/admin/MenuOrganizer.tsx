@@ -11,7 +11,7 @@ const VENUE_TYPES = ['Both', 'Indoor', 'Outdoor']
 
 const EMPTY_PKG = {
   name: '', description: '', capacity: '', venue_type: 'Both',
-  image_url: '', ideal_for: '', tier: '', motif: '', notes: '',
+  image_url: '', images: [] as string[], ideal_for: '', tier: '', motif: '', notes: '',
 }
 
 const EMPTY_ROW: PackageChecklistItem = { qty: '', item: '', charge: '' }
@@ -259,11 +259,13 @@ function ChecklistEditor({
 
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-[60px_1fr_100px_32px] gap-1 text-[9px] font-black uppercase tracking-widest text-black/40 px-1">
+      {/* Header row */}
+      <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr 110px 32px', gap: '4px', padding: '0 2px' }}
+        className="text-[9px] font-black uppercase tracking-widest text-black/40">
         <span>QTY</span><span>ITEM</span><span>CHARGE (₱)</span><span />
       </div>
       {value.map((row, i) => (
-        <div key={i} className="grid grid-cols-[60px_1fr_100px_32px] gap-1">
+        <div key={i} style={{ display: 'grid', gridTemplateColumns: '60px 1fr 110px 32px', gap: '4px' }}>
           <input value={row.qty} onChange={e => update(i, 'qty', e.target.value)}
             placeholder="100"
             className="border-2 border-black/20 p-1.5 text-xs font-semibold focus:outline-none focus:border-[#D32F2F]" />
@@ -289,7 +291,7 @@ function ChecklistEditor({
 
 type FormPkg = {
   name: string; description: string; capacity: string; venue_type: string
-  image_url: string; ideal_for: string; tier: string; motif: string; notes: string
+  image_url: string; images: string[]; ideal_for: string; tier: string; motif: string; notes: string
 }
 
 export default function MenuOrganizer() {
@@ -357,7 +359,8 @@ export default function MenuOrganizer() {
       description: newPkg.description,
       capacity:    newPkg.capacity,
       venue_type:  newPkg.venue_type,
-      image_url:   newPkg.image_url || null,
+      image_url:   (newPkg.images[0] ?? newPkg.image_url) || null,
+      images:      newPkg.images.length > 0 ? newPkg.images : null,
       ideal_for:   newPkg.ideal_for || null,
       tier:        newPkg.tier || null,
       motif:       newPkg.motif || null,
@@ -622,8 +625,8 @@ export default function MenuOrganizer() {
               <div>
                 <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Package Images</label>
                 <MultiImageUploader
-                  current={newPkg.image_url ? [newPkg.image_url] : []}
-                  onUploaded={urls => setNewPkg({ ...newPkg, image_url: urls[0] ?? '' })}
+                  current={newPkg.images.length > 0 ? newPkg.images : newPkg.image_url ? [newPkg.image_url] : []}
+                  onUploaded={urls => setNewPkg({ ...newPkg, images: urls, image_url: urls[0] ?? '' })}
                 />
               </div>
 
