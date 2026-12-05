@@ -33,7 +33,7 @@ export default function BarkadaWhoAreWe() {
             className="w-full md:w-1/2 space-y-6"
           >
             <div className="inline-block px-4 py-1 bg-[#D32F2F] text-white text-xs font-black tracking-[0.3em] uppercase transform -skew-x-12">
-              EST. 2024
+              2024 — 2026
             </div>
             
             <h2 className="text-6xl md:text-8xl font-black text-black tracking-tighter leading-[0.85]">

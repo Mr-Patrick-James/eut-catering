@@ -7,10 +7,10 @@ import FloatingIngredients from './FloatingIngredients'
 import AuthModal from '@/components/eut/AuthModal'
 
 const navLinks = [
-  { name: 'WHO ARE WE', href: '#who-are-we', desc: 'OUR STORY' },
-  { name: 'WHAT WE OFFER', href: '#what-we-offer', desc: 'OUR SERVICES' },
-  { name: 'OUR EVENTS', href: '#our-events', desc: 'GALLERY' },
-  { name: 'THE PACKAGES', href: '#the-packages', desc: 'CATERING PACKAGES' },
+  { name: 'OUR STORY', href: '#who-are-we', desc: 'WHO ARE WE' },
+  { name: 'OUR SERVICES', href: '#what-we-offer', desc: 'WHAT WE OFFER' },
+  { name: 'EVENTS & GALLERY', href: '#our-events', desc: 'OUR EVENTS' },
+  { name: 'CATERING PACKAGES', href: '#the-packages', desc: 'CATERING PACKAGES' },
 ]
 
 export default function BarkadaHero() {
@@ -312,7 +312,7 @@ export default function BarkadaHero() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: showIntro ? 0 : 1, y: showIntro ? 20 : 0 }}
                   transition={{ delay: 1.0, duration: 0.8 }}
-                  className="px-6 md:px-10 py-3 md:py-4 bg-[#FFD54F] text-black font-black tracking-[0.2em] md:tracking-[0.3em] text-xs md:text-base rounded-none hover:bg-black hover:text-white transition-all duration-300 pointer-events-auto flex items-center gap-3 md:gap-4 group shadow-[6px_6px_0px_0px_rgba(0,0,0,0.15)] md:shadow-[8px_8px_0px_0px_rgba(0,0,0,0.15)] hover:shadow-none hover:translate-x-1 hover:translate-y-1"
+                  className="md:hidden px-6 py-3 bg-[#FFD54F] text-black font-black tracking-[0.2em] text-xs rounded-none hover:bg-black hover:text-white transition-all duration-300 pointer-events-auto flex items-center gap-3 group shadow-[6px_6px_0px_0px_rgba(0,0,0,0.15)] hover:shadow-none hover:translate-x-1 hover:translate-y-1"
                 >
                   <span>BOOK NOW</span>
                   <div className="w-6 h-6 md:w-8 md:h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-[#FFD54F] transition-colors">

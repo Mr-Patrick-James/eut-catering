@@ -67,11 +67,11 @@ export default function BarkadaWhatWeOffer() {
             className="space-y-4"
           >
             <div className="inline-block px-4 py-1 bg-[#D32F2F] text-white text-xs font-black tracking-[0.3em] uppercase transform -skew-x-12">
-              Services & Packages
+              Services & Offerings
             </div>
             <h2 className="text-6xl md:text-8xl font-[1000] text-black tracking-tighter uppercase leading-[0.85]">
               WHAT WE <br />
-              <span className="text-[#D32F2F]">OFFER</span>
+              <span className="text-[#D32F2F]">SERVE</span>
             </h2>
           </motion.div>
 
