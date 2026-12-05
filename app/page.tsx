@@ -6,7 +6,6 @@ import BarkadaWhatWeOffer from '@/components/eut/sections/BarkadaWhatWeOffer'
 import BarkadaFranchiseKit from '@/components/eut/sections/BarkadaFranchiseKit'
 import BarkadaFranchise from '@/components/eut/sections/BarkadaFranchise'
 import BarkadaCommunity from '@/components/eut/sections/BarkadaCommunity'
-import BarkadaMenu from '@/components/eut/sections/BarkadaMenu'
 import BarkadaLocation from '@/components/eut/sections/BarkadaLocation'
 
 export const metadata = {
@@ -21,7 +20,6 @@ export default function EUTPage() {
       <BarkadaWhoAreWe />
       <BarkadaWhatWeOffer />
       <BarkadaFranchiseKit />
-      <BarkadaMenu />
       <BarkadaFranchise />
       <BarkadaCommunity />
       <BarkadaLocation />
