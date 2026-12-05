@@ -109,28 +109,44 @@ function MultiImageUploader({
   current: string[] | null | undefined
   onUploaded: (urls: string[]) => void
 }) {
-  const [images, setImages] = useState<string[]>(current ?? [])
+  const [images, setImages] = useState<string[]>(() => current ?? [])
   const [uploadingCount, setUploadingCount] = useState(0)
-  const ref = useRef<HTMLInputElement>(null)
+  const [uploadProgress, setUploadProgress] = useState<string[]>([])
 
   const handleFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? [])
     if (!files.length) return
+
     setUploadingCount(files.length)
+    setUploadProgress(files.map(f => `Uploading ${f.name}...`))
+
     const urls: string[] = []
-    for (const file of files) {
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i]
+      setUploadProgress(prev => {
+        const next = [...prev]
+        next[i] = `Compressing ${file.name}...`
+        return next
+      })
       const url = await uploadPackageImage(file)
       if (url) {
         urls.push(url)
-        setUploadingCount(c => c - 1)
+        setUploadProgress(prev => {
+          const next = [...prev]
+          next[i] = `✓ ${file.name}`
+          return next
+        })
       }
+      setUploadingCount(c => c - 1)
     }
-    setUploadingCount(0)
+
+    // Reset input
+    e.target.value = ''
+
     const updated = [...images, ...urls]
     setImages(updated)
     onUploaded(updated)
-    // Reset input so same files can be re-selected
-    if (ref.current) ref.current.value = ''
+    setUploadProgress([])
   }
 
   const removeImage = (i: number) => {
@@ -149,8 +165,7 @@ function MultiImageUploader({
 
   return (
     <div className="space-y-3">
-
-      {/* Image count indicator */}
+      {/* Count indicator */}
       <div className="flex items-center justify-between">
         <span className="text-[9px] font-black uppercase tracking-widest text-black/40">
           {images.length} image{images.length !== 1 ? 's' : ''} uploaded
@@ -168,13 +183,11 @@ function MultiImageUploader({
       {images.length > 0 && (
         <div className="grid grid-cols-3 gap-2">
           {images.map((url, i) => (
-            <div key={i} className="relative h-28 border-2 border-black overflow-hidden group bg-black/5">
+            <div key={url} className="relative h-28 border-2 border-black overflow-hidden group bg-black/5">
               <Image src={url} alt={`Image ${i + 1}`} fill className="object-cover" />
-              {/* Overlay */}
               <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
                 {i !== 0 && (
                   <button type="button" onClick={() => moveToFirst(i)}
-                    title="Set as cover"
                     className="px-2 py-1 bg-[#FFD54F] text-black text-[8px] font-black uppercase">
                     Cover
                   </button>
@@ -184,7 +197,6 @@ function MultiImageUploader({
                   Remove
                 </button>
               </div>
-              {/* Badge */}
               <span className={`absolute top-1 left-1 px-1.5 py-0.5 text-[7px] font-black uppercase ${i === 0 ? 'bg-[#FFD54F] text-black' : 'bg-black/60 text-white'}`}>
                 {i === 0 ? 'Cover' : `#${i + 1}`}
               </span>
@@ -193,25 +205,32 @@ function MultiImageUploader({
         </div>
       )}
 
-      {/* Upload button */}
-      {uploadingCount > 0 ? (
-        <div className="w-full h-20 border-4 border-dashed border-[#D32F2F] bg-[#D32F2F]/5 flex items-center justify-center gap-3">
-          <div className="w-5 h-5 border-4 border-black border-t-[#D32F2F] rounded-full animate-spin" />
-          <span className="text-[10px] font-black uppercase tracking-widest text-[#D32F2F]">
-            Uploading {uploadingCount} image{uploadingCount !== 1 ? 's' : ''}...
-          </span>
+      {/* Uploading progress */}
+      {uploadingCount > 0 && (
+        <div className="p-3 border-2 border-dashed border-[#D32F2F] bg-[#D32F2F]/5 space-y-1">
+          <div className="flex items-center gap-2 mb-2">
+            <div className="w-4 h-4 border-3 border-black border-t-[#D32F2F] rounded-full animate-spin" />
+            <span className="text-[10px] font-black uppercase tracking-widest text-[#D32F2F]">
+              Uploading {uploadingCount} remaining...
+            </span>
+          </div>
+          {uploadProgress.map((msg, i) => (
+            <p key={i} className="text-[9px] font-semibold text-black/50 pl-6">{msg}</p>
+          ))}
         </div>
-      ) : (
+      )}
+
+      {/* Upload area */}
+      {uploadingCount === 0 && (
         <label className="relative w-full h-20 border-4 border-dashed border-black/20 hover:border-[#D32F2F] bg-black/[0.02] hover:bg-[#D32F2F]/5 cursor-pointer transition-all flex items-center justify-center gap-3 group">
-          <UploadCloud size={20} strokeWidth={1.5} className="text-black/30 group-hover:text-[#D32F2F] transition-colors" />
+          <UploadCloud size={20} strokeWidth={1.5} className="text-black/30 group-hover:text-[#D32F2F] transition-colors shrink-0" />
           <div className="flex flex-col">
             <span className="text-[10px] font-black uppercase tracking-widest text-black/40 group-hover:text-[#D32F2F] transition-colors">
               Click to Add Images
             </span>
-            <span className="text-[9px] text-black/30 font-semibold">Hold Ctrl to select multiple files</span>
+            <span className="text-[9px] text-black/30 font-semibold">Hold Ctrl to select multiple · JPG, PNG, WEBP</span>
           </div>
           <input
-            ref={ref}
             type="file"
             accept="image/*"
             multiple
@@ -223,6 +242,8 @@ function MultiImageUploader({
     </div>
   )
 }
+
+function ChecklistEditor({
   value, onChange,
 }: {
   value: PackageChecklistItem[]
