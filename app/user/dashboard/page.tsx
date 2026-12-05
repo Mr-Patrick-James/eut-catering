@@ -11,6 +11,7 @@ import {
   Send, X, Clock, ChevronRight, Settings
 } from 'lucide-react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { supabase } from '@/lib/supabase'
 import type { Package as PkgType, MenuItem, Reservation } from '@/lib/supabase'
 import ProfileSettings from '@/components/user/ProfileSettings'
@@ -32,6 +33,189 @@ const navItems = [
   { name: 'Menu',            icon: UtensilsCrossed },
   { name: 'Profile',         icon: Settings },
 ]
+
+// ── Packages Grid + Detail Modal ──────────────────────────────
+function PackagesGrid({ packages, onBook }: { packages: PkgType[]; onBook: () => void }) {
+  const [selected, setSelected] = useState<PkgType | null>(null)
+  const accentColors = ['#FFD54F', '#D32F2F', '#000000', '#D32F2F']
+
+  return (
+    <>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {packages.map((pkg, i) => (
+          <motion.div key={pkg.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.1 }}
+            className="bg-white border-2 border-black shadow-[6px_6px_0px_0px_#000] overflow-hidden flex flex-col">
+
+            {/* Package image */}
+            {pkg.image_url ? (
+              <div className="relative h-44 w-full overflow-hidden">
+                <Image src={pkg.image_url} alt={pkg.name} fill className="object-cover hover:scale-105 transition-transform duration-500" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                {pkg.tier && (
+                  <span className="absolute top-3 left-3 px-2 py-1 bg-[#D32F2F] text-white text-[8px] font-black uppercase tracking-widest">
+                    {pkg.tier}
+                  </span>
+                )}
+              </div>
+            ) : (
+              <div className="h-3 w-full" style={{ backgroundColor: accentColors[i % accentColors.length] }} />
+            )}
+
+            <div className="p-5 flex flex-col flex-1 space-y-3">
+              <div>
+                <h4 className="text-xl font-[1000] uppercase tracking-tighter italic">{pkg.name}</h4>
+                <p className="text-[11px] font-black text-[#D32F2F] uppercase tracking-widest">{pkg.capacity}</p>
+                {pkg.ideal_for && <p className="text-[10px] text-black/40 font-semibold uppercase tracking-widest mt-0.5">{pkg.ideal_for}</p>}
+              </div>
+
+              <p className="text-sm text-black/60 font-semibold leading-relaxed flex-1">{pkg.description}</p>
+
+              {/* Includes preview */}
+              {pkg.includes && pkg.includes.length > 0 && (
+                <div className="space-y-1">
+                  {pkg.includes.slice(0, 3).map((item, j) => (
+                    <div key={j} className="flex items-center gap-2 text-xs text-black/60">
+                      <span className="w-1.5 h-1.5 bg-[#D32F2F] shrink-0" />
+                      {item}
+                    </div>
+                  ))}
+                  {pkg.includes.length > 3 && (
+                    <p className="text-[10px] font-black text-black/30 uppercase tracking-widest">+{pkg.includes.length - 3} more items</p>
+                  )}
+                </div>
+              )}
+
+              <span className={`inline-block px-3 py-1 text-[9px] font-black uppercase border-2 border-black w-fit ${pkg.status === 'Available' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                {pkg.status}
+              </span>
+
+              <div className="flex gap-2 pt-1">
+                <button onClick={() => setSelected(pkg)}
+                  className="flex-1 py-2.5 bg-white border-2 border-black text-black font-black tracking-widest uppercase text-xs hover:bg-black hover:text-white transition-colors shadow-[3px_3px_0px_0px_#000] hover:shadow-none">
+                  View Details
+                </button>
+                {pkg.status === 'Available' && (
+                  <button onClick={onBook}
+                    className="flex-1 py-2.5 bg-[#D32F2F] text-white font-black tracking-widest uppercase text-xs hover:bg-black transition-colors shadow-[3px_3px_0px_0px_#FFD54F] hover:shadow-none">
+                    Book Now
+                  </button>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Detail Modal */}
+      <AnimatePresence>
+        {selected && (
+          <div className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-sm flex items-center justify-center px-4 py-6 overflow-y-auto">
+            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="relative w-full max-w-2xl bg-white border-4 border-black shadow-[12px_12px_0px_0px_#FFD54F] my-auto flex flex-col max-h-[90vh]">
+
+              {/* Image header */}
+              {selected.image_url ? (
+                <div className="relative h-52 w-full overflow-hidden">
+                  <Image src={selected.image_url} alt={selected.name} fill className="object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+                  <div className="absolute bottom-4 left-6">
+                    <p className="text-white text-[10px] font-black uppercase tracking-widest opacity-70">{selected.tier}</p>
+                    <h3 className="text-white text-3xl font-[1000] uppercase tracking-tighter leading-none">{selected.name}</h3>
+                  </div>
+                  <button onClick={() => setSelected(null)}
+                    className="absolute top-4 right-4 w-9 h-9 bg-white border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-all">
+                    <X size={14} />
+                  </button>
+                </div>
+              ) : (
+                <div className="p-6 border-b-2 border-black flex justify-between items-start">
+                  <h3 className="text-2xl font-[1000] uppercase tracking-tighter">{selected.name}</h3>
+                  <button onClick={() => setSelected(null)}
+                    className="w-9 h-9 border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-all">
+                    <X size={14} />
+                  </button>
+                </div>
+              )}
+
+              <div className="p-6 space-y-5 overflow-y-auto flex-1">
+
+                {/* Basic info */}
+                <div className="grid grid-cols-2 gap-3">
+                  {[
+                    { label: 'Capacity',  value: selected.capacity },
+                    { label: 'Venue',     value: selected.venue_type },
+                    { label: 'Ideal For', value: selected.ideal_for ?? '—' },
+                    { label: 'Motif',     value: selected.motif ?? '—' },
+                  ].map((d, i) => (
+                    <div key={i} className="bg-[#F9F9F9] p-3 border border-black/10">
+                      <p className="text-[8px] font-black uppercase tracking-widest text-black/30 mb-0.5">{d.label}</p>
+                      <p className="text-xs font-bold uppercase">{d.value}</p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Description */}
+                <p className="text-sm text-black/60 font-semibold leading-relaxed">{selected.description}</p>
+
+                {/* Includes */}
+                {selected.includes && selected.includes.length > 0 && (
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-2 border-l-4 border-[#FFD54F] pl-3">What's Included</p>
+                    <div className="space-y-1.5">
+                      {selected.includes.map((item, i) => (
+                        <div key={i} className="flex items-center gap-2 text-sm text-black/70 font-semibold">
+                          <span className="w-2 h-2 bg-[#D32F2F] shrink-0" />
+                          {item}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Checklist */}
+                {selected.checklist && selected.checklist.length > 0 && (
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-2 border-l-4 border-[#D32F2F] pl-3">Package Checklist</p>
+                    <div className="border-2 border-black overflow-hidden">
+                      <div className="grid grid-cols-[50px_1fr_100px] bg-black text-white text-[8px] font-black uppercase tracking-widest">
+                        <div className="p-2 border-r border-white/10">QTY</div>
+                        <div className="p-2 border-r border-white/10">ITEM</div>
+                        <div className="p-2">CHARGE</div>
+                      </div>
+                      {selected.checklist.map((row, i) => (
+                        <div key={i} className={`grid grid-cols-[50px_1fr_100px] text-xs border-t border-black/10 ${i % 2 === 0 ? 'bg-white' : 'bg-[#F9F9F9]'}`}>
+                          <div className="p-2 font-black text-[#D32F2F] border-r border-black/10">{row.qty}</div>
+                          <div className="p-2 font-semibold border-r border-black/10">{row.item}</div>
+                          <div className="p-2 font-semibold text-black/50">{row.charge ? `₱${row.charge}` : '—'}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Footer */}
+              <div className="p-5 border-t-2 border-black flex gap-3">
+                <button onClick={() => setSelected(null)}
+                  className="flex-1 py-3 border-2 border-black font-black tracking-widest uppercase text-xs hover:bg-black hover:text-white transition-colors">
+                  Close
+                </button>
+                {selected.status === 'Available' && (
+                  <button onClick={() => { setSelected(null); onBook() }}
+                    className="flex-1 py-3 bg-[#D32F2F] text-white font-black tracking-widest uppercase text-xs hover:bg-black transition-colors shadow-[4px_4px_0px_0px_#FFD54F] hover:shadow-none">
+                    Book This Package
+                  </button>
+                )}
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </>
+  )
+}
 
 // ── Booking Form ───────────────────────────────────────────────
 function BookingForm({ user, packages, onSuccess }: { user: AuthUser; packages: PkgType[]; onSuccess: () => void }) {
@@ -536,30 +720,7 @@ export default function UserDashboard() {
                     <div className="w-8 h-8 border-4 border-black border-t-[#D32F2F] rounded-full animate-spin" />
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    {packages.map((pkg, i) => (
-                      <motion.div key={pkg.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}
-                        className="bg-white border-2 border-black shadow-[6px_6px_0px_0px_#000] overflow-hidden">
-                        <div className="h-2" style={{ backgroundColor: i === 0 ? '#FFD54F' : i === 1 ? '#D32F2F' : '#000' }} />
-                        <div className="p-6 space-y-4">
-                          <div>
-                            <h4 className="text-2xl font-[1000] uppercase tracking-tighter italic">{pkg.name}</h4>
-                            <p className="text-[11px] font-black text-[#D32F2F] uppercase tracking-widest">{pkg.capacity}</p>
-                          </div>
-                          <p className="text-sm text-black/60 font-semibold leading-relaxed">{pkg.description}</p>
-                          <span className={`inline-block px-3 py-1 text-[9px] font-black uppercase border-2 border-black ${pkg.status === 'Available' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                            {pkg.status}
-                          </span>
-                          {pkg.status === 'Available' && (
-                            <button onClick={() => setActiveTab('Book Now')}
-                              className="w-full py-3 bg-black text-white font-black tracking-widest uppercase text-xs hover:bg-[#D32F2F] transition-colors">
-                              Book This Package
-                            </button>
-                          )}
-                        </div>
-                      </motion.div>
-                    ))}
-                  </div>
+                  <PackagesGrid packages={packages} onBook={() => setActiveTab('Book Now')} />
                 )}
               </motion.div>
             )}
