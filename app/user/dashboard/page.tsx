@@ -177,18 +177,24 @@ function PackagesGrid({ packages, onBook }: { packages: PkgType[]; onBook: () =>
                 {/* Checklist */}
                 {selected.checklist && selected.checklist.length > 0 && (
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-2 border-l-4 border-[#D32F2F] pl-3">Package Checklist</p>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-2 border-l-4 border-[#D32F2F] pl-3">
+                      Package Checklist ({selected.checklist.length} items)
+                    </p>
                     <div className="border-2 border-black overflow-hidden">
-                      <div className="grid grid-cols-[50px_1fr_100px] bg-black text-white text-[8px] font-black uppercase tracking-widest">
-                        <div className="p-2 border-r border-white/10">QTY</div>
-                        <div className="p-2 border-r border-white/10">ITEM</div>
-                        <div className="p-2">CHARGE</div>
+                      {/* Header */}
+                      <div className="grid grid-cols-[60px_1fr_110px] bg-[#F9F9F9] border-b-2 border-black">
+                        <div className="p-2.5 text-[9px] font-black uppercase tracking-widest text-black/50 border-r border-black/10">QTY</div>
+                        <div className="p-2.5 text-[9px] font-black uppercase tracking-widest text-black/50 border-r border-black/10">ITEM</div>
+                        <div className="p-2.5 text-[9px] font-black uppercase tracking-widest text-black/50">CHARGE (₱)</div>
                       </div>
+                      {/* Rows */}
                       {selected.checklist.map((row, i) => (
-                        <div key={i} className={`grid grid-cols-[50px_1fr_100px] text-xs border-t border-black/10 ${i % 2 === 0 ? 'bg-white' : 'bg-[#F9F9F9]'}`}>
-                          <div className="p-2 font-black text-[#D32F2F] border-r border-black/10">{row.qty}</div>
-                          <div className="p-2 font-semibold border-r border-black/10">{row.item}</div>
-                          <div className="p-2 font-semibold text-black/50">{row.charge ? `₱${row.charge}` : '—'}</div>
+                        <div key={i} className={`grid grid-cols-[60px_1fr_110px] border-b border-black/10 last:border-0 ${i % 2 === 0 ? 'bg-white' : 'bg-[#FAFAFA]'}`}>
+                          <div className="p-2.5 text-xs font-black text-[#D32F2F] border-r border-black/10">{row.qty || '—'}</div>
+                          <div className="p-2.5 text-xs font-semibold text-black border-r border-black/10">{row.item}</div>
+                          <div className="p-2.5 text-xs font-semibold text-black/50">
+                            {row.charge && row.charge !== 'N/A' ? `₱${row.charge}` : row.charge === 'N/A' ? 'N/A' : '—'}
+                          </div>
                         </div>
                       ))}
                     </div>
