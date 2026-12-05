@@ -26,7 +26,6 @@ export interface Package {
   sort_order?: number
   includes?: string[] | null
   checklist?: PackageChecklistItem[] | null
-  motif?: string | null
   notes?: string | null
 }
 

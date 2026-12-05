@@ -214,7 +214,6 @@ function PackagesGrid({ packages, onBook }: { packages: PkgType[]; onBook: () =>
                     { label: 'Capacity',  value: selected.capacity },
                     { label: 'Venue',     value: selected.venue_type },
                     { label: 'Ideal For', value: selected.ideal_for ?? '—' },
-                    { label: 'Motif',     value: selected.motif ?? '—' },
                   ].map((d, i) => (
                     <div key={i} className="bg-[#F9F9F9] p-3 border border-black/10">
                       <p className="text-[8px] font-black uppercase tracking-widest text-black/30 mb-0.5">{d.label}</p>

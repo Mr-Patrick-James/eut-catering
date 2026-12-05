@@ -81,13 +81,6 @@ function ChecklistModal({ pkg, onClose }: { pkg: Package; onClose: () => void })
             </tbody>
           </table>
 
-          {/* Motif */}
-          {pkg.motif && (
-            <div className="mt-4 px-3 py-2 bg-[#FFD54F] border-2 border-black">
-              <span className="text-[10px] font-black uppercase tracking-widest">MOTIF: {pkg.motif}</span>
-            </div>
-          )}
-
           {/* Received by footer */}
           <div className="mt-6 pt-4 border-t-2 border-black grid grid-cols-2 gap-8">
             <div>

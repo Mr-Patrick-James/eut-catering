@@ -11,7 +11,7 @@ const VENUE_TYPES = ['Both', 'Indoor', 'Outdoor']
 
 const EMPTY_PKG = {
   name: '', description: '', capacity: '', venue_type: 'Both',
-  image_url: '', images: [] as string[], ideal_for: '', tier: '', motif: '', notes: '',
+  image_url: '', images: [] as string[], ideal_for: '', tier: '', notes: '',
 }
 
 const EMPTY_ROW: PackageChecklistItem = { qty: '', item: '', charge: '' }
@@ -291,7 +291,7 @@ function ChecklistEditor({
 
 type FormPkg = {
   name: string; description: string; capacity: string; venue_type: string
-  image_url: string; images: string[]; ideal_for: string; tier: string; motif: string; notes: string
+  image_url: string; images: string[]; ideal_for: string; tier: string; notes: string
 }
 
 export default function MenuOrganizer() {
@@ -342,7 +342,7 @@ export default function MenuOrganizer() {
       images:      editItem.images ?? [],
       ideal_for:   editItem.ideal_for || null,
       tier:        editItem.tier || null,
-      motif:       editItem.motif || null,
+      motif:       null,
       notes:       editItem.notes || null,
       checklist:   editChecklist.length > 0 ? editChecklist : null,
     }).eq('id', editItem.id)
@@ -363,7 +363,7 @@ export default function MenuOrganizer() {
       images:      newPkg.images.length > 0 ? newPkg.images : null,
       ideal_for:   newPkg.ideal_for || null,
       tier:        newPkg.tier || null,
-      motif:       newPkg.motif || null,
+      motif:       null,
       notes:       newPkg.notes || null,
       checklist:   newChecklist.length > 0 ? newChecklist : null,
       status:      'Available',
@@ -520,11 +520,6 @@ export default function MenuOrganizer() {
                   <input value={editItem.tier ?? ''} onChange={e => setEditItem({ ...editItem, tier: e.target.value })}
                     placeholder="e.g. WEDDING" className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20" />
                 </div>
-                <div>
-                  <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Motif</label>
-                  <input value={editItem.motif ?? ''} onChange={e => setEditItem({ ...editItem, motif: e.target.value })}
-                    placeholder="e.g. BURGUNDY, GOLD" className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20" />
-                </div>
               </div>
               <div>
                 <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Ideal For</label>
@@ -607,12 +602,6 @@ export default function MenuOrganizer() {
                   <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Tier Label</label>
                   <input value={newPkg.tier} onChange={e => setNewPkg({ ...newPkg, tier: e.target.value })}
                     placeholder="e.g. WEDDING"
-                    className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20" />
-                </div>
-                <div>
-                  <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Motif</label>
-                  <input value={newPkg.motif} onChange={e => setNewPkg({ ...newPkg, motif: e.target.value })}
-                    placeholder="e.g. BURGUNDY, GOLD"
                     className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20" />
                 </div>
               </div>
