@@ -103,7 +103,77 @@ function ImageUploader({
   )
 }
 
-function ChecklistEditor({
+function MultiImageUploader({
+  current, onUploaded,
+}: {
+  current: string[] | null | undefined
+  onUploaded: (urls: string[]) => void
+}) {
+  const [images, setImages] = useState<string[]>(current ?? [])
+  const [uploading, setUploading] = useState(false)
+  const ref = useRef<HTMLInputElement>(null)
+
+  const handleFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? [])
+    if (!files.length) return
+    setUploading(true)
+    const urls: string[] = []
+    for (const file of files) {
+      const url = await uploadPackageImage(file)
+      if (url) urls.push(url)
+    }
+    setUploading(false)
+    const updated = [...images, ...urls]
+    setImages(updated)
+    onUploaded(updated)
+  }
+
+  const removeImage = (i: number) => {
+    const updated = images.filter((_, idx) => idx !== i)
+    setImages(updated)
+    onUploaded(updated)
+  }
+
+  return (
+    <div className="space-y-3">
+      {/* Image grid */}
+      {images.length > 0 && (
+        <div className="grid grid-cols-3 gap-2">
+          {images.map((url, i) => (
+            <div key={i} className="relative h-24 border-2 border-black overflow-hidden group">
+              <Image src={url} alt={`Package image ${i + 1}`} fill className="object-cover" />
+              <button type="button" onClick={() => removeImage(i)}
+                className="absolute top-1 right-1 w-6 h-6 bg-[#D32F2F] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <X size={10} />
+              </button>
+              {i === 0 && (
+                <span className="absolute bottom-1 left-1 px-1.5 py-0.5 bg-black text-white text-[7px] font-black uppercase">Cover</span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+      {/* Upload button */}
+      <div onClick={() => ref.current?.click()}
+        className="relative w-full h-20 border-4 border-dashed border-black/20 hover:border-[#D32F2F] bg-black/[0.02] hover:bg-[#D32F2F]/5 cursor-pointer transition-all flex items-center justify-center gap-3 group">
+        {uploading ? (
+          <div className="w-5 h-5 border-4 border-black border-t-[#D32F2F] rounded-full animate-spin" />
+        ) : (
+          <>
+            <UploadCloud size={20} strokeWidth={1.5} className="text-black/30 group-hover:text-[#D32F2F] transition-colors" />
+            <span className="text-[10px] font-black uppercase tracking-widest text-black/30 group-hover:text-[#D32F2F] transition-colors">
+              Add Images (multiple)
+            </span>
+          </>
+        )}
+        <input ref={ref} type="file" accept="image/*" multiple onChange={handleFiles} className="hidden" />
+      </div>
+      {images.length > 0 && (
+        <p className="text-[9px] text-black/30 font-semibold">First image is used as the cover. Hover to remove.</p>
+      )}
+    </div>
+  )
+}
   value, onChange,
 }: {
   value: PackageChecklistItem[]
@@ -197,6 +267,7 @@ export default function MenuOrganizer() {
       capacity:    editItem.capacity,
       venue_type:  editItem.venue_type,
       image_url:   editItem.image_url || null,
+      images:      editItem.images ?? [],
       ideal_for:   editItem.ideal_for || null,
       tier:        editItem.tier || null,
       motif:       editItem.motif || null,
@@ -389,10 +460,10 @@ export default function MenuOrganizer() {
                   className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20" />
               </div>
               <div>
-                <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Package Image</label>
-                <ImageUploader
-                  current={editItem.image_url}
-                  onUploaded={url => setEditItem({ ...editItem, image_url: url })}
+                <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Package Images</label>
+                <MultiImageUploader
+                  current={editItem.images ?? (editItem.image_url ? [editItem.image_url] : [])}
+                  onUploaded={urls => setEditItem({ ...editItem, images: urls, image_url: urls[0] ?? null })}
                 />
               </div>
 
@@ -479,10 +550,10 @@ export default function MenuOrganizer() {
                   className="w-full border-2 border-black p-3 text-sm font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20" />
               </div>
               <div>
-                <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Package Image</label>
-                <ImageUploader
-                  current={newPkg.image_url}
-                  onUploaded={url => setNewPkg({ ...newPkg, image_url: url })}
+                <label className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Package Images</label>
+                <MultiImageUploader
+                  current={newPkg.image_url ? [newPkg.image_url] : []}
+                  onUploaded={urls => setNewPkg({ ...newPkg, image_url: urls[0] ?? '' })}
                 />
               </div>
 

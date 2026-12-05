@@ -34,7 +34,58 @@ const navItems = [
   { name: 'Profile',         icon: Settings },
 ]
 
-// ── Packages Grid + Detail Modal ──────────────────────────────
+// ── Image Carousel ────────────────────────────────────────────
+function ImageCarousel({ images, name, tier, onClose }: {
+  images: string[]; name: string; tier?: string | null; onClose: () => void
+}) {
+  const [current, setCurrent] = useState(0)
+  if (images.length === 0) return (
+    <div className="p-6 border-b-2 border-black flex justify-between items-start shrink-0">
+      <div>
+        {tier && <p className="text-[9px] font-black uppercase tracking-widest text-black/40 mb-1">{tier}</p>}
+        <h3 className="text-2xl font-[1000] uppercase tracking-tighter">{name}</h3>
+      </div>
+      <button onClick={onClose} className="w-9 h-9 border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-all">
+        <X size={14} />
+      </button>
+    </div>
+  )
+  return (
+    <div className="relative h-56 w-full overflow-hidden shrink-0">
+      <Image src={images[current]} alt={name} fill className="object-cover transition-all duration-300" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+      <div className="absolute bottom-4 left-6">
+        {tier && <p className="text-white text-[10px] font-black uppercase tracking-widest opacity-70">{tier}</p>}
+        <h3 className="text-white text-3xl font-[1000] uppercase tracking-tighter leading-none">{name}</h3>
+      </div>
+      <button onClick={onClose}
+        className="absolute top-4 right-4 w-9 h-9 bg-white border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-all">
+        <X size={14} />
+      </button>
+      {images.length > 1 && (
+        <>
+          <button onClick={() => setCurrent(c => (c - 1 + images.length) % images.length)}
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/80 border-2 border-black flex items-center justify-center hover:bg-white transition-all font-black text-lg">
+            ‹
+          </button>
+          <button onClick={() => setCurrent(c => (c + 1) % images.length)}
+            className="absolute right-14 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/80 border-2 border-black flex items-center justify-center hover:bg-white transition-all font-black text-lg">
+            ›
+          </button>
+          <div className="absolute bottom-3 right-6 flex gap-1.5 items-center">
+            {images.map((_, i) => (
+              <button key={i} onClick={() => setCurrent(i)}
+                className={`rounded-full border border-white transition-all ${i === current ? 'w-3 h-3 bg-white' : 'w-2 h-2 bg-white/40'}`} />
+            ))}
+          </div>
+          <div className="absolute top-4 left-4 px-2 py-1 bg-black/50 text-white text-[9px] font-black">
+            {current + 1} / {images.length}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
 function PackagesGrid({ packages, onBook }: { packages: PkgType[]; onBook: () => void }) {
   const [selected, setSelected] = useState<PkgType | null>(null)
   const accentColors = ['#FFD54F', '#D32F2F', '#000000', '#D32F2F']
@@ -115,29 +166,13 @@ function PackagesGrid({ packages, onBook }: { packages: PkgType[]; onBook: () =>
               exit={{ opacity: 0, scale: 0.95 }}
               className="relative w-full max-w-2xl bg-white border-4 border-black shadow-[12px_12px_0px_0px_#FFD54F] my-auto flex flex-col max-h-[90vh] min-w-[600px]">
 
-              {/* Image header */}
-              {selected.image_url ? (
-                <div className="relative h-52 w-full overflow-hidden">
-                  <Image src={selected.image_url} alt={selected.name} fill className="object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-                  <div className="absolute bottom-4 left-6">
-                    <p className="text-white text-[10px] font-black uppercase tracking-widest opacity-70">{selected.tier}</p>
-                    <h3 className="text-white text-3xl font-[1000] uppercase tracking-tighter leading-none">{selected.name}</h3>
-                  </div>
-                  <button onClick={() => setSelected(null)}
-                    className="absolute top-4 right-4 w-9 h-9 bg-white border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-all">
-                    <X size={14} />
-                  </button>
-                </div>
-              ) : (
-                <div className="p-6 border-b-2 border-black flex justify-between items-start">
-                  <h3 className="text-2xl font-[1000] uppercase tracking-tighter">{selected.name}</h3>
-                  <button onClick={() => setSelected(null)}
-                    className="w-9 h-9 border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-all">
-                    <X size={14} />
-                  </button>
-                </div>
-              )}
+              {/* Image carousel header */}
+              <ImageCarousel
+                images={selected.images && selected.images.length > 0 ? selected.images : selected.image_url ? [selected.image_url] : []}
+                name={selected.name}
+                tier={selected.tier}
+                onClose={() => setSelected(null)}
+              />
 
               <div className="p-6 space-y-5 overflow-y-auto flex-1">
 

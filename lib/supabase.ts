@@ -20,6 +20,7 @@ export interface Package {
   venue_type: string
   status: string
   image_url?: string | null
+  images?: string[] | null
   ideal_for?: string | null
   tier?: string | null
   sort_order?: number
