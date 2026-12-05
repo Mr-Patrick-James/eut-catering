@@ -113,7 +113,7 @@ function PackagesGrid({ packages, onBook }: { packages: PkgType[]; onBook: () =>
           <div className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-sm flex items-center justify-center px-4 py-6 overflow-y-auto">
             <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="relative w-full max-w-2xl bg-white border-4 border-black shadow-[12px_12px_0px_0px_#FFD54F] my-auto flex flex-col max-h-[90vh]">
+              className="relative w-full max-w-2xl bg-white border-4 border-black shadow-[12px_12px_0px_0px_#FFD54F] my-auto flex flex-col max-h-[90vh] min-w-[600px]">
 
               {/* Image header */}
               {selected.image_url ? (
@@ -180,19 +180,24 @@ function PackagesGrid({ packages, onBook }: { packages: PkgType[]; onBook: () =>
                     <p className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-2 border-l-4 border-[#D32F2F] pl-3">
                       Package Checklist ({selected.checklist.length} items)
                     </p>
-                    <div className="border-2 border-black overflow-hidden">
+                    <div className="space-y-1">
                       {/* Header */}
-                      <div className="grid grid-cols-[60px_1fr_110px] bg-[#F9F9F9] border-b-2 border-black">
-                        <div className="p-2.5 text-[9px] font-black uppercase tracking-widest text-black/50 border-r border-black/10">QTY</div>
-                        <div className="p-2.5 text-[9px] font-black uppercase tracking-widest text-black/50 border-r border-black/10">ITEM</div>
-                        <div className="p-2.5 text-[9px] font-black uppercase tracking-widest text-black/50">CHARGE (₱)</div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr 110px', gap: '4px', padding: '0 4px' }}
+                        className="text-[9px] font-black uppercase tracking-widest text-black/40">
+                        <span>QTY</span>
+                        <span>ITEM</span>
+                        <span>CHARGE (₱)</span>
                       </div>
                       {/* Rows */}
                       {selected.checklist.map((row, i) => (
-                        <div key={i} className={`grid grid-cols-[60px_1fr_110px] border-b border-black/10 last:border-0 ${i % 2 === 0 ? 'bg-white' : 'bg-[#FAFAFA]'}`}>
-                          <div className="p-2.5 text-xs font-black text-[#D32F2F] border-r border-black/10">{row.qty || '—'}</div>
-                          <div className="p-2.5 text-xs font-semibold text-black border-r border-black/10">{row.item}</div>
-                          <div className="p-2.5 text-xs font-semibold text-black/50">
+                        <div key={i} style={{ display: 'grid', gridTemplateColumns: '60px 1fr 110px', gap: '4px' }}>
+                          <div className="border-2 border-black/20 p-1.5 text-xs font-black text-[#D32F2F] bg-white">
+                            {row.qty || '—'}
+                          </div>
+                          <div className="border-2 border-black/20 p-1.5 text-xs font-semibold bg-white">
+                            {row.item}
+                          </div>
+                          <div className="border-2 border-black/20 p-1.5 text-xs font-semibold text-black/50 bg-white">
                             {row.charge && row.charge !== 'N/A' ? `₱${row.charge}` : row.charge === 'N/A' ? 'N/A' : '—'}
                           </div>
                         </div>
