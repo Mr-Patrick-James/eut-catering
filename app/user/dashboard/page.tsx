@@ -398,16 +398,17 @@ function DatePickerModal({ onClose, onConfirm }: {
   const canBook = selectedDate && selectedStatus !== 'full' && selectedStatus !== 'blocked' && selectedStatus !== 'past'
 
   return (
-    <div className="fixed inset-0 z-[300] bg-black/60 backdrop-blur-sm flex items-center justify-center px-4 py-6 overflow-y-auto">
+    <div className="fixed inset-0 z-[300] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="w-full max-w-4xl bg-white border-4 border-black shadow-[12px_12px_0px_0px_#FFD54F] flex flex-col md:flex-row">
+        style={{ width: '100%', maxWidth: '860px', maxHeight: '90vh', display: 'flex' }}
+        className="bg-white border-4 border-black shadow-[12px_12px_0px_0px_#FFD54F] overflow-hidden">
 
         {/* ── LEFT: Calendar ── */}
-        <div className="flex-1 p-8 border-b-4 md:border-b-0 md:border-r-4 border-black">
+        <div style={{ flex: 1, overflowY: 'auto', borderRight: '4px solid black', padding: '32px' }}>
 
           {/* Header */}
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center justify-between mb-5">
             <div>
               <p className="text-[9px] font-black uppercase tracking-widest text-[#D32F2F] mb-0.5">Step 1 of 2</p>
               <h3 className="text-3xl font-[1000] uppercase tracking-tighter leading-none">Pick a <span className="text-[#D32F2F]">Date</span></h3>
@@ -418,60 +419,88 @@ function DatePickerModal({ onClose, onConfirm }: {
           </div>
 
           {/* Legend */}
-          <div className="flex flex-wrap gap-4 mb-6 pb-4 border-b-2 border-black/10">
+          <div className="flex flex-wrap gap-3 mb-5 pb-4 border-b-2 border-black/10">
             {[
-              { color: 'bg-white border-2 border-black/30', label: 'Available' },
+              { color: 'bg-white border-2 border-black/40', label: 'Available' },
               { color: 'bg-[#FFD54F] border-2 border-black/30', label: 'Partial' },
               { color: 'bg-[#D32F2F]/20 border-2 border-[#D32F2F]/30', label: 'Full' },
-              { color: 'bg-black border-2 border-black', label: 'Blocked' },
+              { color: 'bg-black', label: 'Blocked' },
             ].map(l => (
-              <div key={l.label} className="flex items-center gap-2">
-                <div className={`w-4 h-4 ${l.color}`} />
+              <div key={l.label} className="flex items-center gap-1.5">
+                <div className={`w-3.5 h-3.5 shrink-0 ${l.color}`} />
                 <span className="text-[9px] font-black uppercase text-black/50">{l.label}</span>
               </div>
             ))}
           </div>
 
           {/* Month nav */}
-          <div className="flex items-center justify-between mb-5">
-            <button onClick={prevMonth} className="p-2 border-2 border-black hover:bg-black hover:text-white transition-all shadow-[2px_2px_0px_0px_#000] active:shadow-none">
+          <div className="flex items-center justify-between mb-4">
+            <button onClick={prevMonth} className="p-2 border-2 border-black hover:bg-black hover:text-white transition-all">
               <ChevronLeft size={16} />
             </button>
-            <span className="font-[1000] text-xl uppercase tracking-tighter">{MONTHS_FULL[viewMonth]} {viewYear}</span>
-            <button onClick={nextMonth} className="p-2 border-2 border-black hover:bg-black hover:text-white transition-all shadow-[2px_2px_0px_0px_#000] active:shadow-none">
+            <span className="font-[1000] text-lg uppercase tracking-tighter">{MONTHS_FULL[viewMonth]} {viewYear}</span>
+            <button onClick={nextMonth} className="p-2 border-2 border-black hover:bg-black hover:text-white transition-all">
               <ChevronRight size={16} />
             </button>
           </div>
 
           {/* Day headers */}
-          <div className="grid grid-cols-7 mb-2">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', marginBottom: '8px' }}>
             {DAYS_SHORT.map(d => (
-              <div key={d} className="text-center text-[10px] font-black uppercase text-black/30 py-2">{d}</div>
+              <div key={d} className="text-center text-[10px] font-black uppercase text-black/30 py-1">{d}</div>
             ))}
           </div>
 
           {/* Days grid */}
-          <div className="grid grid-cols-7 gap-1.5">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '6px' }}>
             {Array.from({ length: firstDay }).map((_, i) => <div key={`e-${i}`} />)}
             {Array.from({ length: daysInMonth }, (_, i) => i + 1).map(day => {
-              const key    = getKey(viewYear, viewMonth, day)
-              const status = getStatus(key)
-              const isSel  = selectedDate === key
+              const key     = getKey(viewYear, viewMonth, day)
+              const status  = getStatus(key)
+              const isSel   = selectedDate === key
               const isToday = key === todayKey
+              const disabled = status === 'past' || status === 'blocked' || status === 'full'
+
+              let bg = '#fff'
+              let border = '2px solid rgba(0,0,0,0.12)'
+              let color = '#000'
+              let cursor = 'pointer'
+              let opacity = '1'
+
+              if (isSel)                   { bg = '#D32F2F'; border = '2px solid #D32F2F'; color = '#fff' }
+              else if (status === 'past')  { opacity = '0.25'; cursor = 'default'; bg = '#f5f5f5'; border = '2px solid transparent' }
+              else if (status === 'blocked') { bg = '#1a1a1a'; color = '#888'; cursor = 'default'; border = '2px solid #000' }
+              else if (status === 'full')  { bg = 'rgba(211,47,47,0.08)'; color = 'rgba(211,47,47,0.5)'; cursor = 'not-allowed'; border = '2px solid rgba(211,47,47,0.2)' }
+              else if (status === 'partial') { bg = 'rgba(255,213,79,0.5)'; border = '2px solid #FFD54F' }
 
               return (
-                <button key={day} type="button" onClick={() => handleDayClick(key)}
-                  disabled={status === 'past' || status === 'blocked'}
-                  title={blocked[key] ? `Blocked: ${blocked[key]}` : undefined}
-                  className={`aspect-square text-sm font-black flex flex-col items-center justify-center transition-all relative border-2
-                    ${isSel ? 'bg-[#D32F2F] text-white border-[#D32F2F] shadow-[3px_3px_0px_0px_#000]' : ''}
-                    ${!isSel && (status === 'past' || status === 'blocked') ? 'opacity-25 cursor-not-allowed bg-black/5 border-transparent' : ''}
-                    ${!isSel && status === 'full'      ? 'bg-[#D32F2F]/10 text-[#D32F2F]/60 cursor-not-allowed border-[#D32F2F]/20' : ''}
-                    ${!isSel && status === 'partial'   ? 'bg-[#FFD54F]/60 hover:bg-[#FFD54F] cursor-pointer border-[#FFD54F]' : ''}
-                    ${!isSel && status === 'available' ? 'bg-white hover:bg-black hover:text-white cursor-pointer border-black/15 hover:border-black' : ''}
-                  `}>
-                  <span>{day}</span>
-                  {isToday && !isSel && <div className="absolute bottom-1 w-1.5 h-1.5 rounded-full bg-[#D32F2F]" />}
+                <button key={day} type="button"
+                  onClick={() => handleDayClick(key)}
+                  disabled={disabled}
+                  title={blocked[key] ? `Blocked: ${blocked[key]}` : status === 'full' ? 'Fully booked' : ''}
+                  style={{
+                    aspectRatio: '1',
+                    background: bg,
+                    border,
+                    color,
+                    cursor,
+                    opacity,
+                    fontSize: '13px',
+                    fontWeight: 900,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    position: 'relative',
+                    transition: 'all 0.15s',
+                  }}
+                  onMouseEnter={e => { if (!disabled && !isSel) { (e.currentTarget as HTMLElement).style.background = status === 'partial' ? '#FFD54F' : '#000'; (e.currentTarget as HTMLElement).style.color = '#fff' } }}
+                  onMouseLeave={e => { if (!disabled && !isSel) { (e.currentTarget as HTMLElement).style.background = bg; (e.currentTarget as HTMLElement).style.color = color } }}
+                >
+                  {day}
+                  {isToday && !isSel && (
+                    <div style={{ position: 'absolute', bottom: '3px', width: '5px', height: '5px', borderRadius: '50%', background: '#D32F2F' }} />
+                  )}
                 </button>
               )
             })}
@@ -479,7 +508,7 @@ function DatePickerModal({ onClose, onConfirm }: {
         </div>
 
         {/* ── RIGHT: Slot Info ── */}
-        <div className="w-full md:w-80 p-8 flex flex-col bg-[#F9F9F9]">
+        <div style={{ width: '300px', flexShrink: 0, overflowY: 'auto', padding: '32px', background: '#F9F9F9', display: 'flex', flexDirection: 'column' }}>
           {!selectedDate ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center gap-3 py-8">
               <div className="w-16 h-16 border-4 border-dashed border-black/10 flex items-center justify-center">
@@ -941,7 +970,7 @@ export default function UserDashboard() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <button onClick={() => setActiveTab('Book Now')}
+                  <button onClick={() => { setShowDatePicker(true); setActiveTab('Book Now') }}
                     className="flex items-center justify-between p-5 bg-[#D32F2F] text-white border-2 border-black shadow-[6px_6px_0px_0px_#000] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all group">
                     <div>
                       <p className="font-[1000] text-lg uppercase tracking-tighter leading-none">Book an Event</p>

@@ -42,11 +42,60 @@ export default function OperationalOrderBoardView() {
 
   const handleStatusChange = async (id: string, newStatus: string) => {
     setUpdating(true)
+    
+    // Find the reservation being changed
+    const res = reservations.find(r => r.id === id) ?? selected
+    const oldStatus = res?.status ?? ''
+
     const { error } = await supabase
       .from('reservations')
       .update({ status: newStatus, updated_at: new Date().toISOString() })
       .eq('id', id)
-    if (!error) {
+
+    if (!error && res) {
+      // ── Update daily_capacity ────────────────────────────────
+      const eventDate = res.event_date
+      const isIndoor  = res.venue_type === 'Indoor'
+      const field     = isIndoor ? 'indoor_count' : 'outdoor_count'
+
+      const wasActive = oldStatus === 'Confirmed' || oldStatus === 'Completed'
+      const isNowActive = newStatus === 'Confirmed' || newStatus === 'Completed'
+
+      if (!wasActive && isNowActive) {
+        // Increment: get current count then upsert
+        const { data: cap } = await supabase
+          .from('daily_capacity')
+          .select('*')
+          .eq('event_date', eventDate)
+          .single()
+
+        if (cap) {
+          await supabase.from('daily_capacity').update({
+            [field]: cap[field] + 1,
+          }).eq('event_date', eventDate)
+        } else {
+          await supabase.from('daily_capacity').insert({
+            event_date:     eventDate,
+            indoor_count:   isIndoor ? 1 : 0,
+            outdoor_count:  isIndoor ? 0 : 1,
+          })
+        }
+      } else if (wasActive && !isNowActive) {
+        // Decrement
+        const { data: cap } = await supabase
+          .from('daily_capacity')
+          .select('*')
+          .eq('event_date', eventDate)
+          .single()
+
+        if (cap) {
+          await supabase.from('daily_capacity').update({
+            [field]: Math.max(0, cap[field] - 1),
+          }).eq('event_date', eventDate)
+        }
+      }
+      // ─────────────────────────────────────────────────────────
+
       await fetchReservations()
       setSelected(prev => prev ? { ...prev, status: newStatus } : null)
 
