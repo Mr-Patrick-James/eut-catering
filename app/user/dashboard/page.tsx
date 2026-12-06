@@ -8,7 +8,7 @@ import {
   LayoutDashboard, CalendarCheck, ClipboardList,
   Package, UtensilsCrossed, LogOut, User,
   CheckCircle, XCircle, AlertCircle, ArrowRight,
-  Send, X, Clock, ChevronRight, ChevronLeft, Settings
+  Send, X, Clock, ChevronRight, ChevronLeft, Settings, Plus
 } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -193,10 +193,11 @@ function PackagesGrid({ packages, onBook }: { packages: PkgType[]; onBook: () =>
       {/* Detail Modal */}
       <AnimatePresence>
         {selected && (
-          <div className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-sm flex items-start justify-center px-4 py-8 overflow-y-auto">
+          <div className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-sm flex items-center justify-center px-4 py-8 overflow-y-auto">
             <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="relative w-full max-w-2xl bg-white border-4 border-black shadow-[12px_12px_0px_0px_#FFD54F] flex flex-col" style={{ minWidth: 0 }}>
+              className="relative w-full max-w-2xl bg-white border-4 border-black shadow-[12px_12px_0px_0px_#FFD54F] flex flex-col my-auto"
+              style={{ maxHeight: '90vh', minWidth: 0 }}>
 
               {/* Image carousel header */}
               <ImageCarousel
@@ -206,7 +207,7 @@ function PackagesGrid({ packages, onBook }: { packages: PkgType[]; onBook: () =>
                 onClose={() => setSelected(null)}
               />
 
-              <div className="p-6 space-y-5">
+              <div className="p-6 space-y-5 overflow-y-auto flex-1">
 
                 {/* Basic info */}
                 <div className="grid grid-cols-2 gap-3">
@@ -600,17 +601,35 @@ function DatePickerModal({ onClose, onConfirm }: {
 }
 
 // ── Booking Form ───────────────────────────────────────────────
-function BookingForm({ user, packages, onSuccess, prefilledDate }: {
-  user: AuthUser; packages: PkgType[]; onSuccess: () => void; prefilledDate?: string
+function BookingForm({ user, packages, onSuccess, prefilledDate, preselectedItems, menuItems }: {
+  user: AuthUser; packages: PkgType[]; onSuccess: () => void; prefilledDate?: string; preselectedItems?: MenuItem[]; menuItems: MenuItem[]
 }) {
   const [form, setForm] = useState({
     fullName: user.name === 'User' ? '' : user.name,
     email: '', phone: '', eventType: '', date: prefilledDate ?? '',
     time: '', venue: 'Indoor', guests: '', pkg: '', notes: '',
   })
+  const [customItems, setCustomItems] = useState<{ name: string; qty: string; note: string; price: number }[]>(
+    preselectedItems?.map(i => ({ name: i.name, qty: '1', note: '', price: i.price })) ?? []
+  )
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState('')
+  const [refCode, setRefCode] = useState('')
+  const [reservationId, setReservationId] = useState('')
+
+  const addCustomItem = () => setCustomItems(prev => [...prev, { name: '', qty: '1', note: '', price: 0 }])
+  const removeCustomItem = (i: number) => setCustomItems(prev => prev.filter((_, idx) => idx !== i))
+  const updateCustomItem = (i: number, field: string, val: string) =>
+    setCustomItems(prev => prev.map((item, idx) => {
+      if (idx !== i) return item
+      if (field === 'name') {
+        // Auto-fill price from menu
+        const found = menuItems.find(m => m.name === val)
+        return { ...item, name: val, price: found ? found.price : item.price }
+      }
+      return { ...item, [field]: val }
+    }))
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -623,7 +642,7 @@ function BookingForm({ user, packages, onSuccess, prefilledDate }: {
     const { data: { session } } = await supabase.auth.getSession()
     const userId = session?.user?.id ?? null
 
-    const { error: err } = await supabase.from('reservations').insert({
+    const { error: err, data: insertData } = await supabase.from('reservations').insert({
       user_id: userId,
       full_name: form.fullName,
       email: form.email,
@@ -636,11 +655,21 @@ function BookingForm({ user, packages, onSuccess, prefilledDate }: {
       venue_type: form.venue,
       guest_count: Number(form.guests),
       special_requests: form.notes || null,
+      selected_checklist: customItems.filter(i => i.name.trim()).length > 0
+        ? customItems.filter(i => i.name.trim())
+        : null,
       status: 'Pending',
-    })
+    }).select('id').single()
 
     setSubmitting(false)
     if (err) { setError(err.message); return }
+
+    // Generate booking reference code: EUT-YYYYMMDD-XXXX
+    const dateStr = form.date.replace(/-/g, '')
+    const shortId = (insertData?.id as string)?.slice(-6).toUpperCase() ?? Math.random().toString(36).slice(2, 8).toUpperCase()
+    const code = `EUT-${dateStr}-${shortId}`
+    setRefCode(code)
+    setReservationId(insertData?.id ?? '')
 
     // Send admin notification email
     try {
@@ -659,7 +688,7 @@ function BookingForm({ user, packages, onSuccess, prefilledDate }: {
           venueType:     form.venue,
           guestCount:    Number(form.guests),
           specialRequests: form.notes || '',
-          reservationId: 'pending',
+          reservationId: insertData?.id ?? 'pending',
         }),
       })
       const emailData = await emailRes.json()
@@ -673,25 +702,102 @@ function BookingForm({ user, packages, onSuccess, prefilledDate }: {
   if (submitted) {
     return (
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-        className="flex flex-col items-center justify-center py-20 text-center space-y-6">
-        <div className="w-20 h-20 bg-[#FFD54F] border-4 border-black flex items-center justify-center shadow-[6px_6px_0px_0px_#000]">
-          <CheckCircle size={40} strokeWidth={2.5} />
+        className="max-w-md mx-auto py-10 space-y-6">
+
+        {/* Success header */}
+        <div className="text-center space-y-3">
+          <div className="w-16 h-16 bg-[#FFD54F] border-4 border-black flex items-center justify-center shadow-[6px_6px_0px_0px_#000] mx-auto">
+            <CheckCircle size={32} strokeWidth={2.5} />
+          </div>
+          <h3 className="text-3xl font-[1000] uppercase tracking-tighter">Reservation <span className="text-[#D32F2F]">Submitted!</span></h3>
+          <p className="text-sm text-black/50 font-semibold leading-relaxed">
+            Your booking is pending confirmation. Show this receipt at EUT Catering to pay your down payment.
+          </p>
         </div>
-        <h3 className="text-3xl font-[1000] uppercase tracking-tighter">Reservation <span className="text-[#D32F2F]">Submitted!</span></h3>
-        <p className="text-sm text-black/60 font-semibold max-w-sm leading-relaxed">
-          Your request has been submitted. Our team will review and confirm within 24 hours.
-          Please visit EUT Catering in person to pay the down payment after confirmation.
-        </p>
-        <div className="p-4 bg-[#F9F9F9] border-2 border-black text-left space-y-1 w-full max-w-xs">
-          <p className="text-[9px] font-black uppercase tracking-widest text-black/40">Booking Details</p>
-          <p className="text-sm font-bold">{form.pkg}</p>
-          <p className="text-sm font-bold">{form.date} at {form.time}</p>
-          <p className="text-sm font-bold">{form.venue} · {form.guests} guests</p>
+
+        {/* Receipt */}
+        <div className="bg-white border-4 border-black shadow-[8px_8px_0px_0px_#000] overflow-hidden" id="booking-receipt">
+          {/* Receipt header */}
+          <div className="bg-black text-white px-6 py-4 flex items-center justify-between">
+            <div>
+              <span className="text-2xl font-black tracking-tight">
+                <span className="text-[#FFD54F]">E</span>UT
+              </span>
+              <p className="text-[9px] font-black tracking-widest uppercase text-white/50 mt-0.5">CaterEase · Booking Receipt</p>
+            </div>
+            <span className="text-[9px] font-black uppercase tracking-widest text-white/40 border border-white/20 px-2 py-1">PENDING</span>
+          </div>
+
+          {/* Ref code — big and scannable */}
+          <div className="bg-[#FFD54F] border-b-4 border-black px-6 py-5 text-center">
+            <p className="text-[9px] font-black uppercase tracking-[0.4em] text-black/50 mb-1">Booking Reference</p>
+            <p className="text-3xl font-[1000] tracking-widest uppercase">{refCode}</p>
+            <p className="text-[9px] font-black text-black/40 mt-1 uppercase tracking-widest">Show this code at EUT Catering</p>
+          </div>
+
+          {/* Details */}
+          <div className="px-6 py-4 space-y-3">
+            {[
+              { label: 'Client Name',  value: form.fullName },
+              { label: 'Package',      value: form.pkg },
+              { label: 'Event Type',   value: form.eventType },
+              { label: 'Event Date',   value: form.date },
+              { label: 'Event Time',   value: form.time },
+              { label: 'Venue',        value: form.venue },
+              { label: 'Guests',       value: `${form.guests} pax` },
+            ].map((d, i) => (
+              <div key={i} className="flex justify-between items-start border-b border-black/5 pb-2">
+                <span className="text-[9px] font-black uppercase tracking-widest text-black/40 w-28 shrink-0">{d.label}</span>
+                <span className="text-xs font-bold text-right">{d.value}</span>
+              </div>
+            ))}
+            {form.notes && (
+              <div className="flex justify-between items-start border-b border-black/5 pb-2">
+                <span className="text-[9px] font-black uppercase tracking-widest text-black/40 w-28 shrink-0">Notes</span>
+                <span className="text-xs font-semibold text-right text-black/60">{form.notes}</span>
+              </div>
+            )}
+            {customItems.filter(i => i.name.trim()).length > 0 && (
+              <div>
+                <span className="text-[9px] font-black uppercase tracking-widest text-black/40 block mb-1">Custom Items</span>
+                {customItems.filter(i => i.name.trim()).map((item, i) => (
+                  <div key={i} className="flex justify-between text-xs font-semibold text-black/60">
+                    <span>{item.name} × {item.qty}</span>
+                    {item.price > 0 && <span>₱{(item.price * Number(item.qty)).toLocaleString()}</span>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Footer note */}
+          <div className="bg-[#F9F9F9] border-t-2 border-dashed border-black/20 px-6 py-4 space-y-1">
+            <p className="text-[9px] font-black uppercase tracking-widest text-black/50 leading-relaxed">
+              📍 EUT Catering · Basa St, Naujan, Oriental Mindoro
+            </p>
+            <p className="text-[9px] font-semibold text-black/40 leading-relaxed">
+              Visit us in person after confirmation to pay the down payment. Bring this receipt or your reference code.
+            </p>
+            <p className="text-[8px] font-black uppercase tracking-widest text-black/20 pt-1">
+              Issued: {new Date().toLocaleString('en-PH', { dateStyle: 'long', timeStyle: 'short' })}
+            </p>
+          </div>
+
+          {/* Tape strip */}
+          <div className="h-3 bg-[repeating-linear-gradient(45deg,#000,#000_8px,#FFD54F_8px,#FFD54F_16px)]" />
         </div>
-        <button onClick={() => setSubmitted(false)}
-          className="px-8 py-3 bg-black text-white font-black tracking-widest uppercase text-xs hover:bg-[#D32F2F] transition-colors">
-          Make Another Booking
-        </button>
+
+        {/* Actions */}
+        <div className="flex gap-3">
+          <button onClick={() => window.print()}
+            className="flex-1 py-3 bg-black text-white font-black tracking-widest uppercase text-xs hover:bg-[#D32F2F] transition-colors shadow-[4px_4px_0px_0px_#FFD54F] hover:shadow-none flex items-center justify-center gap-2">
+            🖨 Print Receipt
+          </button>
+          <button onClick={() => setSubmitted(false)}
+            className="flex-1 py-3 border-2 border-black font-black tracking-widest uppercase text-xs hover:bg-black hover:text-white transition-colors">
+            New Booking
+          </button>
+        </div>
       </motion.div>
     )
   }
@@ -787,6 +893,85 @@ function BookingForm({ user, packages, onSuccess, prefilledDate }: {
             className="w-full border-b-2 border-black/20 py-2.5 text-sm font-semibold focus:border-[#D32F2F] focus:outline-none bg-transparent resize-none placeholder:text-black/20" />
         </div>
 
+        {/* 04 — Custom Menu Checklist */}
+        <div className="border-l-4 border-[#FFD54F] pl-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#D32F2F]">04 — Custom Menu Items</p>
+            <button type="button" onClick={addCustomItem}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-black text-white text-[9px] font-black uppercase tracking-widest hover:bg-[#D32F2F] transition-colors">
+              <Plus size={10} strokeWidth={3} /> Add Item
+            </button>
+          </div>
+
+          {customItems.length === 0 ? (
+            <p className="text-[11px] font-semibold text-black/30 italic">
+              No custom items added. Click "Add Item" or browse the Menu tab to pick items.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {/* Header */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 60px 80px 1fr 32px', gap: '6px' }}
+                className="text-[9px] font-black uppercase tracking-widest text-black/40 px-1">
+                <span>Item</span><span>Qty</span><span>Price</span><span>Note</span><span />
+              </div>
+              {customItems.map((item, i) => (
+                <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr 60px 80px 1fr 32px', gap: '6px' }}>
+                  {/* Dropdown from menu_items */}
+                  <select
+                    value={item.name}
+                    onChange={e => updateCustomItem(i, 'name', e.target.value)}
+                    className="border-2 border-black/20 p-2 text-xs font-semibold focus:outline-none focus:border-[#D32F2F] bg-white appearance-none">
+                    <option value="">Select item...</option>
+                    {Array.from(new Set(menuItems.filter(m => m.status === 'Available').map(m => m.category))).map(cat => (
+                      <optgroup key={cat} label={cat}>
+                        {menuItems.filter(m => m.status === 'Available' && m.category === cat).map(m => (
+                          <option key={m.id} value={m.name}>{m.name} — ₱{m.price.toLocaleString()}</option>
+                        ))}
+                      </optgroup>
+                    ))}
+                    <optgroup label="── Other ──">
+                      <option value="__custom__">Custom item (type below)</option>
+                    </optgroup>
+                  </select>
+                  {/* If custom, show text input instead */}
+                  {item.name === '__custom__' && (
+                    <input
+                      value={item.note}
+                      onChange={e => updateCustomItem(i, 'note', e.target.value)}
+                      placeholder="Describe item..."
+                      className="border-2 border-black/20 p-2 text-xs font-semibold focus:outline-none focus:border-[#D32F2F] col-span-3"
+                      style={{ gridColumn: 'span 3' }}
+                    />
+                  )}
+                  <input value={item.qty} onChange={e => updateCustomItem(i, 'qty', e.target.value)}
+                    placeholder="1" type="number" min="1"
+                    className="border-2 border-black/20 p-2 text-xs font-semibold focus:outline-none focus:border-[#D32F2F] text-center" />
+                  <div className="border-2 border-black/10 p-2 text-xs font-black text-[#D32F2F] flex items-center justify-center bg-[#F9F9F9]">
+                    {item.price > 0 ? `₱${(item.price * Number(item.qty || 1)).toLocaleString()}` : '—'}
+                  </div>
+                  <input value={item.name === '__custom__' ? '' : item.note}
+                    onChange={e => updateCustomItem(i, 'note', e.target.value)}
+                    placeholder="e.g. extra spicy"
+                    className={`border-2 border-black/20 p-2 text-xs font-semibold focus:outline-none focus:border-[#D32F2F] placeholder:text-black/20 ${item.name === '__custom__' ? 'hidden' : ''}`} />
+                  <button type="button" onClick={() => removeCustomItem(i)}
+                    className="flex items-center justify-center border-2 border-black/20 hover:bg-[#D32F2F] hover:text-white hover:border-[#D32F2F] transition-colors">
+                    <X size={11} />
+                  </button>
+                </div>
+              ))}
+              {/* Total */}
+              {customItems.some(i => i.price > 0) && (
+                <div className="flex justify-end pt-2 border-t-2 border-black/10">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-black/40 mr-3">Estimated Add-on Total:</span>
+                  <span className="text-sm font-[1000] text-[#D32F2F]">
+                    ₱{customItems.reduce((sum, i) => sum + (i.price * Number(i.qty || 1)), 0).toLocaleString()}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
         <button type="submit" disabled={submitting}
           className="w-full py-4 bg-[#D32F2F] text-white font-black tracking-[0.3em] text-xs uppercase flex items-center justify-center gap-3 hover:bg-black transition-all shadow-[6px_6px_0px_0px_#FFD54F] hover:shadow-none hover:translate-x-1 hover:translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed">
           <Send size={15} /> {submitting ? 'SUBMITTING...' : 'SUBMIT RESERVATION'}
@@ -804,6 +989,7 @@ export default function UserDashboard() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [showDatePicker, setShowDatePicker] = useState(false)
   const [bookingDate, setBookingDate] = useState('')
+  const [selectedMenuItems, setSelectedMenuItems] = useState<MenuItem[]>([])
 
   // DB state
   const [reservations, setReservations] = useState<Reservation[]>([])
@@ -1114,7 +1300,7 @@ export default function UserDashboard() {
                         Change
                       </button>
                     </div>
-                    <BookingForm user={user} packages={packages} onSuccess={fetchReservations} prefilledDate={bookingDate} />
+                    <BookingForm user={user} packages={packages} onSuccess={fetchReservations} prefilledDate={bookingDate} preselectedItems={selectedMenuItems} menuItems={menuItems} />
                   </div>
                 )}
               </motion.div>
@@ -1140,45 +1326,92 @@ export default function UserDashboard() {
             {/* ── MENU ── */}
             {activeTab === 'Menu' && (
               <motion.div key="menu" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-5 pb-10">
-                <div>
-                  <span className="text-[10px] font-black tracking-[0.4em] text-[#D32F2F] uppercase block mb-1">Food Selection</span>
-                  <h3 className="text-3xl font-[1000] tracking-tighter uppercase italic leading-none">Menu & <span className="text-black/40">Pricing</span></h3>
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                  <div>
+                    <span className="text-[10px] font-black tracking-[0.4em] text-[#D32F2F] uppercase block mb-1">Food Selection</span>
+                    <h3 className="text-3xl font-[1000] tracking-tighter uppercase italic leading-none">Menu & <span className="text-black/40">Pricing</span></h3>
+                  </div>
+                  {selectedMenuItems.length > 0 && (
+                    <button onClick={() => { setShowDatePicker(true); setActiveTab('Book Now') }}
+                      className="flex items-center gap-2 px-5 py-3 bg-[#D32F2F] text-white font-black text-[10px] tracking-widest uppercase hover:bg-black transition-all shadow-[4px_4px_0px_0px_#FFD54F] active:shadow-none shrink-0">
+                      <ArrowRight size={13} /> Book with {selectedMenuItems.length} item{selectedMenuItems.length !== 1 ? 's' : ''}
+                    </button>
+                  )}
                 </div>
+
+                <div className="flex items-start gap-3 p-3 bg-[#FFD54F]/20 border-2 border-[#FFD54F]">
+                  <AlertCircle size={14} className="text-black shrink-0 mt-0.5" />
+                  <p className="text-[11px] font-semibold text-black/60 leading-relaxed">
+                    Tick items you want to include in your booking. They'll be added as a custom checklist in your reservation.
+                  </p>
+                </div>
+
                 {loading ? (
                   <div className="flex items-center justify-center py-20">
                     <div className="w-8 h-8 border-4 border-black border-t-[#D32F2F] rounded-full animate-spin" />
                   </div>
                 ) : (
-                  <div className="bg-white border-2 border-black shadow-[6px_6px_0px_0px_#000] overflow-hidden">
-                    <table className="w-full">
-                      <thead className="bg-[#F9F9F9] border-b-2 border-black">
-                        <tr>
-                          <th className="p-4 text-left text-[9px] font-black uppercase tracking-widest text-black/40">Item</th>
-                          <th className="p-4 text-left text-[9px] font-black uppercase tracking-widest text-black/40 hidden sm:table-cell">Category</th>
-                          <th className="p-4 text-right text-[9px] font-black uppercase tracking-widest text-black/40">Price</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y-2 divide-black/5">
-                        {menuItems.filter(m => m.status === 'Available').map((item, i) => (
-                          <tr key={item.id ?? i} className="hover:bg-[#FFD54F]/5 transition-colors">
-                            <td className="p-4">
-                              <span className="font-[1000] text-sm uppercase tracking-tight">{item.name}</span>
-                              {item.description ? (
-                                <p className="text-[11px] font-semibold text-black/50 leading-snug line-clamp-2 max-w-md mt-0.5">{item.description}</p>
-                              ) : null}
-                            </td>
-                            <td className="p-4 hidden sm:table-cell text-[9px] font-black uppercase tracking-widest text-black/40">{item.category}</td>
-                            <td className="p-4 text-right font-[1000] text-[#D32F2F]">₱{item.price.toLocaleString()}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                  <>
+                    {/* Group by category */}
+                    {Array.from(new Set(menuItems.filter(m => m.status === 'Available').map(m => m.category))).map(cat => (
+                      <div key={cat} className="space-y-2">
+                        <div className="flex items-center gap-3">
+                          <div className="h-px flex-1 bg-black/10" />
+                          <span className="text-[9px] font-black uppercase tracking-widest text-black/40 px-2">{cat}</span>
+                          <div className="h-px flex-1 bg-black/10" />
+                        </div>
+                        <div className="bg-white border-2 border-black shadow-[4px_4px_0px_0px_#000] overflow-hidden">
+                          {menuItems.filter(m => m.status === 'Available' && m.category === cat).map((item, i, arr) => {
+                            const isSelected = selectedMenuItems.some(s => s.id === item.id)
+                            return (
+                              <div key={item.id}
+                                onClick={() => setSelectedMenuItems(prev =>
+                                  isSelected ? prev.filter(s => s.id !== item.id) : [...prev, item]
+                                )}
+                                className={`flex items-center justify-between p-4 cursor-pointer transition-all ${i < arr.length - 1 ? 'border-b-2 border-black/5' : ''} ${isSelected ? 'bg-[#FFD54F]/30' : 'hover:bg-[#FFD54F]/10'}`}>
+                                <div className="flex items-center gap-3 min-w-0">
+                                  {/* Checkbox */}
+                                  <div className={`w-5 h-5 border-2 border-black shrink-0 flex items-center justify-center transition-all ${isSelected ? 'bg-[#D32F2F] border-[#D32F2F]' : 'bg-white'}`}>
+                                    {isSelected && <CheckCircle size={12} className="text-white" strokeWidth={3} />}
+                                  </div>
+                                  <div className="min-w-0">
+                                    <span className="font-[1000] text-sm uppercase tracking-tight">{item.name}</span>
+                                    {item.description && (
+                                      <p className="text-[11px] font-semibold text-black/40 leading-snug line-clamp-1 mt-0.5">{item.description}</p>
+                                    )}
+                                  </div>
+                                </div>
+                                <span className="font-[1000] text-[#D32F2F] ml-4 shrink-0">₱{item.price.toLocaleString()}</span>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    ))}
+
+                    {/* Selected summary */}
+                    {selectedMenuItems.length > 0 && (
+                      <div className="bg-black text-white p-5 border-2 border-black shadow-[6px_6px_0px_0px_#FFD54F]">
+                        <p className="text-[9px] font-black uppercase tracking-widest text-white/40 mb-3">Your Custom Selection ({selectedMenuItems.length} items)</p>
+                        <div className="flex flex-wrap gap-2 mb-4">
+                          {selectedMenuItems.map(item => (
+                            <div key={item.id} className="flex items-center gap-1.5 bg-white/10 px-2 py-1 border border-white/20">
+                              <span className="text-[10px] font-black uppercase">{item.name}</span>
+                              <button onClick={e => { e.stopPropagation(); setSelectedMenuItems(prev => prev.filter(s => s.id !== item.id)) }}
+                                className="text-white/40 hover:text-white transition-colors">
+                                <X size={10} />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                        <button onClick={() => { setShowDatePicker(true); setActiveTab('Book Now') }}
+                          className="w-full py-3 bg-[#D32F2F] text-white font-black tracking-widest uppercase text-xs flex items-center justify-center gap-2 hover:bg-white hover:text-black transition-colors shadow-[4px_4px_0px_0px_#FFD54F] hover:shadow-none">
+                          <ArrowRight size={13} /> Proceed to Book with These Items
+                        </button>
+                      </div>
+                    )}
+                  </>
                 )}
-                <div className="flex items-start gap-3 p-4 bg-[#F9F9F9] border-2 border-black/10">
-                  <AlertCircle size={15} className="text-black/40 shrink-0 mt-0.5" />
-                  <p className="text-[11px] font-semibold text-black/50 leading-relaxed">Menu items and prices are subject to change. Contact us for custom options.</p>
-                </div>
               </motion.div>
             )}
 
