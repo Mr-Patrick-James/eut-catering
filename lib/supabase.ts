@@ -61,3 +61,10 @@ export interface DailyCapacity {
   indoor_count: number
   outdoor_count: number
 }
+
+export interface BlockedDate {
+  id: string
+  event_date: string
+  reason: string
+  created_at: string
+}

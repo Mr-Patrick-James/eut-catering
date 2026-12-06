@@ -106,16 +106,8 @@ export default function MenuPricingView() {
             <input type="text" placeholder="Search items..." value={search} onChange={e => handleSearchChange(e.target.value)}
               className="w-full bg-white border-2 border-black p-3 pl-9 text-xs font-semibold focus:outline-none focus:border-[#D32F2F] transition-colors" />
           </div>
-          <select
-            value={activeCategory}
-            onChange={e => handleCategoryChange(e.target.value)}
-            className="sm:hidden border-2 border-black p-3 text-xs font-black uppercase tracking-widest focus:outline-none focus:border-[#D32F2F] bg-white appearance-none"
-          >
-            {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
-          </select>
         </div>
-        {/* Category chips — hidden on mobile, shown on sm+ */}
-        <div className="hidden sm:flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2">
           {categories.map(cat => (
             <button key={cat} onClick={() => handleCategoryChange(cat)}
               className={`px-4 py-2 text-[10px] font-black tracking-widest uppercase border-2 border-black transition-all whitespace-nowrap ${activeCategory === cat ? 'bg-black text-white' : 'bg-white hover:bg-slate-50'}`}>

@@ -8,7 +8,7 @@ import {
   LayoutDashboard, CalendarCheck, ClipboardList,
   Package, UtensilsCrossed, LogOut, User,
   CheckCircle, XCircle, AlertCircle, ArrowRight,
-  Send, X, Clock, ChevronRight, Settings
+  Send, X, Clock, ChevronRight, ChevronLeft, Settings
 } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -294,11 +294,289 @@ function PackagesGrid({ packages, onBook }: { packages: PkgType[]; onBook: () =>
   )
 }
 
+// ── Date Picker Modal ──────────────────────────────────────────
+const MONTHS_FULL  = ['January','February','March','April','May','June','July','August','September','October','November','December']
+const DAYS_SHORT   = ['Su','Mo','Tu','We','Th','Fr','Sa']
+const MAX_INDOOR   = 4
+const MAX_OUTDOOR  = 2
+
+function getKey(y: number, m: number, d: number) {
+  return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`
+}
+
+interface SlotInfo {
+  indoor_count: number
+  outdoor_count: number
+  events: { full_name: string; event_time: string; venue_type: string; package_name: string }[]
+}
+
+function DatePickerModal({ onClose, onConfirm }: {
+  onClose: () => void
+  onConfirm: (date: string) => void
+}) {
+  const today = new Date()
+  const [viewYear, setViewYear]   = useState(today.getFullYear())
+  const [viewMonth, setViewMonth] = useState(today.getMonth())
+  const [capacity, setCapacity]   = useState<Record<string, { indoor_count: number; outdoor_count: number }>>({})
+  const [blocked, setBlocked]     = useState<Record<string, string>>({})
+  const [selectedDate, setSelectedDate] = useState<string | null>(null)
+  const [slotInfo, setSlotInfo]   = useState<SlotInfo | null>(null)
+  const [loadingSlot, setLoadingSlot] = useState(false)
+
+  const fetchMonth = useCallback(async (year: number, month: number) => {
+    const start = getKey(year, month, 1)
+    const end   = getKey(year, month, new Date(year, month + 1, 0).getDate())
+    const [cap, blk] = await Promise.all([
+      supabase.from('daily_capacity').select('*').gte('event_date', start).lte('event_date', end),
+      supabase.from('blocked_dates').select('*').gte('event_date', start).lte('event_date', end),
+    ])
+    if (cap.data) {
+      const m: Record<string, { indoor_count: number; outdoor_count: number }> = {}
+      cap.data.forEach((d: any) => { m[d.event_date] = d })
+      setCapacity(m)
+    }
+    if (blk.data) {
+      const m: Record<string, string> = {}
+      blk.data.forEach((d: any) => { m[d.event_date] = d.reason })
+      setBlocked(m)
+    }
+  }, [])
+
+  useEffect(() => { fetchMonth(viewYear, viewMonth) }, [viewYear, viewMonth, fetchMonth])
+
+  const fetchSlotInfo = useCallback(async (date: string) => {
+    setLoadingSlot(true)
+    const { data } = await supabase
+      .from('reservations')
+      .select('full_name, event_time, venue_type, package_name')
+      .eq('event_date', date)
+      .neq('status', 'Cancelled')
+      .order('event_time')
+    setSlotInfo({
+      indoor_count:  capacity[date]?.indoor_count  ?? 0,
+      outdoor_count: capacity[date]?.outdoor_count ?? 0,
+      events: data ?? [],
+    })
+    setLoadingSlot(false)
+  }, [capacity])
+
+  const prevMonth = () => {
+    if (viewMonth === 0) { setViewYear(y => y - 1); setViewMonth(11) }
+    else setViewMonth(m => m - 1)
+  }
+  const nextMonth = () => {
+    if (viewMonth === 11) { setViewYear(y => y + 1); setViewMonth(0) }
+    else setViewMonth(m => m + 1)
+  }
+
+  const todayKey    = getKey(today.getFullYear(), today.getMonth(), today.getDate())
+  const firstDay    = new Date(viewYear, viewMonth, 1).getDay()
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate()
+
+  const getStatus = (key: string) => {
+    if (blocked[key]) return 'blocked'
+    if (key < todayKey) return 'past'
+    const c = capacity[key]
+    if (!c) return 'available'
+    const indoorFull  = c.indoor_count  >= MAX_INDOOR
+    const outdoorFull = c.outdoor_count >= MAX_OUTDOOR
+    if (indoorFull && outdoorFull) return 'full'
+    if (c.indoor_count > 0 || c.outdoor_count > 0) return 'partial'
+    return 'available'
+  }
+
+  const handleDayClick = (key: string) => {
+    const status = getStatus(key)
+    if (status === 'past' || status === 'blocked') return
+    setSelectedDate(key)
+    fetchSlotInfo(key)
+  }
+
+  const indoorLeft  = MAX_INDOOR  - (slotInfo?.indoor_count  ?? 0)
+  const outdoorLeft = MAX_OUTDOOR - (slotInfo?.outdoor_count ?? 0)
+  const selectedStatus = selectedDate ? getStatus(selectedDate) : null
+  const canBook = selectedDate && selectedStatus !== 'full' && selectedStatus !== 'blocked' && selectedStatus !== 'past'
+
+  return (
+    <div className="fixed inset-0 z-[300] bg-black/60 backdrop-blur-sm flex items-center justify-center px-4 py-6 overflow-y-auto">
+      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.95 }}
+        className="w-full max-w-4xl bg-white border-4 border-black shadow-[12px_12px_0px_0px_#FFD54F] flex flex-col md:flex-row">
+
+        {/* ── LEFT: Calendar ── */}
+        <div className="flex-1 p-8 border-b-4 md:border-b-0 md:border-r-4 border-black">
+
+          {/* Header */}
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <p className="text-[9px] font-black uppercase tracking-widest text-[#D32F2F] mb-0.5">Step 1 of 2</p>
+              <h3 className="text-3xl font-[1000] uppercase tracking-tighter leading-none">Pick a <span className="text-[#D32F2F]">Date</span></h3>
+            </div>
+            <button onClick={onClose} className="w-10 h-10 border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-all">
+              <X size={16} />
+            </button>
+          </div>
+
+          {/* Legend */}
+          <div className="flex flex-wrap gap-4 mb-6 pb-4 border-b-2 border-black/10">
+            {[
+              { color: 'bg-white border-2 border-black/30', label: 'Available' },
+              { color: 'bg-[#FFD54F] border-2 border-black/30', label: 'Partial' },
+              { color: 'bg-[#D32F2F]/20 border-2 border-[#D32F2F]/30', label: 'Full' },
+              { color: 'bg-black border-2 border-black', label: 'Blocked' },
+            ].map(l => (
+              <div key={l.label} className="flex items-center gap-2">
+                <div className={`w-4 h-4 ${l.color}`} />
+                <span className="text-[9px] font-black uppercase text-black/50">{l.label}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Month nav */}
+          <div className="flex items-center justify-between mb-5">
+            <button onClick={prevMonth} className="p-2 border-2 border-black hover:bg-black hover:text-white transition-all shadow-[2px_2px_0px_0px_#000] active:shadow-none">
+              <ChevronLeft size={16} />
+            </button>
+            <span className="font-[1000] text-xl uppercase tracking-tighter">{MONTHS_FULL[viewMonth]} {viewYear}</span>
+            <button onClick={nextMonth} className="p-2 border-2 border-black hover:bg-black hover:text-white transition-all shadow-[2px_2px_0px_0px_#000] active:shadow-none">
+              <ChevronRight size={16} />
+            </button>
+          </div>
+
+          {/* Day headers */}
+          <div className="grid grid-cols-7 mb-2">
+            {DAYS_SHORT.map(d => (
+              <div key={d} className="text-center text-[10px] font-black uppercase text-black/30 py-2">{d}</div>
+            ))}
+          </div>
+
+          {/* Days grid */}
+          <div className="grid grid-cols-7 gap-1.5">
+            {Array.from({ length: firstDay }).map((_, i) => <div key={`e-${i}`} />)}
+            {Array.from({ length: daysInMonth }, (_, i) => i + 1).map(day => {
+              const key    = getKey(viewYear, viewMonth, day)
+              const status = getStatus(key)
+              const isSel  = selectedDate === key
+              const isToday = key === todayKey
+
+              return (
+                <button key={day} type="button" onClick={() => handleDayClick(key)}
+                  disabled={status === 'past' || status === 'blocked'}
+                  title={blocked[key] ? `Blocked: ${blocked[key]}` : undefined}
+                  className={`aspect-square text-sm font-black flex flex-col items-center justify-center transition-all relative border-2
+                    ${isSel ? 'bg-[#D32F2F] text-white border-[#D32F2F] shadow-[3px_3px_0px_0px_#000]' : ''}
+                    ${!isSel && (status === 'past' || status === 'blocked') ? 'opacity-25 cursor-not-allowed bg-black/5 border-transparent' : ''}
+                    ${!isSel && status === 'full'      ? 'bg-[#D32F2F]/10 text-[#D32F2F]/60 cursor-not-allowed border-[#D32F2F]/20' : ''}
+                    ${!isSel && status === 'partial'   ? 'bg-[#FFD54F]/60 hover:bg-[#FFD54F] cursor-pointer border-[#FFD54F]' : ''}
+                    ${!isSel && status === 'available' ? 'bg-white hover:bg-black hover:text-white cursor-pointer border-black/15 hover:border-black' : ''}
+                  `}>
+                  <span>{day}</span>
+                  {isToday && !isSel && <div className="absolute bottom-1 w-1.5 h-1.5 rounded-full bg-[#D32F2F]" />}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* ── RIGHT: Slot Info ── */}
+        <div className="w-full md:w-80 p-8 flex flex-col bg-[#F9F9F9]">
+          {!selectedDate ? (
+            <div className="flex-1 flex flex-col items-center justify-center text-center gap-3 py-8">
+              <div className="w-16 h-16 border-4 border-dashed border-black/10 flex items-center justify-center">
+                <Clock size={28} className="text-black/20" />
+              </div>
+              <p className="text-[10px] font-black uppercase tracking-widest text-black/30 leading-relaxed">
+                Click a date to see available slots and booked events
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-col flex-1 gap-4">
+              <div>
+                <p className="text-[9px] font-black uppercase tracking-widest text-black/40">Selected</p>
+                <p className="text-xl font-[1000] uppercase tracking-tighter leading-tight">{selectedDate}</p>
+                {blocked[selectedDate] && (
+                  <p className="text-[10px] font-black text-[#D32F2F] mt-1">🚫 {blocked[selectedDate]}</p>
+                )}
+              </div>
+
+              {/* Slots */}
+              <div className="space-y-3">
+                {/* Indoor */}
+                <div className="border-2 border-black p-3">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-[10px] font-black uppercase tracking-widest">🏠 Indoor</span>
+                    <span className={`text-[10px] font-black ${indoorLeft === 0 ? 'text-[#D32F2F]' : 'text-green-700'}`}>
+                      {indoorLeft}/{MAX_INDOOR} slots left
+                    </span>
+                  </div>
+                  <div className="flex gap-1">
+                    {Array.from({ length: MAX_INDOOR }).map((_, i) => (
+                      <div key={i} className={`flex-1 h-3 border border-black ${i < (slotInfo?.indoor_count ?? 0) ? 'bg-black' : 'bg-white'}`} />
+                    ))}
+                  </div>
+                </div>
+                {/* Outdoor */}
+                <div className="border-2 border-black p-3">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-[10px] font-black uppercase tracking-widest">☀️ Outdoor</span>
+                    <span className={`text-[10px] font-black ${outdoorLeft === 0 ? 'text-[#D32F2F]' : 'text-green-700'}`}>
+                      {outdoorLeft}/{MAX_OUTDOOR} slots left
+                    </span>
+                  </div>
+                  <div className="flex gap-1">
+                    {Array.from({ length: MAX_OUTDOOR }).map((_, i) => (
+                      <div key={i} className={`flex-1 h-3 border border-black ${i < (slotInfo?.outdoor_count ?? 0) ? 'bg-black' : 'bg-white'}`} />
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Booked events on this day */}
+              <div className="flex-1 min-h-0">
+                <p className="text-[9px] font-black uppercase tracking-widest text-black/40 mb-2">
+                  Booked Events ({slotInfo?.events.length ?? 0})
+                </p>
+                {loadingSlot ? (
+                  <div className="flex justify-center py-4">
+                    <div className="w-5 h-5 border-4 border-black border-t-[#D32F2F] rounded-full animate-spin" />
+                  </div>
+                ) : slotInfo?.events.length === 0 ? (
+                  <p className="text-[9px] font-black uppercase text-black/20">No events booked yet</p>
+                ) : (
+                  <div className="space-y-2 overflow-y-auto max-h-40">
+                    {slotInfo?.events.map((ev, i) => (
+                      <div key={i} className="border-l-4 border-[#D32F2F] pl-2 py-1">
+                        <p className="text-[10px] font-black uppercase leading-none">{ev.event_time} · {ev.venue_type}</p>
+                        <p className="text-[9px] text-black/40 font-semibold">{ev.package_name}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* CTA */}
+              <button
+                disabled={!canBook}
+                onClick={() => canBook && onConfirm(selectedDate)}
+                className="w-full py-3 bg-[#D32F2F] text-white font-black tracking-widest uppercase text-xs flex items-center justify-center gap-2 hover:bg-black transition-colors shadow-[4px_4px_0px_0px_#FFD54F] hover:shadow-none disabled:opacity-40 disabled:cursor-not-allowed">
+                <ArrowRight size={13} />
+                {selectedStatus === 'full' ? 'No Slots Available' : 'Book This Date'}
+              </button>
+            </div>
+          )}
+        </div>
+      </motion.div>
+    </div>
+  )
+}
+
 // ── Booking Form ───────────────────────────────────────────────
-function BookingForm({ user, packages, onSuccess }: { user: AuthUser; packages: PkgType[]; onSuccess: () => void }) {
+function BookingForm({ user, packages, onSuccess, prefilledDate }: {
+  user: AuthUser; packages: PkgType[]; onSuccess: () => void; prefilledDate?: string
+}) {
   const [form, setForm] = useState({
     fullName: user.name === 'User' ? '' : user.name,
-    email: '', phone: '', eventType: '', date: '',
+    email: '', phone: '', eventType: '', date: prefilledDate ?? '',
     time: '', venue: 'Indoor', guests: '', pkg: '', notes: '',
   })
   const [submitting, setSubmitting] = useState(false)
@@ -447,9 +725,9 @@ function BookingForm({ user, packages, onSuccess }: { user: AuthUser; packages: 
             </div>
             <div className="space-y-1">
               <label className="text-[9px] font-black uppercase tracking-widest text-black/40">Event Date</label>
-              <input type="date" required value={form.date} onChange={e => setForm({ ...form, date: e.target.value })}
-                min={new Date().toISOString().split('T')[0]}
-                className="w-full border-b-2 border-black/20 py-2.5 text-sm font-semibold focus:border-[#D32F2F] focus:outline-none bg-transparent" />
+              <div className="w-full border-b-2 border-[#D32F2F] py-2.5 text-sm font-black text-[#D32F2F] flex items-center gap-2">
+                📅 {form.date}
+              </div>
             </div>
             <div className="space-y-1">
               <label className="text-[9px] font-black uppercase tracking-widest text-black/40">Event Time</label>
@@ -495,6 +773,8 @@ export default function UserDashboard() {
   const [checked, setChecked]     = useState(false)
   const [activeTab, setActiveTab] = useState('Dashboard')
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const [showDatePicker, setShowDatePicker] = useState(false)
+  const [bookingDate, setBookingDate] = useState('')
 
   // DB state
   const [reservations, setReservations] = useState<Reservation[]>([])
@@ -781,7 +1061,33 @@ export default function UserDashboard() {
             {/* ── BOOK NOW ── */}
             {activeTab === 'Book Now' && (
               <motion.div key="book" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-                <BookingForm user={user} packages={packages} onSuccess={fetchReservations} />
+                {!bookingDate ? (
+                  <div className="flex flex-col items-center justify-center py-20 gap-6 text-center">
+                    <div className="w-20 h-20 border-4 border-black flex items-center justify-center shadow-[6px_6px_0px_0px_#FFD54F]">
+                      <CalendarCheck size={36} />
+                    </div>
+                    <div>
+                      <h3 className="text-2xl font-[1000] uppercase tracking-tighter">Choose Your <span className="text-[#D32F2F]">Date First</span></h3>
+                      <p className="text-sm text-black/50 font-semibold mt-1">Pick an available date before filling out the booking form.</p>
+                    </div>
+                    <button onClick={() => setShowDatePicker(true)}
+                      className="px-10 py-4 bg-[#D32F2F] text-white font-black tracking-widest uppercase text-xs hover:bg-black transition-colors shadow-[6px_6px_0px_0px_#FFD54F] hover:shadow-none">
+                      Open Calendar
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-3 p-3 bg-[#FFD54F]/20 border-2 border-[#FFD54F]">
+                      <CalendarCheck size={16} className="text-black shrink-0" />
+                      <p className="text-sm font-black uppercase">Date selected: <span className="text-[#D32F2F]">{bookingDate}</span></p>
+                      <button onClick={() => { setBookingDate(''); setShowDatePicker(true) }}
+                        className="ml-auto text-[9px] font-black uppercase underline text-black/40 hover:text-black">
+                        Change
+                      </button>
+                    </div>
+                    <BookingForm user={user} packages={packages} onSuccess={fetchReservations} prefilledDate={bookingDate} />
+                  </div>
+                )}
               </motion.div>
             )}
 
@@ -797,7 +1103,7 @@ export default function UserDashboard() {
                     <div className="w-8 h-8 border-4 border-black border-t-[#D32F2F] rounded-full animate-spin" />
                   </div>
                 ) : (
-                  <PackagesGrid packages={packages} onBook={() => setActiveTab('Book Now')} />
+                  <PackagesGrid packages={packages} onBook={() => { setShowDatePicker(true); setActiveTab('Book Now') }} />
                 )}
               </motion.div>
             )}
@@ -860,6 +1166,20 @@ export default function UserDashboard() {
           </AnimatePresence>
         </div>
       </main>
+
+      {/* ── Date Picker Modal ── */}
+      <AnimatePresence>
+        {showDatePicker && (
+          <DatePickerModal
+            onClose={() => setShowDatePicker(false)}
+            onConfirm={(date) => {
+              setBookingDate(date)
+              setShowDatePicker(false)
+              setActiveTab('Book Now')
+            }}
+          />
+        )}
+      </AnimatePresence>
     </div>
   )
 }
