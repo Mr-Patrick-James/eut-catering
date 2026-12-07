@@ -990,6 +990,7 @@ export default function UserDashboard() {
   const [showDatePicker, setShowDatePicker] = useState(false)
   const [bookingDate, setBookingDate] = useState('')
   const [selectedMenuItems, setSelectedMenuItems] = useState<MenuItem[]>([])
+  const [menuCategory, setMenuCategory] = useState('All')
 
   // DB state
   const [reservations, setReservations] = useState<Reservation[]>([])
@@ -1339,6 +1340,20 @@ export default function UserDashboard() {
                   )}
                 </div>
 
+                {/* Category chip filters */}
+                {!loading && (
+                  <div className="flex flex-wrap gap-2">
+                    {['All', ...Array.from(new Set(menuItems.filter(m => m.status === 'Available').map(m => m.category))).sort()].map(cat => (
+                      <button key={cat}
+                        onClick={() => setMenuCategory(cat)}
+                        className={`px-4 py-2 text-[10px] font-black tracking-widest uppercase border-2 border-black transition-all whitespace-nowrap
+                          ${menuCategory === cat ? 'bg-black text-white shadow-[3px_3px_0px_0px_#D32F2F]' : 'bg-white hover:bg-slate-50'}`}>
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
                 <div className="flex items-start gap-3 p-3 bg-[#FFD54F]/20 border-2 border-[#FFD54F]">
                   <AlertCircle size={14} className="text-black shrink-0 mt-0.5" />
                   <p className="text-[11px] font-semibold text-black/60 leading-relaxed">
@@ -1352,8 +1367,10 @@ export default function UserDashboard() {
                   </div>
                 ) : (
                   <>
-                    {/* Group by category */}
-                    {Array.from(new Set(menuItems.filter(m => m.status === 'Available').map(m => m.category))).map(cat => (
+                    {/* Group by category — filtered by active chip */}
+                    {Array.from(new Set(menuItems.filter(m => m.status === 'Available').map(m => m.category)))
+                      .filter(cat => menuCategory === 'All' || cat === menuCategory)
+                      .map(cat => (
                       <div key={cat} className="space-y-2">
                         <div className="flex items-center gap-3">
                           <div className="h-px flex-1 bg-black/10" />
