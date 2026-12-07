@@ -52,6 +52,7 @@ export interface Reservation {
   venue_type: string
   guest_count: number
   special_requests?: string
+  event_location?: string | null
   status: string
   created_at: string
 }

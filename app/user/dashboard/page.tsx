@@ -606,8 +606,8 @@ function BookingForm({ user, packages, onSuccess, prefilledDate, preselectedItem
 }) {
   const [form, setForm] = useState({
     fullName: user.name === 'User' ? '' : user.name,
-    email: '', phone: '', eventType: '', date: prefilledDate ?? '',
-    time: '', venue: 'Indoor', guests: '', pkg: '', notes: '',
+    email: '', phone: '', date: prefilledDate ?? '',
+    time: '', venue: 'Indoor', guests: '', pkg: '', notes: '', location: '',
   })
   const [customItems, setCustomItems] = useState<{ name: string; qty: string; note: string; price: number }[]>(
     preselectedItems?.map(i => ({ name: i.name, qty: '1', note: '', price: i.price })) ?? []
@@ -647,7 +647,7 @@ function BookingForm({ user, packages, onSuccess, prefilledDate, preselectedItem
       full_name: form.fullName,
       email: form.email,
       phone: form.phone,
-      event_type: form.eventType,
+      event_type: form.pkg.split(' Cater')[0].trim() || 'General',
       package_id: selectedPkg?.id ?? null,
       package_name: form.pkg,
       event_date: form.date,
@@ -655,6 +655,7 @@ function BookingForm({ user, packages, onSuccess, prefilledDate, preselectedItem
       venue_type: form.venue,
       guest_count: Number(form.guests),
       special_requests: form.notes || null,
+      event_location: form.location || null,
       selected_checklist: customItems.filter(i => i.name.trim()).length > 0
         ? customItems.filter(i => i.name.trim())
         : null,
@@ -681,7 +682,7 @@ function BookingForm({ user, packages, onSuccess, prefilledDate, preselectedItem
           clientName:    form.fullName,
           clientEmail:   form.email,
           clientPhone:   form.phone,
-          eventType:     form.eventType,
+          eventType:     form.pkg.split(' Cater')[0].trim() || 'General',
           packageName:   form.pkg,
           eventDate:     form.date,
           eventTime:     form.time,
@@ -740,10 +741,10 @@ function BookingForm({ user, packages, onSuccess, prefilledDate, preselectedItem
             {[
               { label: 'Client Name',  value: form.fullName },
               { label: 'Package',      value: form.pkg },
-              { label: 'Event Type',   value: form.eventType },
               { label: 'Event Date',   value: form.date },
               { label: 'Event Time',   value: form.time },
               { label: 'Venue',        value: form.venue },
+              { label: 'Location',     value: form.location },
               { label: 'Guests',       value: `${form.guests} pax` },
             ].map((d, i) => (
               <div key={i} className="flex justify-between items-start border-b border-black/5 pb-2">
@@ -841,14 +842,6 @@ function BookingForm({ user, packages, onSuccess, prefilledDate, preselectedItem
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#D32F2F]">02 — Event Details</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-[9px] font-black uppercase tracking-widest text-black/40">Event Type</label>
-              <select required value={form.eventType} onChange={e => setForm({ ...form, eventType: e.target.value })}
-                className="w-full border-b-2 border-black/20 py-2.5 text-sm font-semibold focus:border-[#D32F2F] focus:outline-none bg-transparent appearance-none">
-                <option value="">Select type</option>
-                {['Birthday','Debut','Wedding','Corporate','Reunion','Other'].map(t => <option key={t}>{t}</option>)}
-              </select>
-            </div>
-            <div className="space-y-1">
               <label className="text-[9px] font-black uppercase tracking-widest text-black/40">Preferred Package</label>
               <select required value={form.pkg} onChange={e => setForm({ ...form, pkg: e.target.value })}
                 className="w-full border-b-2 border-black/20 py-2.5 text-sm font-semibold focus:border-[#D32F2F] focus:outline-none bg-transparent appearance-none">
@@ -883,6 +876,13 @@ function BookingForm({ user, packages, onSuccess, prefilledDate, preselectedItem
                 placeholder="e.g. 80"
                 className="w-full border-b-2 border-black/20 py-2.5 text-sm font-semibold focus:border-[#D32F2F] focus:outline-none bg-transparent placeholder:text-black/20" />
             </div>
+          </div>
+          {/* Event Location — full width */}
+          <div className="space-y-1">
+            <label className="text-[9px] font-black uppercase tracking-widest text-black/40">Event Location / Address</label>
+            <input type="text" required value={form.location} onChange={e => setForm({ ...form, location: e.target.value })}
+              placeholder="e.g. Barangay Hall, Naujan, Oriental Mindoro"
+              className="w-full border-b-2 border-black/20 py-2.5 text-sm font-semibold focus:border-[#D32F2F] focus:outline-none bg-transparent placeholder:text-black/20" />
           </div>
         </div>
 

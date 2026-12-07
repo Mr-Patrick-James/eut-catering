@@ -257,6 +257,7 @@ export default function OperationalOrderBoardView() {
                     { label: 'Time',       value: selected.event_time },
                     { label: 'Venue',      value: selected.venue_type },
                     { label: 'Guests',     value: `${selected.guest_count} pax` },
+                    { label: 'Location',   value: selected.event_location ?? '—' },
                   ].map((d, i) => (
                     <div key={i} className="bg-[#F9F9F9] p-3 border border-black/10">
                       <p className="text-[8px] font-black uppercase tracking-widest text-black/30 mb-0.5">{d.label}</p>
