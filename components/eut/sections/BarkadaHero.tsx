@@ -13,8 +13,178 @@ const navLinks = [
   { name: 'CATERING PACKAGES', href: '#the-packages', desc: 'CATERING PACKAGES' },
 ]
 
+// 🚨 PRANK COMPONENT — REMOVE BEFORE LAUNCH 🚨
+function PrankGate() {
+  const [btnPos, setBtnPos] = useState({ x: 0, y: 0 })
+  const [runCount, setRunCount] = useState(0)
+  const [shakeMsg, setShakeMsg] = useState('')
+  const messages = [
+    'NICE TRY 💀',
+    'NOT TODAY 😭',
+    'PAY FIRST BRO 🔒',
+    'HAHAHAHA NOOO 💸',
+    'STILL NO 😂',
+    'BRO JUST PAY 😤',
+    'THE BUTTON IS SHY 🏃',
+    'CATCH ME IF U CAN 👻',
+  ]
+
+  // Block keyboard shortcuts — Escape, F12, Ctrl+U, Ctrl+S, Ctrl+Shift+I
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (
+        e.key === 'Escape' ||
+        e.key === 'F12' ||
+        (e.ctrlKey && ['u', 's', 'i', 'j', 'c'].includes(e.key.toLowerCase())) ||
+        (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(e.key.toLowerCase()))
+      ) {
+        e.preventDefault()
+        e.stopPropagation()
+        setShakeMsg('🔒 DevTools? Really bro?')
+        setTimeout(() => setShakeMsg(''), 2000)
+      }
+    }
+    window.addEventListener('keydown', handleKey, true)
+
+    // Push fake history so back button doesn't escape
+    window.history.pushState(null, '', window.location.href)
+    const handlePop = () => {
+      window.history.pushState(null, '', window.location.href)
+      setShakeMsg('🔒 Back button? Nope.')
+      setTimeout(() => setShakeMsg(''), 2000)
+    }
+    window.addEventListener('popstate', handlePop)
+
+    return () => {
+      window.removeEventListener('keydown', handleKey, true)
+      window.removeEventListener('popstate', handlePop)
+    }
+  }, [])
+
+  const runAway = () => {
+    const margin = 120
+    const maxX = window.innerWidth - margin * 2
+    const maxY = window.innerHeight - margin * 2
+    const newX = (Math.random() - 0.5) * maxX
+    const newY = (Math.random() - 0.5) * maxY
+    setBtnPos({ x: newX, y: newY })
+    setRunCount(c => c + 1)
+    setShakeMsg(messages[runCount % messages.length])
+    setTimeout(() => setShakeMsg(''), 1500)
+  }
+
+  return (
+    <>
+      <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-5 pointer-events-none" />
+
+      {/* Floating taunting message */}
+      <AnimatePresence>
+        {shakeMsg && (
+          <motion.p
+            key={shakeMsg + runCount}
+            initial={{ opacity: 0, y: -20, scale: 0.8 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="fixed top-6 left-1/2 -translate-x-1/2 z-[9999] bg-[#FFD54F] border-4 border-black px-6 py-3 font-black text-sm uppercase tracking-widest text-black shadow-[4px_4px_0px_0px_#000]"
+          >
+            {shakeMsg}
+          </motion.p>
+        )}
+      </AnimatePresence>
+
+      {/* Lock icon */}
+      <motion.div
+        initial={{ scale: 0, rotate: -20 }}
+        animate={{ scale: 1, rotate: 0 }}
+        transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
+        className="w-20 h-20 bg-[#FFD54F] border-4 border-black flex items-center justify-center mb-6 shadow-[6px_6px_0px_0px_#D32F2F]"
+      >
+        <span className="text-4xl">🔒</span>
+      </motion.div>
+
+      <motion.h1
+        initial={{ y: 30, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ delay: 0.3 }}
+        className="text-5xl sm:text-7xl font-black tracking-tighter uppercase text-white leading-none mb-2"
+      >
+        EUT <span className="text-[#FFD54F]">PRO</span>
+      </motion.h1>
+
+      <motion.p
+        initial={{ y: 20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ delay: 0.4 }}
+        className="text-[#D32F2F] font-black text-xs tracking-[0.4em] uppercase mb-8"
+      >
+        PREMIUM PLAN REQUIRED
+      </motion.p>
+
+      {/* Fake plan card */}
+      <motion.div
+        initial={{ y: 40, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ delay: 0.5 }}
+        className="w-full max-w-sm bg-white border-4 border-black shadow-[8px_8px_0px_0px_#FFD54F] mb-8"
+      >
+        <div className="bg-[#D32F2F] px-6 py-3 flex items-center justify-between">
+          <span className="text-white font-black text-xs tracking-widest uppercase">EUT CaterEase Pro</span>
+          <span className="text-[#FFD54F] font-black text-xs">★★★★★</span>
+        </div>
+        <div className="p-6 space-y-3">
+          {[
+            '✅ Unlimited Event Bookings',
+            '✅ Access to All Packages',
+            '✅ Priority Confirmation',
+            '✅ Exclusive Menu Selection',
+            '✅ VIP Customer Support',
+          ].map((f) => (
+            <p key={f} className="text-xs font-bold text-black/70 text-left">{f}</p>
+          ))}
+          <div className="border-t-2 border-dashed border-black/20 pt-3">
+            <p className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-1">One-time payment</p>
+            <p className="text-4xl font-black text-black tracking-tighter">
+              ₱9,999<span className="text-sm text-black/30">/lifetime</span>
+            </p>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* THE BUTTON — runs away on hover/touch */}
+      <motion.div
+        animate={{ x: btnPos.x, y: btnPos.y }}
+        transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+        className="relative z-10"
+      >
+        <motion.button
+          initial={{ y: 20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.65 }}
+          onHoverStart={runAway}
+          onTouchStart={runAway}
+          onClick={runAway}
+          className="px-10 py-4 bg-[#D32F2F] text-white font-black tracking-[0.3em] text-sm uppercase border-4 border-black shadow-[6px_6px_0px_0px_#FFD54F] cursor-pointer select-none"
+        >
+          UPGRADE NOW — ₱9,999
+        </motion.button>
+      </motion.div>
+
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.8 }}
+        className="mt-8 text-white/20 text-[10px] font-black uppercase tracking-widest"
+      >
+        No free trial. No refunds. No mercy. 💀
+      </motion.p>
+    </>
+  )
+}
+// 🚨 END PRANK COMPONENT 🚨
+
 export default function BarkadaHero() {
   const [showIntro, setShowIntro] = useState(true)
+  const [showPrank, setShowPrank] = useState(false)
   const [showIngredients, setShowIngredients] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [authModal, setAuthModal] = useState<'login' | 'signup' | null>(null)
@@ -22,9 +192,9 @@ export default function BarkadaHero() {
   useEffect(() => {
     const introTimer = setTimeout(() => {
       setShowIntro(false)
+      setShowPrank(true) // 👀 prank gate appears after splash
     }, 2600)
-    
-    // Show ingredients 2.5s after intro starts fading out (making it the last element to appear)
+
     const ingTimer = setTimeout(() => {
       setShowIngredients(true)
     }, 5100)
@@ -184,6 +354,29 @@ export default function BarkadaHero() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* =====================================================
+          🚨 PRANK GATE — REMOVE BEFORE LAUNCH 🚨
+          ===================================================== */}
+      <AnimatePresence>
+        {showPrank && (
+          <motion.div
+            key="prank-gate"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4 }}
+            className="fixed inset-0 z-[998] bg-black flex flex-col items-center justify-center px-6 text-center overflow-hidden py-10"
+            // Block right-click
+            onContextMenu={(e) => { e.preventDefault(); alert('🔒 Nice try! You need EUT Pro to right-click.') }}
+          >
+            <PrankGate />
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {/* ===================================================
+          END PRANK GATE — REMOVE BEFORE LAUNCH
+          =================================================== */}
 
       {/* 2. MAIN HERO CONTENT (Always rendered, but initially hidden by Splash) */}
       <div className="relative w-full h-full min-h-screen">
