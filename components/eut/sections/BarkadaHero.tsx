@@ -62,11 +62,11 @@ function PrankGate() {
   }, [])
 
   const runAway = () => {
-    const margin = 120
-    const maxX = window.innerWidth - margin * 2
-    const maxY = window.innerHeight - margin * 2
-    const newX = (Math.random() - 0.5) * maxX
-    const newY = (Math.random() - 0.5) * maxY
+    const margin = 80
+    const maxX = Math.min(window.innerWidth * 0.35, 160)
+    const maxY = Math.min(window.innerHeight * 0.25, 120)
+    const newX = (Math.random() > 0.5 ? 1 : -1) * (margin + Math.random() * maxX)
+    const newY = (Math.random() > 0.5 ? 1 : -1) * (margin * 0.3 + Math.random() * maxY)
     setBtnPos({ x: newX, y: newY })
     setRunCount(c => c + 1)
     setShakeMsg(messages[runCount % messages.length])
@@ -150,19 +150,22 @@ function PrankGate() {
         </div>
       </motion.div>
 
-      {/* THE BUTTON — runs away on hover/touch */}
+      {/* THE BUTTON — runs away on hover/touch, impossible to click */}
       <motion.div
         animate={{ x: btnPos.x, y: btnPos.y }}
-        transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-        className="relative z-10"
+        transition={{ type: 'spring', stiffness: 400, damping: 18 }}
+        className="relative z-10 touch-none"
       >
         <motion.button
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.65 }}
-          onHoverStart={runAway}
-          onTouchStart={runAway}
-          onClick={runAway}
+          onHoverStart={() => runAway()}
+          onTouchStart={() => runAway()}
+          onMouseEnter={() => runAway()}
+          onMouseMove={() => runAway()}
+          onClick={() => runAway()}
+          onPointerDown={(e) => { e.preventDefault(); runAway() }}
           className="px-10 py-4 bg-[#D32F2F] text-white font-black tracking-[0.3em] text-sm uppercase border-4 border-black shadow-[6px_6px_0px_0px_#FFD54F] cursor-pointer select-none"
         >
           UPGRADE NOW — ₱9,999
@@ -369,6 +372,8 @@ export default function BarkadaHero() {
             className="fixed inset-0 z-[998] bg-black flex flex-col items-center justify-center px-6 text-center overflow-hidden py-10"
             // Block right-click
             onContextMenu={(e) => { e.preventDefault(); alert('🔒 Nice try! You need EUT Pro to right-click.') }}
+            // Block touch scroll past the gate
+            onTouchMove={(e) => e.preventDefault()}
           >
             <PrankGate />
           </motion.div>
