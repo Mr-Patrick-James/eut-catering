@@ -117,8 +117,8 @@ export default function MenuPricingView() {
         </div>
       </div>
 
-      {/* Table */}
-      <div className="bg-white border-2 border-black shadow-[8px_8px_0px_0px_#000] overflow-x-auto">
+      {/* ── DESKTOP TABLE ── */}
+      <div className="hidden md:block bg-white border-2 border-black shadow-[8px_8px_0px_0px_#000] overflow-x-auto">
         {loading ? (
           <div className="flex justify-center py-16">
             <div className="w-8 h-8 border-4 border-black border-t-[#D32F2F] rounded-full animate-spin" />
@@ -178,6 +178,61 @@ export default function MenuPricingView() {
             </tbody>
           </table>
         )}
+      </div>
+
+      {/* ── MOBILE CARDS ── */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          <div className="flex justify-center py-16">
+            <div className="w-8 h-8 border-4 border-black border-t-[#D32F2F] rounded-full animate-spin" />
+          </div>
+        ) : filtered.length === 0 ? (
+          <p className="text-center text-[10px] font-black uppercase text-black/30 py-10">No items found</p>
+        ) : paginated.map(item => (
+          <div key={item.id} className="bg-white border-2 border-black shadow-[3px_3px_0px_0px_#000] overflow-hidden">
+            <div className="flex items-stretch">
+              {/* Left accent strip */}
+              <div className="w-1 bg-[#D32F2F] shrink-0" />
+              {/* Icon block */}
+              <div className="w-12 bg-black flex items-center justify-center shrink-0">
+                <UtensilsCrossed size={16} className="text-[#FFD54F]" />
+              </div>
+              {/* Content */}
+              <div className="flex-1 p-3 min-w-0">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-[1000] text-sm tracking-tight uppercase leading-tight truncate">{item.name}</p>
+                    <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                      <span className="text-[9px] font-black uppercase tracking-widest text-black/40">{item.category}</span>
+                      <span className="text-[9px] font-black text-[#D32F2F]">₱{Number(item.price).toLocaleString()}</span>
+                    </div>
+                    {item.description && (
+                      <p className="text-[10px] text-black/40 font-semibold mt-1 line-clamp-1">{item.description}</p>
+                    )}
+                  </div>
+                  <span className={`shrink-0 px-2 py-0.5 text-[8px] font-black tracking-widest uppercase border-2 border-black ${item.status === 'Available' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                    {item.status}
+                  </span>
+                </div>
+              </div>
+            </div>
+            {/* Action bar */}
+            <div className="flex border-t-2 border-black divide-x-2 divide-black">
+              <button onClick={() => setEditItem({ ...item })}
+                className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-[10px] font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all">
+                <Edit2 size={11} /> Edit
+              </button>
+              <button onClick={() => handleToggleStatus(item)}
+                className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-[10px] font-black uppercase tracking-widest transition-all ${item.status === 'Available' ? 'hover:bg-[#D32F2F] hover:text-white' : 'hover:bg-green-600 hover:text-white'}`}>
+                {item.status === 'Available' ? <><Ban size={11} /> Disable</> : <><CheckCircle size={11} /> Enable</>}
+              </button>
+              <button onClick={() => handleDelete(item.id)}
+                className="px-4 flex items-center justify-center hover:bg-[#D32F2F] hover:text-white transition-all">
+                <Trash2 size={13} />
+              </button>
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* Pagination */}

@@ -408,8 +408,8 @@ export default function MenuOrganizer() {
           className="w-full bg-white border-2 border-black p-3 pl-9 text-xs font-semibold focus:outline-none focus:border-[#D32F2F] transition-colors" />
       </div>
 
-      {/* Table */}
-      <div className="bg-white border-2 border-black shadow-[8px_8px_0px_0px_#000] overflow-x-auto">
+      {/* ── DESKTOP TABLE ── */}
+      <div className="hidden md:block bg-white border-2 border-black shadow-[8px_8px_0px_0px_#000] overflow-x-auto">
         {loading ? (
           <div className="flex justify-center py-16">
             <div className="w-8 h-8 border-4 border-black border-t-[#D32F2F] rounded-full animate-spin" />
@@ -430,7 +430,6 @@ export default function MenuOrganizer() {
                 <tr key={pkg.id} className="hover:bg-[#FFD54F]/5 transition-colors">
                   <td className="p-5">
                     <div className="flex items-center gap-3">
-                      {/* Package thumbnail */}
                       <div className="w-12 h-12 border-2 border-black shrink-0 overflow-hidden relative bg-black/5">
                         {pkg.image_url
                           ? <Image src={pkg.image_url} alt={pkg.name} fill className="object-cover" />
@@ -477,6 +476,78 @@ export default function MenuOrganizer() {
             </tbody>
           </table>
         )}
+      </div>
+
+      {/* ── MOBILE CARDS ── */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          <div className="flex justify-center py-16">
+            <div className="w-8 h-8 border-4 border-black border-t-[#D32F2F] rounded-full animate-spin" />
+          </div>
+        ) : filtered.length === 0 ? (
+          <p className="text-center text-[10px] font-black uppercase text-black/30 py-10">No packages found</p>
+        ) : filtered.map(pkg => (
+          <div key={pkg.id} className="bg-white border-2 border-black shadow-[4px_4px_0px_0px_#000] overflow-hidden">
+            {/* Image banner */}
+            <div className="relative w-full h-32 bg-black/5">
+              {pkg.image_url
+                ? <Image src={pkg.image_url} alt={pkg.name} fill className="object-cover" />
+                : <div className="w-full h-full flex items-center justify-center"><Package size={32} className="text-black/10" /></div>
+              }
+              {/* Status badge top-right */}
+              <span className={`absolute top-2 right-2 px-2 py-1 text-[8px] font-black tracking-widest uppercase border-2 border-black ${pkg.status === 'Available' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                {pkg.status}
+              </span>
+              {/* Tier badge top-left */}
+              {pkg.tier && (
+                <span className="absolute top-2 left-2 px-2 py-1 text-[8px] font-black uppercase tracking-widest bg-[#D32F2F] text-white">
+                  {pkg.tier}
+                </span>
+              )}
+            </div>
+
+            {/* Content */}
+            <div className="p-4 space-y-3">
+              <div>
+                <p className="font-[1000] text-base tracking-tight uppercase leading-tight">{pkg.name}</p>
+                {pkg.description && (
+                  <p className="text-[11px] text-black/40 font-semibold mt-0.5 line-clamp-2">{pkg.description}</p>
+                )}
+              </div>
+
+              {/* Meta pills */}
+              <div className="flex flex-wrap gap-2">
+                <span className="px-2 py-1 text-[9px] font-black uppercase tracking-widest border border-black bg-black/5">
+                  {pkg.capacity}
+                </span>
+                <span className="px-2 py-1 text-[9px] font-black uppercase tracking-widest border border-black bg-black/5">
+                  {pkg.venue_type}
+                </span>
+                {pkg.checklist && pkg.checklist.length > 0 && (
+                  <span className="px-2 py-1 text-[9px] font-black uppercase tracking-widest border border-black/20 text-black/40">
+                    {pkg.checklist.length} items
+                  </span>
+                )}
+              </div>
+
+              {/* Actions */}
+              <div className="flex gap-2 pt-1">
+                <button onClick={() => openEdit(pkg)}
+                  className="flex-1 flex items-center justify-center gap-2 py-2.5 border-2 border-black text-[10px] font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all shadow-[2px_2px_0px_0px_#000] active:shadow-none">
+                  <Edit2 size={12} /> Edit
+                </button>
+                <button onClick={() => handleToggleStatus(pkg)}
+                  className={`flex-1 flex items-center justify-center gap-2 py-2.5 border-2 border-black text-[10px] font-black uppercase tracking-widest transition-all shadow-[2px_2px_0px_0px_#000] active:shadow-none ${pkg.status === 'Available' ? 'hover:bg-[#D32F2F] hover:text-white hover:border-[#D32F2F]' : 'hover:bg-green-600 hover:text-white'}`}>
+                  {pkg.status === 'Available' ? <><Ban size={12} /> Disable</> : <><CheckCircle size={12} /> Enable</>}
+                </button>
+                <button onClick={() => handleDelete(pkg.id)}
+                  className="p-2.5 border-2 border-black hover:bg-[#D32F2F] hover:text-white hover:border-[#D32F2F] transition-all shadow-[2px_2px_0px_0px_#000] active:shadow-none">
+                  <Trash2 size={13} />
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* ── EDIT MODAL ── */}
