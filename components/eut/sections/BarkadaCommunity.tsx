@@ -147,12 +147,8 @@ export default function BarkadaCommunity() {
         </motion.div>
 
         {/* CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-12 sm:mt-16 md:mt-20 relative group"
-        >
-          <div className="absolute inset-0 bg-[#D32F2F] translate-x-2 translate-y-2 sm:translate-x-3 sm:translate-y-3 transition-transform group-hover:translate-x-1 group-hover:translate-y-1" />
+        <div className="mt-12 sm:mt-16 md:mt-20 relative group">
+          <div className="absolute inset-0 bg-[#D32F2F] translate-x-2 translate-y-2 sm:translate-x-3 sm:translate-y-3 group-hover:translate-x-1 group-hover:translate-y-1 transition-transform duration-200" />
           <div className="relative p-7 sm:p-10 md:p-16 bg-black flex flex-col md:flex-row items-center justify-between gap-7 sm:gap-10 border-2 border-black">
             <div className="space-y-2 sm:space-y-3 text-center md:text-left">
               <h3 className="text-3xl sm:text-4xl md:text-5xl font-[1000] text-white tracking-tighter uppercase leading-none">
@@ -173,7 +169,7 @@ export default function BarkadaCommunity() {
               </a>
             </div>
           </div>
-        </motion.div>
+        </div>
 
       </div>
 
