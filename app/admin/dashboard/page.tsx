@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic'
 
 import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Bell, Search, User, Lock, ArrowRight } from 'lucide-react'
+import { Bell, Search, User, Lock, ArrowRight, Menu } from 'lucide-react'
 
 import Sidebar from '@/components/admin/Sidebar'
 import NotificationPanel, { useNotifCount } from '@/components/admin/NotificationPanel'
@@ -138,20 +138,37 @@ function LoginScreen({ onLogin }: { onLogin: (user: AuthUser) => void }) {
 function Dashboard({ user, onLogout }: { user: AuthUser; onLogout: () => void }) {
   const [activeTab, setActiveTab]     = useState('Dashboard')
   const [isNotifOpen, setIsNotifOpen] = useState(false)
+  const [isMobileOpen, setIsMobileOpen] = useState(false)
   const notifCount = useNotifCount()
 
   return (
     <div className="flex h-screen overflow-hidden bg-[#FDFDFD] text-black font-sans">
       <div className="fixed inset-0 pointer-events-none z-[100] opacity-[0.02] mix-blend-multiply bg-[url('https://grainy-gradients.vercel.app/noise.svg')]" />
 
-      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} onLogout={onLogout} />
+      <Sidebar
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        onLogout={onLogout}
+        isMobileOpen={isMobileOpen}
+        setIsMobileOpen={setIsMobileOpen}
+      />
 
       <main className="flex-1 flex flex-col relative overflow-hidden">
         {/* Top bar */}
-        <header className="h-20 bg-white border-b-2 border-black flex items-center justify-between px-8 relative z-10 shrink-0">
-          <h2 className="text-2xl font-[1000] tracking-tighter uppercase italic">{activeTab}</h2>
+        <header className="h-20 bg-white border-b-2 border-black flex items-center justify-between px-4 md:px-8 relative z-10 shrink-0">
+          <div className="flex items-center gap-3">
+            {/* Hamburger — mobile only */}
+            <button
+              onClick={() => setIsMobileOpen(true)}
+              className="md:hidden p-2 border-2 border-black hover:bg-[#FFD54F] transition-colors"
+              aria-label="Open menu"
+            >
+              <Menu size={18} />
+            </button>
+            <h2 className="text-2xl font-[1000] tracking-tighter uppercase italic">{activeTab}</h2>
+          </div>
           <div className="flex items-center gap-5">
-            <div className="relative">
+            <div className="relative hidden md:flex">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-black/20" size={16} />
               <input
                 type="text"
@@ -184,7 +201,7 @@ function Dashboard({ user, onLogout }: { user: AuthUser; onLogout: () => void })
         </header>
 
         {/* Content */}
-        <div className="p-8 flex-1 overflow-y-auto bg-[#FDFDFD]">
+        <div className="p-4 md:p-8 flex-1 overflow-y-auto bg-[#FDFDFD]">
           <AnimatePresence mode="wait">
             {activeTab === 'Dashboard'    && <AnalyticsView key="analytics" />}
             {activeTab === 'Calendar'     && <CalendarView key="calendar" />}

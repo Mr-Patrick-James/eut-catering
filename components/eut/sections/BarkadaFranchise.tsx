@@ -65,7 +65,7 @@ export default function BarkadaFranchise() {
 
         {/* ── COLLAGE GRID ── */}
         <motion.div
-          className="grid grid-cols-12 gap-3 mb-24 max-w-5xl mx-auto"
+          className="hidden lg:grid grid-cols-12 gap-3 mb-24 max-w-5xl mx-auto"
           style={{ gridTemplateRows: '280px 280px 180px' }}
           initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-60px" }}>
           {packages.slice(0, 5).map((pkg, i) => {
@@ -170,6 +170,62 @@ export default function BarkadaFranchise() {
                     </Link>
                   </div>
                 )}
+              </motion.div>
+            )
+          })}
+        </motion.div>
+
+        {/* ── COLLAGE GRID — mobile single column ── */}
+        <motion.div
+          className="grid lg:hidden grid-cols-1 gap-4 mb-24"
+          initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-60px" }}>
+          {packages.slice(0, 5).map((pkg, i) => {
+            const a = ACCENT[pkg.name] ?? DEFAULT_ACCENT
+            const inclusions = pkg.includes ?? []
+            const imgSrc = pkg.image_url ?? '/eut/assets/eut-pkg-intimate.jpg'
+            return (
+              <motion.div key={pkg.id} variants={fadeUp} custom={i}
+                className="flex flex-col border-2 border-black bg-white overflow-hidden shadow-[6px_6px_0px_0px_#000] hover:shadow-[8px_8px_0px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 transition-all duration-300 group">
+                <div className="relative shrink-0 overflow-hidden" style={{ height: 160 }}>
+                  <img src={imgSrc} alt={pkg.name}
+                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <div className={`absolute bottom-0 left-0 right-0 h-1 ${a.accentBg}`} />
+                  {pkg.tier && (
+                    <span className={`absolute top-2 left-2 px-2 py-0.5 text-[8px] font-black tracking-[0.3em] uppercase ${a.accentBg} ${a.capacityBg.includes('text-white') ? 'text-white' : 'text-black'}`}>
+                      {pkg.tier}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-col flex-1 p-4 gap-2">
+                  <div>
+                    <h3 className="text-xl font-[1000] italic tracking-tighter text-black leading-none">
+                      {pkg.name.replace(' Cater Package', '')}
+                      <span className="text-black/30"> Cater</span>
+                    </h3>
+                    <span className={`inline-block mt-1 px-2 py-0.5 text-[8px] font-black tracking-widest uppercase ${a.capacityBg}`}>
+                      {pkg.capacity}
+                    </span>
+                  </div>
+                  {pkg.ideal_for && (
+                    <p className="text-[9px] font-semibold text-black/40 uppercase tracking-widest">{pkg.ideal_for}</p>
+                  )}
+                  <ul className="space-y-1 flex-1">
+                    {inclusions.slice(0, 3).map(item => (
+                      <li key={item} className="flex items-start gap-1.5 text-xs text-black/60 leading-snug">
+                        <Check size={9} className="text-[#D32F2F] shrink-0 mt-0.5" strokeWidth={3} />{item}
+                      </li>
+                    ))}
+                    {inclusions.length > 3 && (
+                      <li className="text-[9px] font-black text-black/30 uppercase tracking-widest">
+                        +{inclusions.length - 3} more
+                      </li>
+                    )}
+                  </ul>
+                  <Link href={`/franchise?packageId=${pkg.id}`}
+                    className={`mt-auto flex items-center justify-center gap-2 py-2 w-full text-white text-[9px] font-black tracking-[0.2em] uppercase transition-colors duration-200 ${a.btnBg}`}>
+                    BOOK NOW <ArrowRight size={11} />
+                  </Link>
+                </div>
               </motion.div>
             )
           })}

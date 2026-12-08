@@ -72,6 +72,18 @@ export default function BarkadaLocation() {
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d965.7652627498!2d121.30193730000001!3d13.321707700000001!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x33bcc1aee4d46ba9%3A0xa7041e92dff79eb!2sEUT%20SNACK%20HOUSE!5e0!3m2!1sen!2sph!4v1700000000000!5m2!1sen!2sph"
                 width="100%"
                 height="480"
+                className="block md:hidden"
+                style={{ border: 0, height: '260px' }}
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                title="EUT CaterEase Location"
+              />
+              <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d965.7652627498!2d121.30193730000001!3d13.321707700000001!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x33bcc1aee4d46ba9%3A0xa7041e92dff79eb!2sEUT%20SNACK%20HOUSE!5e0!3m2!1sen!2sph!4v1700000000000!5m2!1sen!2sph"
+                width="100%"
+                height="480"
+                className="hidden md:block"
                 style={{ border: 0, display: 'block' }}
                 allowFullScreen
                 loading="lazy"

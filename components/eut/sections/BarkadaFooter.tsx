@@ -124,10 +124,10 @@ export default function BarkadaFooter() {
 
         {/* ── BOTTOM BAR ── */}
         <div className="mt-14 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-white/30 font-semibold tracking-wide">
+          <p className="text-xs text-white/30 font-semibold tracking-wide text-center sm:text-left">
             © {year} EUT CaterEase. All rights reserved.
           </p>
-          <p className="text-xs text-white/20 font-semibold tracking-wide">
+          <p className="text-xs text-white/20 font-semibold tracking-wide text-center sm:text-right">
             Eat · Unwind · Tea
           </p>
         </div>

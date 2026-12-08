@@ -402,11 +402,11 @@ function DatePickerModal({ onClose, onConfirm }: {
     <div className="fixed inset-0 z-[300] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        style={{ width: '100%', maxWidth: '860px', maxHeight: '90vh', display: 'flex' }}
-        className="bg-white border-4 border-black shadow-[12px_12px_0px_0px_#FFD54F] overflow-hidden">
+        className="bg-white border-4 border-black shadow-[12px_12px_0px_0px_#FFD54F] overflow-hidden w-full flex flex-col md:flex-row"
+        style={{ maxWidth: '860px', maxHeight: '90vh' }}>
 
         {/* ── LEFT: Calendar ── */}
-        <div style={{ flex: 1, overflowY: 'auto', borderRight: '4px solid black', padding: '32px' }}>
+        <div className="flex-1 overflow-y-auto p-6 md:p-8 md:border-r-4 border-black">
 
           {/* Header */}
           <div className="flex items-center justify-between mb-5">
@@ -509,7 +509,7 @@ function DatePickerModal({ onClose, onConfirm }: {
         </div>
 
         {/* ── RIGHT: Slot Info ── */}
-        <div style={{ width: '300px', flexShrink: 0, overflowY: 'auto', padding: '32px', background: '#F9F9F9', display: 'flex', flexDirection: 'column' }}>
+        <div className="md:w-[300px] md:shrink-0 overflow-y-auto p-6 md:p-8 bg-[#F9F9F9] flex flex-col border-t-4 md:border-t-0 md:border-l-4 border-black">
           {!selectedDate ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center gap-3 py-8">
               <div className="w-16 h-16 border-4 border-dashed border-black/10 flex items-center justify-center">
@@ -986,7 +986,6 @@ export default function UserDashboard() {
   const [user, setUser]           = useState<AuthUser | null>(null)
   const [checked, setChecked]     = useState(false)
   const [activeTab, setActiveTab] = useState('Dashboard')
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [showDatePicker, setShowDatePicker] = useState(false)
   const [bookingDate, setBookingDate] = useState('')
   const [selectedMenuItems, setSelectedMenuItems] = useState<MenuItem[]>([])
@@ -1057,16 +1056,11 @@ export default function UserDashboard() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F9F9F9] text-black font-sans">
+    <div className="flex min-h-screen bg-[#F9F9F9] text-black font-sans pb-16 md:pb-0">
 
-      {/* Mobile overlay */}
-      {isSidebarOpen && (
-        <div className="fixed inset-0 bg-black/40 z-40 md:hidden" onClick={() => setIsSidebarOpen(false)} />
-      )}
-
-      {/* Sidebar */}
-      <aside className={`fixed md:sticky top-0 h-screen w-72 bg-white border-r-2 border-black flex flex-col z-50 transition-transform duration-300 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
-        <div className="p-6 border-b-2 border-black bg-[#F9F9F9] h-20 flex items-center justify-between">
+      {/* Sidebar — desktop only (hidden on mobile, bottom tab bar used instead) */}
+      <aside className={`fixed md:sticky top-0 h-screen w-72 bg-white border-r-2 border-black flex-col z-50 transition-transform duration-300 hidden md:flex`}>
+        <div className="p-6 border-b-2 border-black bg-[#F9F9F9] h-20 flex items-center">
           <div className="flex items-center gap-3">
             <span className="text-2xl font-black tracking-tight">
               <span className="text-[#FFD54F]">E</span>
@@ -1078,9 +1072,6 @@ export default function UserDashboard() {
               <p className="text-[9px] font-black text-[#D32F2F] uppercase tracking-widest">Customer Portal</p>
             </div>
           </div>
-          <button onClick={() => setIsSidebarOpen(false)} className="md:hidden p-1 border-2 border-black">
-            <X size={14} />
-          </button>
         </div>
 
         <div className="p-4 border-b-2 border-black bg-[#FFD54F]/10">
@@ -1099,7 +1090,7 @@ export default function UserDashboard() {
           {navItems.map(item => {
             const isActive = activeTab === item.name
             return (
-              <button key={item.name} onClick={() => { setActiveTab(item.name); setIsSidebarOpen(false) }}
+              <button key={item.name} onClick={() => setActiveTab(item.name)}
                 className={`w-full flex items-center gap-3 px-4 py-3 border-2 transition-all text-left ${
                   isActive ? 'bg-[#D32F2F] text-white border-black shadow-[-4px_4px_0px_0px_#000] translate-x-1 -translate-y-1'
                   : 'border-transparent text-black/50 hover:text-black hover:bg-slate-50'}`}>
@@ -1120,11 +1111,8 @@ export default function UserDashboard() {
 
       {/* Main */}
       <main className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-white border-b-2 border-black flex items-center justify-between px-6 sticky top-0 z-30">
+        <header className="h-16 bg-white border-b-2 border-black flex items-center justify-between px-4 md:px-6 sticky top-0 z-30">
           <div className="flex items-center gap-4">
-            <button onClick={() => setIsSidebarOpen(true)} className="md:hidden p-2 border-2 border-black">
-              <ChevronRight size={16} />
-            </button>
             <h2 className="text-lg font-[1000] tracking-tighter uppercase italic">{activeTab}</h2>
           </div>
           <Link href="/" className="text-[9px] font-black uppercase tracking-widest text-black/40 hover:text-black transition-colors hidden sm:block">
@@ -1132,7 +1120,7 @@ export default function UserDashboard() {
           </Link>
         </header>
 
-        <div className="p-6 md:p-8 flex-1 overflow-y-auto">
+        <div className="p-4 md:p-8 flex-1 overflow-y-auto">
           <AnimatePresence mode="wait">
 
             {/* ── DASHBOARD ── */}
@@ -1459,6 +1447,25 @@ export default function UserDashboard() {
           />
         )}
       </AnimatePresence>
+
+      {/* ── Bottom Tab Bar — mobile only ── */}
+      <nav className="fixed bottom-0 left-0 right-0 h-16 bg-white border-t-2 border-black flex md:hidden z-40">
+        {navItems.map(item => {
+          const isActive = activeTab === item.name
+          return (
+            <button
+              key={item.name}
+              onClick={() => setActiveTab(item.name)}
+              className={`flex-1 flex flex-col items-center justify-center gap-0.5 transition-all ${
+                isActive ? 'text-[#D32F2F] bg-[#FFF5F5]' : 'text-black/40'
+              }`}
+            >
+              <item.icon size={18} className={isActive ? 'text-[#D32F2F]' : ''} />
+              <span className="text-[8px] font-black uppercase tracking-wide leading-none">{item.name.split(' ')[0]}</span>
+            </button>
+          )
+        })}
+      </nav>
     </div>
   )
 }

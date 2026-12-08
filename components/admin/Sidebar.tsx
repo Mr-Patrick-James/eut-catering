@@ -12,9 +12,11 @@ interface SidebarProps {
   activeTab: string
   setActiveTab: (tab: string) => void
   onLogout?: () => void
+  isMobileOpen?: boolean
+  setIsMobileOpen?: (open: boolean) => void
 }
 
-export default function Sidebar({ activeTab, setActiveTab, onLogout }: SidebarProps) {
+export default function Sidebar({ activeTab, setActiveTab, onLogout, isMobileOpen = false, setIsMobileOpen }: SidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false)
 
   const sections = [
@@ -49,15 +51,24 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout }: SidebarPr
   ]
 
   return (
+    <>
+      {/* Mobile backdrop overlay */}
+      {isMobileOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 md:hidden"
+          onClick={() => setIsMobileOpen?.(false)}
+        />
+      )}
+
     <motion.aside
       animate={{ width: isCollapsed ? 80 : 280 }}
       transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-      className="relative bg-white border-r-2 border-black flex flex-col z-50 h-screen"
+      className={`fixed md:sticky top-0 h-screen bg-white border-r-2 border-black flex flex-col z-50 transition-transform duration-300 ${isMobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
     >
-      {/* Collapse toggle */}
+      {/* Collapse toggle — desktop only */}
       <button
         onClick={() => setIsCollapsed(!isCollapsed)}
-        className="absolute top-10 -right-3.5 w-7 h-7 bg-[#FFD54F] border-2 border-black flex items-center justify-center z-[70] hover:bg-black hover:text-white transition-colors shadow-[2px_2px_0px_0px_#000] active:shadow-none"
+        className="hidden md:flex absolute top-10 -right-3.5 w-7 h-7 bg-[#FFD54F] border-2 border-black items-center justify-center z-[70] hover:bg-black hover:text-white transition-colors shadow-[2px_2px_0px_0px_#000] active:shadow-none"
       >
         {isCollapsed ? <ChevronRight size={14} strokeWidth={3} /> : <ChevronLeft size={14} strokeWidth={3} />}
       </button>
@@ -107,7 +118,7 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout }: SidebarPr
                 return (
                   <button
                     key={item.name}
-                    onClick={() => setActiveTab(item.name)}
+                    onClick={() => { setActiveTab(item.name); setIsMobileOpen?.(false) }}
                     title={isCollapsed ? item.name : ''}
                     className={`group w-full flex items-center transition-all border-2 relative ${
                       isCollapsed ? 'justify-center h-12' : 'gap-3 px-4 py-3'
@@ -154,5 +165,6 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout }: SidebarPr
         </button>
       </div>
     </motion.aside>
+    </>
   )
 }
