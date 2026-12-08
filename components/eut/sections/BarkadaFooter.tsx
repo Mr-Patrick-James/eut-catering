@@ -36,7 +36,7 @@ export default function BarkadaFooter() {
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
+          viewport={{ once: false, margin: '-60px' }}
           className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8"
         >
 

@@ -51,7 +51,7 @@ export default function BarkadaFranchise() {
 
         {/* ── HEADER ── */}
         <motion.div className="flex flex-col items-center text-center mb-16"
-          initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }}>
+          initial="hidden" whileInView="visible" viewport={{ once: false, margin: "-80px" }}>
           <motion.span variants={fadeUp} custom={0}
             className="inline-block px-5 py-1.5 bg-black text-white text-[11px] font-black tracking-[0.3em] uppercase mb-6">
             OUR PACKAGES
@@ -67,7 +67,7 @@ export default function BarkadaFranchise() {
         <motion.div
           className="hidden lg:grid grid-cols-12 gap-3 mb-24 max-w-5xl mx-auto"
           style={{ gridTemplateRows: '280px 280px 180px' }}
-          initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-60px" }}>
+          initial="hidden" whileInView="visible" viewport={{ once: false, margin: "-60px" }}>
           {packages.slice(0, 5).map((pkg, i) => {
             const a = ACCENT[pkg.name] ?? DEFAULT_ACCENT
             const inclusions = pkg.includes ?? []
@@ -178,7 +178,7 @@ export default function BarkadaFranchise() {
         {/* ── COLLAGE GRID — mobile single column ── */}
         <motion.div
           className="grid lg:hidden grid-cols-1 gap-4 mb-24"
-          initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-60px" }}>
+          initial="hidden" whileInView="visible" viewport={{ once: false, margin: "-60px" }}>
           {packages.slice(0, 5).map((pkg, i) => {
             const a = ACCENT[pkg.name] ?? DEFAULT_ACCENT
             const inclusions = pkg.includes ?? []
@@ -232,7 +232,7 @@ export default function BarkadaFranchise() {
         </motion.div>
 
         {/* ── STEPS TIMELINE ── */}
-        <motion.div className="mb-24" initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-60px" }}>
+        <motion.div className="mb-24" initial="hidden" whileInView="visible" viewport={{ once: false, margin: "-60px" }}>
           <motion.h3 variants={fadeUp} custom={0}
             className="text-4xl md:text-5xl font-[1000] tracking-tighter uppercase italic text-center mb-16 text-black">
             Simple <span className="text-[#D32F2F]">Steps</span> to Book
@@ -272,7 +272,7 @@ export default function BarkadaFranchise() {
         </motion.div>
 
         {/* ── CTA ── */}
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-60px" }}
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: false, margin: "-60px" }}
           variants={fadeUp} custom={0} className="relative group">
           <div className="absolute inset-0 bg-[#FFD54F] translate-x-3 translate-y-3 group-hover:translate-x-1 group-hover:translate-y-1 transition-transform" />
           <div className="relative bg-black text-white px-10 py-16 md:px-20 flex flex-col md:flex-row items-center justify-between gap-8 border-2 border-black">

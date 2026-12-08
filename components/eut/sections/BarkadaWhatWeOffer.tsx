@@ -71,7 +71,7 @@ export default function BarkadaWhatWeOffer() {
             <motion.div
               initial={{ opacity: 0, x: -40 }}
               whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: false }}
               transition={{ duration: 0.5 }}
               className="inline-block px-4 py-1 bg-[#D32F2F] text-white text-xs font-black tracking-[0.3em] uppercase transform -skew-x-12"
             >
@@ -83,7 +83,7 @@ export default function BarkadaWhatWeOffer() {
                 key={line}
                 initial={{ y: 60, opacity: 0 }}
                 whileInView={{ y: 0, opacity: 1 }}
-                viewport={{ once: true }}
+                viewport={{ once: false }}
                 transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1], delay: i * 0.1 }}
                 className={`block text-6xl md:text-8xl font-[1000] tracking-tighter uppercase leading-[0.85] ${i === 1 ? 'text-[#D32F2F]' : 'text-black'}`}
               >
@@ -95,7 +95,7 @@ export default function BarkadaWhatWeOffer() {
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 0.5, y: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             transition={{ duration: 0.6, delay: 0.2 }}
             className="max-w-xs text-[10px] font-black tracking-[0.3em] uppercase text-black"
           >
@@ -110,7 +110,7 @@ export default function BarkadaWhatWeOffer() {
               key={feature.title}
               initial={{ opacity: 0, y: 50, rotate: feature.rotation * 2 }}
               whileInView={{ opacity: 1, y: 0, rotate: feature.rotation }}
-              viewport={{ once: true, margin: '-40px' }}
+              viewport={{ once: false, margin: '-40px' }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: idx * 0.1 }}
               whileHover={{ scale: 1.06, rotate: 0, zIndex: 30, transition: { duration: 0.2 } }}
               className="group relative bg-[#FFFDF7] p-10 shadow-[20px_20px_0px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col items-start transition-shadow duration-300"
@@ -146,7 +146,7 @@ export default function BarkadaWhatWeOffer() {
         <motion.div
           initial={{ opacity: 0, y: 50, scale: 0.97 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, margin: '-40px' }}
+          viewport={{ once: false, margin: '-40px' }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="mt-24 p-12 bg-[#0A0A1A] text-white relative overflow-hidden group flex flex-col md:flex-row items-center justify-between gap-8"
         >

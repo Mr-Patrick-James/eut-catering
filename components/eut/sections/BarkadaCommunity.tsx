@@ -55,7 +55,7 @@ export default function BarkadaCommunity() {
           <motion.span
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             transition={{ duration: 0.5 }}
             className="text-[#D32F2F] font-black tracking-[0.4em] text-xs uppercase block mb-2"
           >
@@ -68,7 +68,7 @@ export default function BarkadaCommunity() {
                 key={line}
                 initial={{ y: 80, opacity: 0 }}
                 whileInView={{ y: 0, opacity: 1 }}
-                viewport={{ once: true }}
+                viewport={{ once: false }}
                 transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: i * 0.12 }}
                 className={`block text-6xl md:text-[9rem] font-[1000] text-black tracking-tighter uppercase leading-none ${i === 1 ? 'text-[#D32F2F] italic' : ''}`}
               >
@@ -79,7 +79,7 @@ export default function BarkadaCommunity() {
             <motion.div
               initial={{ width: 0 }}
               whileInView={{ width: '100%' }}
-              viewport={{ once: true }}
+              viewport={{ once: false }}
               transition={{ delay: 0.6, duration: 0.8 }}
               className="absolute -bottom-2 left-0 h-2 bg-[#FFD54F] rounded-full z-[-1]"
             />
@@ -88,7 +88,7 @@ export default function BarkadaCommunity() {
           <motion.p
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             transition={{ delay: 0.4 }}
             className="text-black/40 font-black text-[10px] md:text-xs tracking-[0.3em] uppercase max-w-md"
           >
@@ -101,7 +101,7 @@ export default function BarkadaCommunity() {
         <motion.div
           initial={{ opacity: 0, y: 32 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: false }}
           transition={{ duration: 0.7 }}
           className="relative"
         >
@@ -161,7 +161,7 @@ export default function BarkadaCommunity() {
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: false }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="mt-20 relative group"
         >

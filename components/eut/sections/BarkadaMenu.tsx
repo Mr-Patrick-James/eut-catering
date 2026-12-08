@@ -64,7 +64,7 @@ export default function EUTPackages() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16">
             <motion.div
               initial={{ opacity: 0, x: -40 }} whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: false }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
               className="flex items-start gap-4"
             >
@@ -76,7 +76,7 @@ export default function EUTPackages() {
             </motion.div>
             <motion.div
               initial={{ opacity: 0, x: 40 }} whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: false }}
               transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
               className="max-w-xs flex flex-col gap-4"
             >
@@ -100,7 +100,7 @@ export default function EUTPackages() {
           ) : (
           <motion.div
             variants={containerVariants} initial="hidden" whileInView="visible"
-            viewport={{ once: true, margin: "-80px" }}
+            viewport={{ once: false, margin: "-80px" }}
             className="flex gap-4 overflow-x-auto pb-4 md:overflow-visible md:grid md:grid-cols-4 md:gap-5 scrollbar-none"
             style={{ scrollSnapType: "x mandatory" }}
           >
@@ -171,7 +171,7 @@ export default function EUTPackages() {
           {/* ── BOTTOM CTA BAR ── */}
           <motion.div
             initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }} transition={{ duration: 0.5, delay: 0.2 }}
+            viewport={{ once: false }} transition={{ duration: 0.5, delay: 0.2 }}
             className="mt-12"
           >
             <Link href="/franchise"

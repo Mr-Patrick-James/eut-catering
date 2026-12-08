@@ -26,7 +26,7 @@ export default function BarkadaLocation() {
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-80px" }}
+          viewport={{ once: false, margin: "-80px" }}
           className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16"
         >
           <div className="space-y-3">
@@ -63,7 +63,7 @@ export default function BarkadaLocation() {
           <motion.div
             initial={{ opacity: 0, x: -40 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             transition={{ duration: 0.7, ease: 'easeOut' as const }}
             className="w-full lg:w-[65%]"
           >
@@ -97,7 +97,7 @@ export default function BarkadaLocation() {
           <motion.div
             initial={{ opacity: 0, x: 40 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             transition={{ duration: 0.7, ease: 'easeOut' as const, delay: 0.15 }}
             className="w-full lg:w-[35%] flex flex-col gap-5"
           >

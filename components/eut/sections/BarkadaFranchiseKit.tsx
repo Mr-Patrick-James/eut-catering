@@ -53,7 +53,7 @@ export default function BarkadaFranchiseKit() {
           <motion.span
             initial={{ opacity: 0, x: -32 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             transition={{ duration: 0.5 }}
             className="inline-block bg-[#D32F2F] px-3 py-1 text-[10px] font-black tracking-[0.35em] uppercase text-white"
           >
@@ -65,7 +65,7 @@ export default function BarkadaFranchiseKit() {
               key={line}
               initial={{ y: 70, opacity: 0 }}
               whileInView={{ y: 0, opacity: 1 }}
-              viewport={{ once: true }}
+              viewport={{ once: false }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: i * 0.1 }}
               className={`block text-5xl md:text-7xl font-[1000] uppercase tracking-tighter leading-none ${i === 1 ? 'text-[#D32F2F]' : 'text-black'}`}
             >
@@ -94,7 +94,7 @@ export default function BarkadaFranchiseKit() {
                   key={step.number}
                   initial={{ opacity: 0, x: -40 }}
                   whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, margin: '-60px' }}
+                  viewport={{ once: false, margin: '-60px' }}
                   transition={{ duration: 0.55, ease: 'easeOut', delay: index * 0.1 }}
                   className="relative"
                 >
@@ -111,7 +111,7 @@ export default function BarkadaFranchiseKit() {
                     <motion.div
                       initial={{ scale: 0 }}
                       whileInView={{ scale: 1 }}
-                      viewport={{ once: true }}
+                      viewport={{ once: false }}
                       transition={{ type: 'spring', stiffness: 200, delay: index * 0.1 + 0.2 }}
                       className="hidden md:flex w-5 h-5 bg-[#D32F2F] border-4 border-[#F9F9F9] rounded-full shrink-0 mt-1 z-10 relative"
                     />
@@ -140,7 +140,7 @@ export default function BarkadaFranchiseKit() {
           <motion.div
             initial={{ opacity: 0, y: 60, rotate: 2 }}
             whileInView={{ opacity: 1, y: 0, rotate: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
             className="w-full lg:w-[40%] lg:sticky lg:top-32"
           >
@@ -169,7 +169,7 @@ export default function BarkadaFranchiseKit() {
                       key={field.label}
                       initial={{ opacity: 0, x: 16 }}
                       whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
+                      viewport={{ once: false }}
                       transition={{ duration: 0.4, delay: i * 0.08 }}
                       className="flex items-center justify-between gap-4"
                     >
@@ -193,7 +193,7 @@ export default function BarkadaFranchiseKit() {
                       key={feat}
                       initial={{ opacity: 0, x: 12 }}
                       whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
+                      viewport={{ once: false }}
                       transition={{ duration: 0.4, delay: i * 0.08 + 0.3 }}
                       className="flex items-center gap-2 text-xs text-black/60"
                     >

@@ -57,7 +57,7 @@ export default function BarkadaWhoAreWe() {
             <motion.div
               initial={{ opacity: 0, x: -32 }}
               whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: false }}
               transition={{ duration: 0.5 }}
               className="inline-block px-4 py-1 bg-[#D32F2F] text-white text-xs font-black tracking-[0.3em] uppercase transform -skew-x-12"
             >
@@ -71,7 +71,7 @@ export default function BarkadaWhoAreWe() {
                   key={line}
                   initial={{ y: 80, opacity: 0 }}
                   whileInView={{ y: 0, opacity: 1 }}
-                  viewport={{ once: true }}
+                  viewport={{ once: false }}
                   transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: li * 0.12 }}
                   className={`block text-6xl md:text-8xl font-black tracking-tighter leading-[0.85] ${li === 1 ? 'text-[#D32F2F]' : 'text-black'}`}
                 >
@@ -84,7 +84,7 @@ export default function BarkadaWhoAreWe() {
             <motion.p
               initial={{ opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: false }}
               transition={{ duration: 0.6, delay: 0.25 }}
               className="text-lg md:text-xl text-black/80 leading-relaxed font-bold border-l-4 border-[#FFD54F] pl-6"
             >
@@ -94,7 +94,7 @@ export default function BarkadaWhoAreWe() {
             <motion.p
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
+              viewport={{ once: false }}
               transition={{ duration: 0.6, delay: 0.35 }}
               className="text-base md:text-lg text-black/60 leading-relaxed font-medium pl-7"
             >
@@ -105,7 +105,7 @@ export default function BarkadaWhoAreWe() {
             <motion.div
               initial="hidden"
               whileInView="visible"
-              viewport={{ once: true }}
+              viewport={{ once: false }}
               variants={{ visible: { transition: { staggerChildren: 0.1 } } }}
               className="flex gap-8 pl-7"
             >
@@ -128,7 +128,7 @@ export default function BarkadaWhoAreWe() {
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: false }}
               transition={{ duration: 0.5, delay: 0.45 }}
             >
               <Link href="/about">
@@ -154,7 +154,7 @@ export default function BarkadaWhoAreWe() {
               style={{ y: imgY }}
               initial={{ opacity: 0, rotate: -5, scale: 0.95 }}
               whileInView={{ opacity: 1, rotate: 2, scale: 1 }}
-              viewport={{ once: true }}
+              viewport={{ once: false }}
               transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
               className="absolute top-10 left-0 w-4/5 h-4/5 border-[12px] border-white shadow-2xl z-20 overflow-hidden"
             >
@@ -172,7 +172,7 @@ export default function BarkadaWhoAreWe() {
               style={{ y: img2Y }}
               initial={{ opacity: 0, x: 50 }}
               whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: false }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
               className="absolute bottom-0 right-0 w-3/5 h-1/2 border-[8px] border-white shadow-xl z-30 hidden md:block"
             >
@@ -189,7 +189,7 @@ export default function BarkadaWhoAreWe() {
             <motion.div
               initial={{ opacity: 0, scale: 0, rotate: -20 }}
               whileInView={{ opacity: 1, scale: 1, rotate: -12 }}
-              viewport={{ once: true }}
+              viewport={{ once: false }}
               transition={{ duration: 0.6, delay: 0.5, type: 'spring', stiffness: 160 }}
               className="absolute top-4 right-4 z-40 w-20 h-20 bg-[#D32F2F] flex flex-col items-center justify-center hidden md:flex"
             >
