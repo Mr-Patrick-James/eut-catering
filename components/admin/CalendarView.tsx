@@ -218,10 +218,14 @@ export default function CalendarView() {
                   {isBlocked && !isSelected && (
                     <Ban size={10} className="mt-0.5 text-white/60" />
                   )}
-                  {cap && !isBlocked && !isSelected && (
+                  {!isBlocked && !isSelected && (
                     <div className="hidden md:flex flex-col gap-0 mt-0.5">
-                      <span className="text-[6px] font-black text-black/40 leading-none">I:{cap.indoor_count}/{MAX_INDOOR}</span>
-                      <span className="text-[6px] font-black text-black/40 leading-none">O:{cap.outdoor_count}/{MAX_OUTDOOR}</span>
+                      <span className={`text-[6px] font-black leading-none ${(MAX_INDOOR - (cap?.indoor_count ?? 0)) === 0 ? 'text-[#D32F2F]' : 'text-black/40'}`}>
+                        I:{MAX_INDOOR - (cap?.indoor_count ?? 0)}/{MAX_INDOOR}
+                      </span>
+                      <span className={`text-[6px] font-black leading-none ${(MAX_OUTDOOR - (cap?.outdoor_count ?? 0)) === 0 ? 'text-[#D32F2F]' : 'text-black/40'}`}>
+                        O:{MAX_OUTDOOR - (cap?.outdoor_count ?? 0)}/{MAX_OUTDOOR}
+                      </span>
                     </div>
                   )}
                 </button>
@@ -270,20 +274,30 @@ export default function CalendarView() {
               {!isSelectedBlocked && (
                 <div className="p-5 border-b-2 border-black space-y-3">
                   {[
-                    { label: 'Indoor', count: capacity[selectedDate]?.indoor_count ?? 0, max: MAX_INDOOR, icon: <Home size={10}/> },
-                    { label: 'Outdoor', count: capacity[selectedDate]?.outdoor_count ?? 0, max: MAX_OUTDOOR, icon: <Sun size={10}/> },
-                  ].map(c => (
-                    <div key={c.label} className="space-y-1.5">
-                      <div className="flex justify-between">
-                        <span className="text-[9px] font-black uppercase flex items-center gap-1">{c.icon} {c.label}</span>
-                        <span className={`text-[9px] font-black ${c.count >= c.max ? 'text-[#D32F2F]' : 'text-black'}`}>{c.count}/{c.max}</span>
+                    { label: 'Indoor', booked: capacity[selectedDate]?.indoor_count ?? 0, max: MAX_INDOOR, icon: <Home size={10}/> },
+                    { label: 'Outdoor', booked: capacity[selectedDate]?.outdoor_count ?? 0, max: MAX_OUTDOOR, icon: <Sun size={10}/> },
+                  ].map(c => {
+                    const available = c.max - c.booked
+                    const isFull = available === 0
+                    return (
+                      <div key={c.label} className="space-y-1.5">
+                        <div className="flex justify-between">
+                          <span className="text-[9px] font-black uppercase flex items-center gap-1">{c.icon} {c.label}</span>
+                          <span className={`text-[9px] font-black ${isFull ? 'text-[#D32F2F]' : 'text-black'}`}>
+                            {available} slot{available !== 1 ? 's' : ''} left
+                          </span>
+                        </div>
+                        <div className="h-2 bg-black/5 border border-black/10">
+                          {/* bar fills with available portion — full = red, partial = colored, empty = gray */}
+                          <div
+                            className={`h-full transition-all ${isFull ? 'bg-[#D32F2F]' : c.label === 'Indoor' ? 'bg-black' : 'bg-[#FFD54F]'}`}
+                            style={{ width: `${Math.min((available / c.max) * 100, 100)}%` }}
+                          />
+                        </div>
+                        <p className="text-[8px] text-black/30 font-bold">{c.booked} booked · {available} available</p>
                       </div>
-                      <div className="h-2 bg-black/5 border border-black/10">
-                        <div className={`h-full transition-all ${c.count >= c.max ? 'bg-[#D32F2F]' : c.label === 'Indoor' ? 'bg-black' : 'bg-[#FFD54F]'}`}
-                          style={{ width: `${Math.min((c.count / c.max) * 100, 100)}%` }} />
-                      </div>
-                    </div>
-                  ))}
+                    )
+                  })}
                 </div>
               )}
 
