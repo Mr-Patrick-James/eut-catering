@@ -235,22 +235,38 @@ export default function CalendarView() {
                   {!isBlocked && !isSelected && (
                     <div className="flex flex-col gap-1 w-full mt-auto">
                       {/* Indoor */}
-                      <div className={`flex items-center justify-between px-1.5 py-0.5 rounded-sm border ${
-                        indoorLeft === 0
-                          ? 'bg-[#D32F2F] border-[#D32F2F] text-white'
-                          : 'bg-black/5 border-black/10 text-black'
-                      }`}>
-                        <span className="text-[9px] font-black uppercase leading-none">🏠</span>
-                        <span className="text-[9px] font-black leading-none">{indoorLeft}/{MAX_INDOOR}</span>
+                      <div className="space-y-0.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[7px] font-black uppercase tracking-wider text-black/40 flex items-center gap-0.5">
+                            <Home size={7} /> In
+                          </span>
+                          <span className={`text-[7px] font-black ${indoorLeft === 0 ? 'text-[#D32F2F]' : 'text-black/50'}`}>
+                            {indoorLeft}/{MAX_INDOOR}
+                          </span>
+                        </div>
+                        <div className="h-1 w-full bg-black/10 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all ${indoorLeft === 0 ? 'bg-[#D32F2F]' : 'bg-black/60'}`}
+                            style={{ width: `${((MAX_INDOOR - indoorLeft) / MAX_INDOOR) * 100}%` }}
+                          />
+                        </div>
                       </div>
                       {/* Outdoor */}
-                      <div className={`flex items-center justify-between px-1.5 py-0.5 rounded-sm border ${
-                        outdoorLeft === 0
-                          ? 'bg-[#D32F2F] border-[#D32F2F] text-white'
-                          : 'bg-[#FFD54F]/60 border-[#FFD54F] text-black'
-                      }`}>
-                        <span className="text-[9px] font-black uppercase leading-none">☀️</span>
-                        <span className="text-[9px] font-black leading-none">{outdoorLeft}/{MAX_OUTDOOR}</span>
+                      <div className="space-y-0.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[7px] font-black uppercase tracking-wider text-black/40 flex items-center gap-0.5">
+                            <Sun size={7} /> Out
+                          </span>
+                          <span className={`text-[7px] font-black ${outdoorLeft === 0 ? 'text-[#D32F2F]' : 'text-black/50'}`}>
+                            {outdoorLeft}/{MAX_OUTDOOR}
+                          </span>
+                        </div>
+                        <div className="h-1 w-full bg-black/10 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all ${outdoorLeft === 0 ? 'bg-[#D32F2F]' : 'bg-[#FFD54F]'}`}
+                            style={{ width: `${((MAX_OUTDOOR - outdoorLeft) / MAX_OUTDOOR) * 100}%` }}
+                          />
+                        </div>
                       </div>
                     </div>
                   )}
@@ -258,13 +274,33 @@ export default function CalendarView() {
                   {/* Selected state — show slot count in white */}
                   {isSelected && (
                     <div className="flex flex-col gap-1 w-full mt-auto">
-                      <div className="flex items-center justify-between px-1.5 py-0.5 rounded-sm border border-white/20 bg-white/10">
-                        <span className="text-[9px] font-black leading-none">🏠</span>
-                        <span className="text-[9px] font-black leading-none text-white">{indoorLeft}/{MAX_INDOOR}</span>
+                      <div className="space-y-0.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[7px] font-black uppercase tracking-wider text-white/50 flex items-center gap-0.5">
+                            <Home size={7} /> In
+                          </span>
+                          <span className="text-[7px] font-black text-white/80">{indoorLeft}/{MAX_INDOOR}</span>
+                        </div>
+                        <div className="h-1 w-full bg-white/20 rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-white transition-all"
+                            style={{ width: `${((MAX_INDOOR - indoorLeft) / MAX_INDOOR) * 100}%` }}
+                          />
+                        </div>
                       </div>
-                      <div className="flex items-center justify-between px-1.5 py-0.5 rounded-sm border border-white/20 bg-white/10">
-                        <span className="text-[9px] font-black leading-none">☀️</span>
-                        <span className="text-[9px] font-black leading-none text-white">{outdoorLeft}/{MAX_OUTDOOR}</span>
+                      <div className="space-y-0.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[7px] font-black uppercase tracking-wider text-white/50 flex items-center gap-0.5">
+                            <Sun size={7} /> Out
+                          </span>
+                          <span className="text-[7px] font-black text-white/80">{outdoorLeft}/{MAX_OUTDOOR}</span>
+                        </div>
+                        <div className="h-1 w-full bg-white/20 rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-[#FFD54F] transition-all"
+                            style={{ width: `${((MAX_OUTDOOR - outdoorLeft) / MAX_OUTDOOR) * 100}%` }}
+                          />
+                        </div>
                       </div>
                     </div>
                   )}
