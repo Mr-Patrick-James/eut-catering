@@ -327,13 +327,17 @@ function DatePickerModal({ onClose, onConfirm }: {
   const fetchMonth = useCallback(async (year: number, month: number) => {
     const start = getKey(year, month, 1)
     const end   = getKey(year, month, new Date(year, month + 1, 0).getDate())
-    const [cap, blk] = await Promise.all([
-      supabase.from('daily_capacity').select('*').gte('event_date', start).lte('event_date', end),
+    const [resv, blk] = await Promise.all([
+      supabase.from('reservations').select('event_date, venue_type').gte('event_date', start).lte('event_date', end).neq('status', 'Cancelled'),
       supabase.from('blocked_dates').select('*').gte('event_date', start).lte('event_date', end),
     ])
-    if (cap.data) {
+    if (resv.data) {
       const m: Record<string, { indoor_count: number; outdoor_count: number }> = {}
-      cap.data.forEach((d: any) => { m[d.event_date] = d })
+      resv.data.forEach((r: any) => {
+        if (!m[r.event_date]) m[r.event_date] = { indoor_count: 0, outdoor_count: 0 }
+        if (r.venue_type === 'Indoor') m[r.event_date].indoor_count++
+        else if (r.venue_type === 'Outdoor') m[r.event_date].outdoor_count++
+      })
       setCapacity(m)
     }
     if (blk.data) {

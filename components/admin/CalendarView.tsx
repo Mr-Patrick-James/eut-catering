@@ -31,18 +31,25 @@ export default function CalendarView() {
   const [blockReason, setBlockReason] = useState('')
   const [blocking, setBlocking] = useState(false)
 
-  // ── Fetch capacity ──────────────────────────────────────────
+  // ── Fetch capacity from reservations (source of truth) ────────
   const fetchCapacity = useCallback(async () => {
     const start = getDateKey(viewYear, viewMonth, 1)
     const end   = getDateKey(viewYear, viewMonth, new Date(viewYear, viewMonth + 1, 0).getDate())
     const { data } = await supabase
-      .from('daily_capacity')
-      .select('*')
+      .from('reservations')
+      .select('event_date, venue_type')
       .gte('event_date', start)
       .lte('event_date', end)
+      .neq('status', 'Cancelled')
     if (data) {
       const map: Record<string, DailyCapacity> = {}
-      data.forEach((d: DailyCapacity) => { map[d.event_date] = d })
+      data.forEach((r: { event_date: string; venue_type: string }) => {
+        if (!map[r.event_date]) {
+          map[r.event_date] = { event_date: r.event_date, indoor_count: 0, outdoor_count: 0 }
+        }
+        if (r.venue_type === 'Indoor') map[r.event_date].indoor_count++
+        else if (r.venue_type === 'Outdoor') map[r.event_date].outdoor_count++
+      })
       setCapacity(map)
     }
   }, [viewYear, viewMonth])
