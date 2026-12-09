@@ -36,25 +36,28 @@ export default function PWAInstallPrompt() {
   const [dismissed, setDismissed] = useState(false)
 
   useEffect(() => {
-    // Don't show if already installed or dismissed this session
     if (isInStandaloneMode()) return
-    if (sessionStorage.getItem("pwa-dismissed")) return
+
+    // Only suppress if user explicitly dismissed within the last 3 days
+    const dismissedAt = localStorage.getItem("pwa-dismissed-at")
+    if (dismissedAt) {
+      const diff = Date.now() - Number(dismissedAt)
+      const threeDays = 3 * 24 * 60 * 60 * 1000
+      if (diff < threeDays) return
+    }
 
     setPlatform(detectPlatform())
 
-    // Android / Desktop — listen for native prompt
     const handler = (e: Event) => {
       e.preventDefault()
       setDeferredPrompt(e as BeforeInstallPromptEvent)
-      // Slight delay so it doesn't pop immediately on load
-      setTimeout(() => setShow(true), 4000)
+      setTimeout(() => setShow(true), 3000)
     }
 
     window.addEventListener("beforeinstallprompt", handler)
 
-    // iOS — no native prompt, show guide after delay
     if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
-      setTimeout(() => setShow(true), 4000)
+      setTimeout(() => setShow(true), 3000)
     }
 
     return () => window.removeEventListener("beforeinstallprompt", handler)
@@ -77,7 +80,7 @@ export default function PWAInstallPrompt() {
   const handleDismiss = () => {
     setShow(false)
     setDismissed(true)
-    sessionStorage.setItem("pwa-dismissed", "1")
+    localStorage.setItem("pwa-dismissed-at", String(Date.now()))
   }
 
   if (dismissed || isInStandaloneMode()) return null
