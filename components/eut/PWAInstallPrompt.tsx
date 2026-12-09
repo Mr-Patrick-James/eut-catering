@@ -86,9 +86,9 @@ export default function PWAInstallPrompt() {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 120, opacity: 0 }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="fixed bottom-0 left-0 right-0 z-[500] p-4 md:p-6"
+            className="fixed bottom-0 left-0 right-0 z-[500] p-4 md:p-6 pointer-events-none"
           >
-            <div className="max-w-lg mx-auto bg-white border-4 border-black shadow-[8px_8px_0px_0px_#D32F2F]">
+            <div className="max-w-lg mx-auto bg-white border-4 border-black shadow-[8px_8px_0px_0px_#D32F2F] pointer-events-auto">
               {/* Top accent bar */}
               <div className="h-1.5 bg-[#D32F2F] w-full" />
 
@@ -119,10 +119,10 @@ export default function PWAInstallPrompt() {
                 </div>
 
                 {/* Actions */}
-                <div className="flex flex-col items-end gap-2 shrink-0">
+                <div className="flex flex-col items-end gap-3 shrink-0">
                   <button
                     onClick={handleInstall}
-                    className="flex items-center gap-2 px-4 py-2.5 bg-black text-white text-[11px] font-black tracking-widest uppercase hover:bg-[#D32F2F] transition-all shadow-[3px_3px_0px_0px_#FFD54F] hover:shadow-none active:translate-x-0.5 active:translate-y-0.5 whitespace-nowrap"
+                    className="flex items-center gap-2 px-5 py-3 bg-black text-white text-[11px] font-black tracking-widest uppercase hover:bg-[#D32F2F] transition-all shadow-[4px_4px_0px_0px_#FFD54F] hover:shadow-none active:translate-x-0.5 active:translate-y-0.5 whitespace-nowrap"
                   >
                     {platform === "ios" ? (
                       <><Share size={13} /><span>How To</span></>
@@ -132,10 +132,10 @@ export default function PWAInstallPrompt() {
                   </button>
                   <button
                     onClick={handleDismiss}
-                    className="flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-black/40 hover:text-black transition-all"
+                    className="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-black/30 hover:text-black transition-all border-b border-dashed border-black/20 hover:border-black pb-0.5"
                     aria-label="Dismiss"
                   >
-                    <X size={11} />
+                    <X size={9} />
                     <span>Not now</span>
                   </button>
                 </div>
