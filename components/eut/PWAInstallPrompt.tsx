@@ -38,14 +38,6 @@ export default function PWAInstallPrompt() {
   useEffect(() => {
     if (isInStandaloneMode()) return
 
-    // Only suppress if user explicitly dismissed within the last 3 days
-    const dismissedAt = localStorage.getItem("pwa-dismissed-at")
-    if (dismissedAt) {
-      const diff = Date.now() - Number(dismissedAt)
-      const threeDays = 3 * 24 * 60 * 60 * 1000
-      if (diff < threeDays) return
-    }
-
     setPlatform(detectPlatform())
 
     const handler = (e: Event) => {
@@ -80,7 +72,7 @@ export default function PWAInstallPrompt() {
   const handleDismiss = () => {
     setShow(false)
     setDismissed(true)
-    localStorage.setItem("pwa-dismissed-at", String(Date.now()))
+  }
   }
 
   if (dismissed || isInStandaloneMode()) return null
