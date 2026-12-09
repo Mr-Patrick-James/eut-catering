@@ -192,7 +192,7 @@ export default function CalendarView() {
 
           <div className="grid grid-cols-7">
             {Array.from({ length: firstDay }).map((_, i) => (
-              <div key={`e-${i}`} className="aspect-square p-2 border-r-2 border-b-2 border-black/5 bg-slate-50/50" />
+              <div key={`e-${i}`} className="min-h-[90px] p-2 border-r-2 border-b-2 border-black/5 bg-slate-50/50" />
             ))}
             {Array.from({ length: daysInMonth }, (_, i) => i + 1).map(day => {
               const key    = getDateKey(viewYear, viewMonth, day)
@@ -201,31 +201,71 @@ export default function CalendarView() {
               const isToday    = day === today.getDate() && viewMonth === today.getMonth() && viewYear === today.getFullYear()
               const isSelected = selectedDate === key
               const isBlocked  = status === 'blocked'
+              const indoorLeft   = MAX_INDOOR  - (cap?.indoor_count  ?? 0)
+              const outdoorLeft  = MAX_OUTDOOR - (cap?.outdoor_count ?? 0)
 
               return (
                 <button key={day} onClick={() => handleSelectDate(key)}
-                  className={`aspect-square p-2 border-r-2 border-b-2 border-black/5 relative flex flex-col items-center justify-start transition-all group
-                    ${isSelected   ? 'bg-black text-white border-black' : ''}
-                    ${!isSelected && isBlocked          ? 'bg-black/80 text-white/60' : ''}
-                    ${!isSelected && status === 'full'  ? 'bg-[#D32F2F]/10' : ''}
-                    ${!isSelected && status === 'partial' ? 'bg-[#FFD54F]/20 hover:bg-[#FFD54F]/40' : ''}
-                    ${!isSelected && status === 'available' ? 'hover:bg-slate-50' : ''}
+                  className={`min-h-[90px] p-2 border-r-2 border-b-2 border-black/10 relative flex flex-col items-start justify-start transition-all group
+                    ${isSelected                              ? 'bg-black text-white border-black ring-2 ring-inset ring-white/20' : ''}
+                    ${!isSelected && isBlocked               ? 'bg-black/80 text-white/60' : ''}
+                    ${!isSelected && status === 'full'       ? 'bg-[#D32F2F]/10 hover:bg-[#D32F2F]/20' : ''}
+                    ${!isSelected && status === 'partial'    ? 'bg-[#FFD54F]/30 hover:bg-[#FFD54F]/50' : ''}
+                    ${!isSelected && status === 'available'  ? 'hover:bg-slate-50' : ''}
                   `}
                 >
-                  <span className={`text-xs font-black ${isToday && !isSelected ? 'w-6 h-6 bg-[#D32F2F] text-white rounded-full flex items-center justify-center text-[11px]' : ''}`}>
+                  {/* Day number */}
+                  <span className={`text-sm font-black mb-1.5 ${
+                    isToday && !isSelected
+                      ? 'w-7 h-7 bg-[#D32F2F] text-white rounded-full flex items-center justify-center text-xs'
+                      : isSelected ? 'text-white' : 'text-black'
+                  }`}>
                     {day}
                   </span>
+
+                  {/* Blocked state */}
                   {isBlocked && !isSelected && (
-                    <Ban size={10} className="mt-0.5 text-white/60" />
+                    <div className="flex items-center gap-1 mt-auto">
+                      <Ban size={11} className="text-white/70 shrink-0" />
+                      <span className="text-[9px] font-black text-white/60 uppercase leading-none hidden lg:block">Blocked</span>
+                    </div>
                   )}
+
+                  {/* Slot badges */}
                   {!isBlocked && !isSelected && (
-                    <div className="hidden md:flex flex-col gap-0 mt-0.5">
-                      <span className={`text-[6px] font-black leading-none ${(MAX_INDOOR - (cap?.indoor_count ?? 0)) === 0 ? 'text-[#D32F2F]' : 'text-black/40'}`}>
-                        I:{MAX_INDOOR - (cap?.indoor_count ?? 0)}/{MAX_INDOOR}
-                      </span>
-                      <span className={`text-[6px] font-black leading-none ${(MAX_OUTDOOR - (cap?.outdoor_count ?? 0)) === 0 ? 'text-[#D32F2F]' : 'text-black/40'}`}>
-                        O:{MAX_OUTDOOR - (cap?.outdoor_count ?? 0)}/{MAX_OUTDOOR}
-                      </span>
+                    <div className="flex flex-col gap-1 w-full mt-auto">
+                      {/* Indoor */}
+                      <div className={`flex items-center justify-between px-1.5 py-0.5 rounded-sm border ${
+                        indoorLeft === 0
+                          ? 'bg-[#D32F2F] border-[#D32F2F] text-white'
+                          : 'bg-black/5 border-black/10 text-black'
+                      }`}>
+                        <span className="text-[9px] font-black uppercase leading-none">🏠</span>
+                        <span className="text-[9px] font-black leading-none">{indoorLeft}/{MAX_INDOOR}</span>
+                      </div>
+                      {/* Outdoor */}
+                      <div className={`flex items-center justify-between px-1.5 py-0.5 rounded-sm border ${
+                        outdoorLeft === 0
+                          ? 'bg-[#D32F2F] border-[#D32F2F] text-white'
+                          : 'bg-[#FFD54F]/60 border-[#FFD54F] text-black'
+                      }`}>
+                        <span className="text-[9px] font-black uppercase leading-none">☀️</span>
+                        <span className="text-[9px] font-black leading-none">{outdoorLeft}/{MAX_OUTDOOR}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Selected state — show slot count in white */}
+                  {isSelected && (
+                    <div className="flex flex-col gap-1 w-full mt-auto">
+                      <div className="flex items-center justify-between px-1.5 py-0.5 rounded-sm border border-white/20 bg-white/10">
+                        <span className="text-[9px] font-black leading-none">🏠</span>
+                        <span className="text-[9px] font-black leading-none text-white">{indoorLeft}/{MAX_INDOOR}</span>
+                      </div>
+                      <div className="flex items-center justify-between px-1.5 py-0.5 rounded-sm border border-white/20 bg-white/10">
+                        <span className="text-[9px] font-black leading-none">☀️</span>
+                        <span className="text-[9px] font-black leading-none text-white">{outdoorLeft}/{MAX_OUTDOOR}</span>
+                      </div>
                     </div>
                   )}
                 </button>
