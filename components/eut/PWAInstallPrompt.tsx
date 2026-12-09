@@ -119,21 +119,15 @@ export default function PWAInstallPrompt() {
                 </div>
 
                 {/* Actions */}
-                <div className="flex flex-col items-center gap-2 shrink-0">
+                <div className="flex flex-col items-end gap-2 shrink-0">
                   <button
                     onClick={handleInstall}
-                    className="flex items-center gap-2 px-4 py-2.5 bg-black text-white text-[11px] font-black tracking-widest uppercase hover:bg-[#D32F2F] transition-all shadow-[3px_3px_0px_0px_#FFD54F] hover:shadow-none active:translate-x-0.5 active:translate-y-0.5"
+                    className="flex items-center gap-2 px-4 py-2.5 bg-black text-white text-[11px] font-black tracking-widest uppercase hover:bg-[#D32F2F] transition-all shadow-[3px_3px_0px_0px_#FFD54F] hover:shadow-none active:translate-x-0.5 active:translate-y-0.5 whitespace-nowrap"
                   >
                     {platform === "ios" ? (
-                      <>
-                        <Share size={13} />
-                        <span>How To</span>
-                      </>
+                      <><Share size={13} /><span>How To</span></>
                     ) : (
-                      <>
-                        <Download size={13} />
-                        <span>Install</span>
-                      </>
+                      <><Download size={13} /><span>Install</span></>
                     )}
                   </button>
                   <button
@@ -141,7 +135,7 @@ export default function PWAInstallPrompt() {
                     className="flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-black/40 hover:text-black transition-all"
                     aria-label="Dismiss"
                   >
-                    <X size={12} />
+                    <X size={11} />
                     <span>Not now</span>
                   </button>
                 </div>

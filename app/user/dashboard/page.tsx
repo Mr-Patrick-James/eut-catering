@@ -1005,7 +1005,7 @@ export default function UserDashboard() {
       }
 
       const { data: profile } = await supabase
-        .from('profiles')
+        .from('users')
         .select('role, full_name')
         .eq('id', session.user.id)
         .single()
@@ -1018,7 +1018,7 @@ export default function UserDashboard() {
 
       setUser({
         username: session.user.email ?? '',
-        role: profile?.role ?? 'user',
+        role: profile?.role ?? 'customer',
         name: profile?.full_name ?? session.user.email ?? 'User',
       })
       setChecked(true)

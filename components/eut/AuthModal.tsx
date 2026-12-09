@@ -101,22 +101,14 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
     setError('')
 
     if (isLogin) {
-      // Admin shortcut
-      if (email.toLowerCase() === 'admin' && password === 'admin123') {
-        const user = { username: 'admin', role: 'Admin', name: 'Administrator' }
-        localStorage.setItem('eut_user', JSON.stringify(user))
-        onClose()
-        window.location.href = '/admin/dashboard'
-        return
-      }
       if (!isValidEmail(email)) { setError('Enter a valid email address.'); return }
       if (!password)            { setError('Please enter your password.');  return }
 
       setLoading(true)
       const { data, error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
-      setLoading(false)
 
       if (err) {
+        setLoading(false)
         setError(
           err.message === 'Email not confirmed'
             ? 'Please verify your email first. Check your inbox for the verification code.'
@@ -124,14 +116,23 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
         )
         return
       }
+
       if (data.user) {
-        localStorage.setItem('eut_user', JSON.stringify({
-          id: data.user.id, email: data.user.email,
-          name: data.user.user_metadata?.full_name ?? data.user.email,
-          role: 'User', username: data.user.email,
-        }))
+          // Check role and redirect accordingly
+        const { data: profile } = await supabase
+          .from('users')
+          .select('role')
+          .eq('id', data.user.id)
+          .single()
+
+        setLoading(false)
         onClose()
-        window.location.href = '/user/dashboard'
+
+        if (profile?.role === 'admin') {
+          window.location.href = '/admin/dashboard'
+        } else {
+          window.location.href = '/user/dashboard'
+        }
       }
 
     } else {

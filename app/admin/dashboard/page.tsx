@@ -48,9 +48,9 @@ function LoginScreen({ onLogin }: { onLogin: (user: AuthUser) => void }) {
       return
     }
 
-    // 2. Check role in profiles table
+    // 2. Check role in users table
     const { data: profile, error: profileError } = await supabase
-      .from('profiles')
+      .from('users')
       .select('role, full_name')
       .eq('id', authData.user.id)
       .single()
@@ -273,7 +273,7 @@ export default function AdminPage() {
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       if (session?.user) {
         const { data: profile } = await supabase
-          .from('profiles')
+          .from('users')
           .select('role, full_name')
           .eq('id', session.user.id)
           .single()
