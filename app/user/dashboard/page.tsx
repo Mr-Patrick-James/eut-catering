@@ -1443,6 +1443,17 @@ export default function UserDashboard() {
                   user={user}
                   onUserUpdate={(name) => setUser(u => u ? { ...u, name } : u)}
                 />
+
+                {/* Mobile-only logout button */}
+                <div className="mt-6 md:hidden">
+                  <button
+                    onClick={handleLogout}
+                    className="w-full flex items-center justify-center gap-3 py-4 border-2 border-black text-black font-black text-[11px] tracking-[0.2em] uppercase hover:bg-black hover:text-white transition-all shadow-[4px_4px_0px_0px_#D32F2F] hover:shadow-none active:translate-x-0.5 active:translate-y-0.5"
+                  >
+                    <LogOut size={14} />
+                    LOGOUT
+                  </button>
+                </div>
               </motion.div>
             )}
 
