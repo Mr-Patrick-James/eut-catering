@@ -119,7 +119,7 @@ export default function PWAInstallPrompt() {
                 </div>
 
                 {/* Actions */}
-                <div className="flex flex-col items-end gap-3 shrink-0">
+                <div className="flex flex-col items-center gap-3 shrink-0">
                   <button
                     onClick={handleInstall}
                     className="flex items-center gap-2 px-5 py-3 bg-black text-white text-[11px] font-black tracking-widest uppercase hover:bg-[#D32F2F] transition-all shadow-[4px_4px_0px_0px_#FFD54F] hover:shadow-none active:translate-x-0.5 active:translate-y-0.5 whitespace-nowrap"
@@ -132,7 +132,7 @@ export default function PWAInstallPrompt() {
                   </button>
                   <button
                     onClick={handleDismiss}
-                    className="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-black/30 hover:text-black transition-all border-b border-dashed border-black/20 hover:border-black pb-0.5"
+                    className="flex items-center gap-1.5 mt-1 text-[9px] font-black uppercase tracking-[0.2em] text-black/30 hover:text-black transition-all border-b border-dashed border-black/20 hover:border-black pb-0.5"
                     aria-label="Dismiss"
                   >
                     <X size={9} />
