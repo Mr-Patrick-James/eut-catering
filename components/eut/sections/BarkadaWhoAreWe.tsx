@@ -133,26 +133,39 @@ export default function BarkadaWhoAreWe() {
           {/* ── IMAGES ── */}
           <div className="w-full md:w-1/2 relative h-[320px] sm:h-[420px] md:h-[560px] lg:h-[650px]">
 
+            {/* Image 1 — top left, large, behind */}
             <motion.div
               style={{ y: imgY }}
               initial={{ opacity: 0, rotate: -5, scale: 0.95 }}
-              whileInView={{ opacity: 1, rotate: 2, scale: 1 }}
+              whileInView={{ opacity: 1, rotate: -2, scale: 1 }}
               viewport={{ once: false }}
               transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute top-6 sm:top-10 left-0 w-4/5 h-4/5 border-[8px] sm:border-[12px] border-white shadow-2xl z-20 overflow-hidden"
+              className="absolute top-6 sm:top-10 left-0 w-4/5 h-4/5 border-[8px] sm:border-[12px] border-white shadow-2xl z-10 overflow-hidden"
             >
               <Image src="/eut/assets/eut-images/0.jpg" alt="EUT Catering Story" fill sizes="(max-width: 768px) 90vw, 50vw" className="object-cover" />
             </motion.div>
 
+            {/* Image 2 — bottom right */}
             <motion.div
               style={{ y: img2Y }}
               initial={{ opacity: 0, x: 50 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: false }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
-              className="absolute bottom-0 right-0 w-3/5 h-1/2 border-[6px] sm:border-[8px] border-white shadow-xl z-30 hidden sm:block"
+              className="absolute bottom-0 right-0 w-3/5 h-1/2 border-[6px] sm:border-[8px] border-white shadow-xl z-20 overflow-hidden"
             >
               <Image src="/eut/assets/eut-images/7.jpg" alt="Inside EUT Catering" fill sizes="(max-width: 768px) 60vw, 33vw" className="object-cover" />
+            </motion.div>
+
+            {/* Image 3 — overlapping center between img1 and img2 */}
+            <motion.div
+              initial={{ opacity: 0, y: 40, rotate: 4 }}
+              whileInView={{ opacity: 1, y: 0, rotate: 3 }}
+              viewport={{ once: false }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.35 }}
+              className="absolute top-[35%] left-[25%] w-[55%] h-[45%] border-[6px] sm:border-[8px] border-white shadow-xl z-30 overflow-hidden"
+            >
+              <Image src="/eut/assets/eut-images/3.jpg" alt="EUT Catering Event" fill sizes="33vw" className="object-cover" />
             </motion.div>
 
             <motion.div
