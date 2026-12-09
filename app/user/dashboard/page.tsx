@@ -1072,7 +1072,7 @@ export default function UserDashboard() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F9F9F9] text-black font-sans pb-16 md:pb-0">
+    <div className="flex min-h-screen bg-[#F9F9F9] text-black font-sans pb-24 md:pb-0">
 
       {/* Sidebar — desktop only (hidden on mobile, bottom tab bar used instead) */}
       <aside className={`fixed md:sticky top-0 h-screen w-72 bg-white border-r-2 border-black flex-col z-50 transition-transform duration-300 hidden md:flex`}>
@@ -1465,22 +1465,28 @@ export default function UserDashboard() {
       </AnimatePresence>
 
       {/* ── Bottom Tab Bar — mobile only ── */}
-      <nav className="fixed bottom-0 left-0 right-0 h-16 bg-white border-t-2 border-black flex md:hidden z-40">
-        {navItems.map(item => {
-          const isActive = activeTab === item.name
-          return (
-            <button
-              key={item.name}
-              onClick={() => setActiveTab(item.name)}
-              className={`flex-1 flex flex-col items-center justify-center gap-0.5 transition-all ${
-                isActive ? 'text-[#D32F2F] bg-[#FFF5F5]' : 'text-black/40'
-              }`}
-            >
-              <item.icon size={18} className={isActive ? 'text-[#D32F2F]' : ''} />
-              <span className="text-[8px] font-black uppercase tracking-wide leading-none">{item.name.split(' ')[0]}</span>
-            </button>
-          )
-        })}
+      <nav className="fixed bottom-4 left-4 right-4 md:hidden z-40">
+        <div className="bg-white border-2 border-black/20 shadow-[0_4px_20px_rgba(211,47,47,0.25)] rounded-2xl flex overflow-hidden">
+          {navItems.map(item => {
+            const isActive = activeTab === item.name
+            return (
+              <button
+                key={item.name}
+                onClick={() => setActiveTab(item.name)}
+                className={`flex-1 flex flex-col items-center justify-center gap-1 py-3 transition-all relative ${
+                  isActive
+                    ? 'bg-[#D32F2F] text-white shadow-[inset_-3px_-3px_0px_0px_#000]'
+                    : 'text-black/30 hover:text-black/60'
+                }`}
+              >
+                <item.icon size={16} strokeWidth={isActive ? 2.5 : 1.8} />
+                <span className="text-[7px] font-black uppercase tracking-wide leading-none">
+                  {item.name.split(' ')[0]}
+                </span>
+              </button>
+            )
+          })}
+        </div>
       </nav>
     </div>
   )
