@@ -998,15 +998,31 @@ export default function UserDashboard() {
   const [loading, setLoading]           = useState(true)
 
   useEffect(() => {
-    const stored = localStorage.getItem('eut_user')
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored)
-        if (parsed.role !== 'Admin') setUser(parsed)
-        else window.location.href = '/admin/dashboard'
-      } catch { /* ignore */ }
-    }
-    setChecked(true)
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (!session?.user) {
+        setChecked(true)
+        return
+      }
+
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role, full_name')
+        .eq('id', session.user.id)
+        .single()
+
+      // Admins belong in the admin dashboard
+      if (profile?.role === 'admin') {
+        window.location.href = '/admin/dashboard'
+        return
+      }
+
+      setUser({
+        username: session.user.email ?? '',
+        role: profile?.role ?? 'user',
+        name: profile?.full_name ?? session.user.email ?? 'User',
+      })
+      setChecked(true)
+    })
   }, [])
 
   const fetchData = useCallback(async () => {
@@ -1038,8 +1054,8 @@ export default function UserDashboard() {
     fetchReservations()
   }, [fetchData, fetchReservations])
 
-  const handleLogout = () => {
-    localStorage.removeItem('eut_user')
+  const handleLogout = async () => {
+    await supabase.auth.signOut()
     window.location.href = '/'
   }
 

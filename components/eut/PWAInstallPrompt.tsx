@@ -114,43 +114,44 @@ export default function PWAInstallPrompt() {
 
                 {/* Text */}
                 <div className="flex-1 min-w-0">
-                  <p className="text-[9px] font-black tracking-[0.3em] uppercase text-[#D32F2F] leading-none mb-0.5">
+                  <p style={{ fontSize: '9px', fontWeight: 900, letterSpacing: '0.3em', textTransform: 'uppercase', color: '#D32F2F', lineHeight: 1, marginBottom: '4px' }}>
                     Install App
                   </p>
-                  <p className="text-sm font-black uppercase tracking-tighter leading-tight">
-                    EUT CaterEase
+                  <p style={{ fontSize: '15px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '-0.02em', lineHeight: 1.2, color: '#000000' }}>
+                    EUT <span style={{ color: '#D32F2F' }}>CaterEase</span>
                   </p>
-                  <p className="text-[10px] text-black/50 font-semibold leading-tight mt-0.5">
+                  <p style={{ fontSize: '11px', color: '#666666', fontWeight: 600, marginTop: '3px', lineHeight: 1.3 }}>
                     {platform === "ios"
-                      ? "Add to your Home Screen for the best experience"
+                      ? "Add to Home Screen for the best experience"
                       : "Install for faster access — works offline too"}
                   </p>
                 </div>
 
                 {/* Actions */}
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-col items-center gap-2 shrink-0">
                   <button
                     onClick={handleInstall}
-                    className="flex items-center gap-2 px-4 py-2.5 bg-black text-white text-[10px] font-black tracking-widest uppercase hover:bg-[#D32F2F] transition-all shadow-[3px_3px_0px_0px_#FFD54F] hover:shadow-none active:translate-x-0.5 active:translate-y-0.5"
+                    className="flex items-center gap-2 px-4 py-2.5 bg-black text-white text-[11px] font-black tracking-widest uppercase hover:bg-[#D32F2F] transition-all shadow-[3px_3px_0px_0px_#FFD54F] hover:shadow-none active:translate-x-0.5 active:translate-y-0.5"
                   >
                     {platform === "ios" ? (
                       <>
-                        <Share size={12} />
-                        <span className="hidden sm:inline">How To</span>
+                        <Share size={13} />
+                        <span>How To</span>
                       </>
                     ) : (
                       <>
-                        <Download size={12} />
-                        <span className="hidden sm:inline">Install</span>
+                        <Download size={13} />
+                        <span>Install</span>
                       </>
                     )}
                   </button>
                   <button
                     onClick={handleDismiss}
-                    className="p-2 border-2 border-black/20 hover:border-black hover:bg-black hover:text-white transition-all"
+                    className="flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-black/40 hover:text-black transition-all"
                     aria-label="Dismiss"
                   >
-                    <X size={14} />
+                    <X size={12} />
+                    <span>Not now</span>
                   </button>
                 </div>
               </div>

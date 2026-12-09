@@ -4,7 +4,8 @@ export const dynamic = 'force-dynamic'
 
 import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Bell, Search, User, Lock, ArrowRight, Menu } from 'lucide-react'
+import { Bell, Search, User, Lock, ArrowRight, Menu, Mail, Eye, EyeOff } from 'lucide-react'
+import { supabase } from '@/lib/supabase'
 
 import Sidebar from '@/components/admin/Sidebar'
 import NotificationPanel, { useNotifCount } from '@/components/admin/NotificationPanel'
@@ -19,31 +20,61 @@ import BranchPerformanceView from '@/components/admin/BranchPerformanceView'
 import BroadcastView from '@/components/admin/BroadcastView'
 import SystemSettings from '@/components/admin/SystemSettings'
 
-// ── Credentials ──────────────────────────────────────────────
-const CREDENTIALS: Record<string, { password: string; role: string; name: string }> = {
-  admin: { password: 'admin123', role: 'Admin', name: 'Administrator' },
-  user:  { password: 'user123',  role: 'User',  name: 'User' },
-}
-
-interface AuthUser { username: string; role: string; name: string }
+interface AuthUser { email: string; role: string; name: string }
 
 // ── Login Screen ─────────────────────────────────────────────
 function LoginScreen({ onLogin }: { onLogin: (user: AuthUser) => void }) {
-  const [username, setUsername] = useState('')
+  const [email, setEmail]       = useState('')
   const [password, setPassword] = useState('')
+  const [showPw, setShowPw]     = useState(false)
   const [error, setError]       = useState('')
+  const [loading, setLoading]   = useState(false)
   const [hovered, setHovered]   = useState(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const cred = CREDENTIALS[username.toLowerCase()]
-    if (cred && cred.password === password) {
-      const user = { username: username.toLowerCase(), role: cred.role, name: cred.name }
-      localStorage.setItem('eut_user', JSON.stringify(user))
-      onLogin(user)
-    } else {
-      setError('Invalid username or password.')
+    setError('')
+    setLoading(true)
+
+    // 1. Sign in with Supabase Auth
+    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    })
+
+    if (authError || !authData.user) {
+      setError('Invalid email or password.')
+      setLoading(false)
+      return
     }
+
+    // 2. Check role in profiles table
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('role, full_name')
+      .eq('id', authData.user.id)
+      .single()
+
+    if (profileError || !profile) {
+      setError('Account not found. Please contact support.')
+      await supabase.auth.signOut()
+      setLoading(false)
+      return
+    }
+
+    if (profile.role !== 'admin') {
+      setError('Access denied. Admin accounts only.')
+      await supabase.auth.signOut()
+      setLoading(false)
+      return
+    }
+
+    onLogin({
+      email: authData.user.email ?? email,
+      role: 'Admin',
+      name: profile.full_name ?? 'Administrator',
+    })
+    setLoading(false)
   }
 
   return (
@@ -83,14 +114,14 @@ function LoginScreen({ onLogin }: { onLogin: (user: AuthUser) => void }) {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-1.5">
-              <label className="text-[10px] font-black tracking-widest uppercase text-black/40">Username</label>
+              <label className="text-[10px] font-black tracking-widest uppercase text-black/40">Email</label>
               <div className="relative">
-                <User size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#D32F2F]" strokeWidth={3} />
+                <Mail size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#D32F2F]" strokeWidth={3} />
                 <input
-                  type="text"
-                  value={username}
-                  onChange={e => { setUsername(e.target.value); setError('') }}
-                  placeholder="admin or user"
+                  type="email"
+                  value={email}
+                  onChange={e => { setEmail(e.target.value); setError('') }}
+                  placeholder="admin@eutcaterease.com"
                   className="w-full bg-[#F9F9F9] border-2 border-black/10 p-3 pl-9 text-xs font-semibold placeholder:text-black/20 focus:border-[#D32F2F] focus:outline-none transition-colors"
                   required
                 />
@@ -102,13 +133,20 @@ function LoginScreen({ onLogin }: { onLogin: (user: AuthUser) => void }) {
               <div className="relative">
                 <Lock size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#D32F2F]" strokeWidth={3} />
                 <input
-                  type="password"
+                  type={showPw ? 'text' : 'password'}
                   value={password}
                   onChange={e => { setPassword(e.target.value); setError('') }}
                   placeholder="••••••••"
-                  className="w-full bg-[#F9F9F9] border-2 border-black/10 p-3 pl-9 text-xs font-semibold focus:border-[#D32F2F] focus:outline-none transition-colors"
+                  className="w-full bg-[#F9F9F9] border-2 border-black/10 p-3 pl-9 pr-10 text-xs font-semibold focus:border-[#D32F2F] focus:outline-none transition-colors"
                   required
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPw(v => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-black/30 hover:text-black transition-colors"
+                >
+                  {showPw ? <EyeOff size={14} /> : <Eye size={14} />}
+                </button>
               </div>
             </div>
 
@@ -118,14 +156,17 @@ function LoginScreen({ onLogin }: { onLogin: (user: AuthUser) => void }) {
 
             <button
               type="submit"
+              disabled={loading}
               onMouseEnter={() => setHovered(true)}
               onMouseLeave={() => setHovered(false)}
-              className="w-full bg-[#D32F2F] text-white py-4 font-black tracking-[0.3em] text-xs uppercase flex items-center justify-center gap-3 hover:bg-black transition-all duration-300 shadow-[4px_4px_0px_0px_#000] hover:shadow-none hover:translate-x-1 hover:translate-y-1 mt-2"
+              className="w-full bg-[#D32F2F] text-white py-4 font-black tracking-[0.3em] text-xs uppercase flex items-center justify-center gap-3 hover:bg-black transition-all duration-300 shadow-[4px_4px_0px_0px_#000] hover:shadow-none hover:translate-x-1 hover:translate-y-1 mt-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:shadow-none"
             >
-              <span>SIGN IN</span>
-              <motion.div animate={{ x: hovered ? 5 : 0 }}>
-                <ArrowRight size={14} strokeWidth={3} />
-              </motion.div>
+              <span>{loading ? 'SIGNING IN...' : 'SIGN IN'}</span>
+              {!loading && (
+                <motion.div animate={{ x: hovered ? 5 : 0 }}>
+                  <ArrowRight size={14} strokeWidth={3} />
+                </motion.div>
+              )}
             </button>
           </form>
         </div>
@@ -228,27 +269,42 @@ export default function AdminPage() {
   const [checked, setChecked] = useState(false)
 
   useEffect(() => {
-    const stored = localStorage.getItem('eut_user')
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored)
-        if (parsed.role === 'Admin') {
-          setUser(parsed)
-        } else {
-          window.location.href = '/user/dashboard'
-          return
+    // Check existing Supabase session on mount
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (session?.user) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('role, full_name')
+          .eq('id', session.user.id)
+          .single()
+
+        if (profile?.role === 'admin') {
+          setUser({
+            email: session.user.email ?? '',
+            role: 'Admin',
+            name: profile.full_name ?? 'Administrator',
+          })
         }
-      } catch { /* ignore */ }
-    }
-    setChecked(true)
+      }
+      setChecked(true)
+    })
+
+    // Listen for auth state changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) {
+        setUser(null)
+      }
+    })
+
+    return () => subscription.unsubscribe()
   }, [])
 
-  const handleLogout = () => {
-    localStorage.removeItem('eut_user')
-    window.location.href = '/'
+  const handleLogout = async () => {
+    await supabase.auth.signOut()
+    setUser(null)
   }
 
-  if (!checked) return null // wait for hydration
+  if (!checked) return null
 
   if (!user) return <LoginScreen onLogin={setUser} />
 

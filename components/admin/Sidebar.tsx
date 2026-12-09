@@ -104,7 +104,7 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout, isMobileOpe
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 p-4 space-y-5 mt-4 overflow-y-auto overflow-x-hidden">
+      <nav className="flex-1 p-4 space-y-5 mt-4 overflow-y-auto overflow-x-hidden min-h-0">
         {sections.map((section) => (
           <div key={section.title} className="space-y-1">
             {!isCollapsed && (
