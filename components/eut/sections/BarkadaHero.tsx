@@ -233,7 +233,7 @@ export default function BarkadaHero() {
               animate={{ opacity: showIntro ? 0 : 1, x: showIntro ? 20 : 0 }}
               transition={{ delay: 0.4 }}
               onClick={() => setIsMenuOpen(true)}
-              className="group md:hidden flex items-center gap-3 px-6 py-3 bg-black text-white rounded-none shadow-lg hover:bg-[#D32F2F] transition-all duration-300 pointer-events-auto active:scale-95"
+              className="group hidden flex items-center gap-3 px-6 py-3 bg-black text-white rounded-none shadow-lg hover:bg-[#D32F2F] transition-all duration-300 pointer-events-auto active:scale-95"
             >
               <span className="text-[10px] font-black tracking-widest uppercase">MENU</span>
               <div className="w-6 h-6 flex items-center justify-center transition-colors">
