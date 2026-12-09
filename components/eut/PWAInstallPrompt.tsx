@@ -73,7 +73,6 @@ export default function PWAInstallPrompt() {
     setShow(false)
     setDismissed(true)
   }
-  }
 
   if (dismissed || isInStandaloneMode()) return null
 
