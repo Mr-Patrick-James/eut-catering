@@ -92,9 +92,9 @@ export default function PWAInstallPrompt() {
               {/* Top accent bar */}
               <div className="h-1.5 bg-[#D32F2F] w-full" />
 
-              <div className="p-4 md:p-5 flex items-center gap-4">
+              <div className="p-3 md:p-5 flex items-center gap-3">
                 {/* App icon */}
-                <div className="relative w-14 h-14 shrink-0 border-2 border-black overflow-hidden">
+                <div className="relative w-11 h-11 md:w-14 md:h-14 shrink-0 border-2 border-black overflow-hidden">
                   <Image
                     src="/icons/icon-96x96.png"
                     alt="EUT CaterEase"
@@ -105,37 +105,37 @@ export default function PWAInstallPrompt() {
 
                 {/* Text */}
                 <div className="flex-1 min-w-0">
-                  <p style={{ fontSize: '9px', fontWeight: 900, letterSpacing: '0.3em', textTransform: 'uppercase', color: '#D32F2F', lineHeight: 1, marginBottom: '4px' }}>
+                  <p style={{ fontSize: '8px', fontWeight: 900, letterSpacing: '0.3em', textTransform: 'uppercase', color: '#D32F2F', lineHeight: 1, marginBottom: '3px' }}>
                     Install App
                   </p>
-                  <p style={{ fontSize: '15px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '-0.02em', lineHeight: 1.2, color: '#000000' }}>
+                  <p style={{ fontSize: '12px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '-0.02em', lineHeight: 1.2, color: '#000000' }}>
                     EUT <span style={{ color: '#D32F2F' }}>CaterEase</span>
                   </p>
-                  <p style={{ fontSize: '11px', color: '#666666', fontWeight: 600, marginTop: '3px', lineHeight: 1.3 }}>
+                  <p style={{ fontSize: '10px', color: '#666666', fontWeight: 600, marginTop: '2px', lineHeight: 1.3 }}>
                     {platform === "ios"
-                      ? "Add to Home Screen for the best experience"
-                      : "Install for faster access — works offline too"}
+                      ? "Add to Home Screen"
+                      : "Faster access — works offline"}
                   </p>
                 </div>
 
                 {/* Actions */}
-                <div className="flex flex-col items-center gap-3 shrink-0">
+                <div className="flex flex-col items-center gap-2 shrink-0">
                   <button
                     onClick={handleInstall}
-                    className="flex items-center gap-2 px-5 py-3 bg-black text-white text-[11px] font-black tracking-widest uppercase hover:bg-[#D32F2F] transition-all shadow-[4px_4px_0px_0px_#FFD54F] hover:shadow-none active:translate-x-0.5 active:translate-y-0.5 whitespace-nowrap"
+                    className="flex items-center gap-1.5 px-3 md:px-5 py-2 md:py-3 bg-black text-white text-[10px] font-black tracking-widest uppercase hover:bg-[#D32F2F] transition-all shadow-[3px_3px_0px_0px_#FFD54F] hover:shadow-none active:translate-x-0.5 active:translate-y-0.5 whitespace-nowrap"
                   >
                     {platform === "ios" ? (
-                      <><Share size={13} /><span>How To</span></>
+                      <><Share size={11} /><span>How To</span></>
                     ) : (
-                      <><Download size={13} /><span>Install</span></>
+                      <><Download size={11} /><span>Install</span></>
                     )}
                   </button>
                   <button
                     onClick={handleDismiss}
-                    className="flex items-center gap-1.5 mt-1 text-[9px] font-black uppercase tracking-[0.2em] text-black/30 hover:text-black transition-all border-b border-dashed border-black/20 hover:border-black pb-0.5"
+                    className="flex items-center gap-1 mt-1 text-[8px] font-black uppercase tracking-[0.2em] text-black/30 hover:text-black transition-all border-b border-dashed border-black/20 hover:border-black pb-0.5"
                     aria-label="Dismiss"
                   >
-                    <X size={9} />
+                    <X size={8} />
                     <span>Not now</span>
                   </button>
                 </div>
