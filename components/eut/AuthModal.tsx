@@ -68,7 +68,7 @@ function OTPInput({ value, onChange }: { value: string[]; onChange: (v: string[]
   )
 }
 
-type Step = 'form' | 'otp'
+type Step = 'form' | 'otp' | 'forgot'
 
 export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
   const [hovered, setHovered]   = useState(false)
@@ -85,8 +85,28 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
   const [resending, setResending] = useState(false)
   const passwordRef = useRef('')
 
+  // ── Forgot password state ────────────────────────────
+  const [forgotEmail, setForgotEmail]         = useState('')
+  const [forgotLoading, setForgotLoading]     = useState(false)
+  const [forgotError, setForgotError]         = useState('')
+  const [forgotSent, setForgotSent]           = useState(false)
+
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const touch = (f: string) => setTouched(t => ({ ...t, [f]: true }))
+
+  // ── Send password reset email ────────────────────────
+  const handleForgotSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setForgotError('')
+    if (!isValidEmail(forgotEmail)) { setForgotError('Enter a valid email address.'); return }
+    setForgotLoading(true)
+    const { error: err } = await supabase.auth.resetPasswordForEmail(forgotEmail.trim(), {
+      redirectTo: 'https://eut-catering.vercel.app/reset-password',
+    })
+    setForgotLoading(false)
+    if (err) { setForgotError(err.message); return }
+    setForgotSent(true)
+  }
 
   const nameErr  = touched.name     && !isValidName(name)   ? 'Name must be at least 2 letters.' : ''
   const emailErr = touched.email    && !isValidEmail(email) ? 'Enter a valid email address.' : ''
@@ -259,10 +279,10 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
                 </span>
               </div>
               <h2 className="text-2xl font-[1000] text-black tracking-tighter uppercase">
-                {step === 'otp' ? 'VERIFY EMAIL' : isLogin ? 'WELCOME BACK' : 'CREATE ACCOUNT'}
+                {step === 'otp' ? 'VERIFY EMAIL' : step === 'forgot' ? 'FORGOT PASSWORD' : isLogin ? 'WELCOME BACK' : 'CREATE ACCOUNT'}
               </h2>
               <p className="text-[11px] font-black tracking-[0.2em] uppercase text-black/40 mt-1">
-                {step === 'otp' ? `Code sent to ${email}` : isLogin ? 'Sign in to your account' : 'Join EUT CaterEase today'}
+                {step === 'otp' ? `Code sent to ${email}` : step === 'forgot' ? 'We\'ll send you a reset link' : isLogin ? 'Sign in to your account' : 'Join EUT CaterEase today'}
               </p>
               <div className={`h-1 w-10 mt-3 ${isLogin ? 'bg-[#D32F2F]' : 'bg-[#FFD54F]'}`} />
             </div>
@@ -299,6 +319,68 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
                   </button>
                 </div>
               </div>
+
+            ) : step === 'forgot' ? (
+            /* ── FORGOT PASSWORD STEP ── */
+            <div className="space-y-5">
+              {forgotSent ? (
+                <div className="flex flex-col items-center gap-4 py-4">
+                  <div className="w-12 h-12 bg-[#D32F2F] flex items-center justify-center">
+                    <Mail size={22} className="text-white" strokeWidth={3} />
+                  </div>
+                  <p className="text-center text-xs font-black uppercase tracking-widest text-black">
+                    Check your email for a reset link
+                  </p>
+                  <p className="text-center text-[10px] font-semibold text-black/40 leading-relaxed">
+                    We sent a password reset link to <strong className="text-black">{forgotEmail}</strong>.
+                    It may take a minute to arrive.
+                  </p>
+                </div>
+              ) : (
+                <form onSubmit={handleForgotSubmit} className="space-y-4" noValidate>
+                  <p className="text-[10px] font-black text-black/40 uppercase tracking-widest leading-relaxed">
+                    Enter the email address associated with your account and we&apos;ll send you a reset link.
+                  </p>
+                  <div>
+                    <label className="text-[10px] font-black tracking-widest text-black/40 uppercase ml-1">Email Address</label>
+                    <div className="relative mt-1.5">
+                      <Mail size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#D32F2F]" strokeWidth={3} />
+                      <input
+                        type="email"
+                        value={forgotEmail}
+                        onChange={e => { setForgotEmail(e.target.value); setForgotError('') }}
+                        placeholder="you@email.com"
+                        className={`w-full bg-[#F9F9F9] border-2 p-3.5 pl-11 text-xs font-semibold text-black placeholder:text-black/20 focus:outline-none transition-colors ${forgotError ? 'border-[#D32F2F]' : 'border-black/10 focus:border-[#D32F2F]'}`}
+                      />
+                    </div>
+                    {forgotError && (
+                      <div className="flex items-start gap-2 p-3 bg-[#D32F2F]/5 border-2 border-[#D32F2F]/20 mt-2">
+                        <AlertCircle size={13} className="text-[#D32F2F] shrink-0 mt-0.5" />
+                        <p className="text-[10px] font-black text-[#D32F2F] uppercase tracking-wide">{forgotError}</p>
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={forgotLoading}
+                    className="w-full bg-[#D32F2F] text-white py-4 font-black tracking-[0.3em] text-xs uppercase flex items-center justify-center gap-3 hover:bg-black transition-all duration-300 shadow-[4px_4px_0px_0px_#000] hover:shadow-none hover:translate-x-1 hover:translate-y-1 disabled:opacity-60 disabled:cursor-not-allowed disabled:translate-x-0 disabled:translate-y-0"
+                  >
+                    {forgotLoading
+                      ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      : 'SEND RESET LINK →'
+                    }
+                  </button>
+                </form>
+              )}
+              <div className="pt-4 border-t-2 border-dashed border-black/10 text-center">
+                <button
+                  onClick={() => { setStep('form'); setForgotEmail(''); setForgotError(''); setForgotSent(false) }}
+                  className="text-[10px] font-black text-[#D32F2F] uppercase tracking-widest hover:underline"
+                >
+                  ← Back to login
+                </button>
+              </div>
+            </div>
 
             ) : (
             /* ── FORM STEP ── */
@@ -349,6 +431,17 @@ export default function AuthModal({ mode, onClose, onSwitch }: AuthModalProps) {
                 <FieldError msg={passErr} />
                 {!isLogin && !passErr && (
                   <p className="text-[9px] text-black/30 font-semibold mt-1 ml-1">Minimum 8 characters</p>
+                )}
+                {isLogin && (
+                  <div className="text-right mt-1">
+                    <button
+                      type="button"
+                      onClick={() => { setStep('forgot'); setForgotEmail(email); setForgotError(''); setForgotSent(false) }}
+                      className="text-[10px] font-black text-[#D32F2F] uppercase tracking-widest hover:underline"
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
                 )}
               </div>
 

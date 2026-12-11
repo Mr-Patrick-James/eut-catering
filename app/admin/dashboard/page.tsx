@@ -31,6 +31,29 @@ function LoginScreen({ onLogin }: { onLogin: (user: AuthUser) => void }) {
   const [loading, setLoading]   = useState(false)
   const [hovered, setHovered]   = useState(false)
 
+  // ── Forgot password state ────────────────────────────
+  const [showForgot, setShowForgot]           = useState(false)
+  const [forgotEmail, setForgotEmail]         = useState('')
+  const [forgotLoading, setForgotLoading]     = useState(false)
+  const [forgotError, setForgotError]         = useState('')
+  const [forgotSent, setForgotSent]           = useState(false)
+
+  const handleForgotSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setForgotError('')
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(forgotEmail.trim())) {
+      setForgotError('Enter a valid email address.')
+      return
+    }
+    setForgotLoading(true)
+    const { error: err } = await supabase.auth.resetPasswordForEmail(forgotEmail.trim(), {
+      redirectTo: 'https://eut-catering.vercel.app/reset-password',
+    })
+    setForgotLoading(false)
+    if (err) { setForgotError(err.message); return }
+    setForgotSent(true)
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
@@ -107,11 +130,72 @@ function LoginScreen({ onLogin }: { onLogin: (user: AuthUser) => void }) {
               <span className="text-black mx-1">U</span>
               <span className="text-[#D32F2F]">T</span>
             </div>
-            <h2 className="text-xl font-[1000] uppercase tracking-tighter text-black">ADMIN PANEL</h2>
-            <p className="text-[10px] font-black tracking-[0.2em] uppercase text-black/40 mt-1">Sign in to continue</p>
+            <h2 className="text-xl font-[1000] uppercase tracking-tighter text-black">
+              {showForgot ? 'FORGOT PASSWORD' : 'ADMIN PANEL'}
+            </h2>
+            <p className="text-[10px] font-black tracking-[0.2em] uppercase text-black/40 mt-1">
+              {showForgot ? "We'll send you a reset link" : 'Sign in to continue'}
+            </p>
             <div className="h-1 w-10 bg-[#D32F2F] mt-3" />
           </div>
 
+          {/* ── Forgot Password Form ── */}
+          {showForgot ? (
+            <div className="space-y-5">
+              {forgotSent ? (
+                <div className="flex flex-col items-center gap-4 py-4">
+                  <div className="w-12 h-12 bg-[#D32F2F] flex items-center justify-center">
+                    <Mail size={22} className="text-white" strokeWidth={3} />
+                  </div>
+                  <p className="text-center text-xs font-black uppercase tracking-widest text-black">
+                    Check your email for a reset link
+                  </p>
+                  <p className="text-center text-[10px] font-semibold text-black/40 leading-relaxed">
+                    We sent a password reset link to <strong className="text-black">{forgotEmail}</strong>.
+                    It may take a minute to arrive.
+                  </p>
+                </div>
+              ) : (
+                <form onSubmit={handleForgotSubmit} className="space-y-4" noValidate>
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-black tracking-widest uppercase text-black/40">Email</label>
+                    <div className="relative">
+                      <Mail size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#D32F2F]" strokeWidth={3} />
+                      <input
+                        type="email"
+                        value={forgotEmail}
+                        onChange={e => { setForgotEmail(e.target.value); setForgotError('') }}
+                        placeholder="admin@eutcaterease.com"
+                        className={`w-full bg-[#F9F9F9] border-2 p-3 pl-9 text-xs font-semibold placeholder:text-black/20 focus:outline-none transition-colors ${forgotError ? 'border-[#D32F2F]' : 'border-black/10 focus:border-[#D32F2F]'}`}
+                      />
+                    </div>
+                    {forgotError && (
+                      <p className="text-[10px] font-black text-[#D32F2F] uppercase tracking-widest">{forgotError}</p>
+                    )}
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={forgotLoading}
+                    className="w-full bg-[#D32F2F] text-white py-4 font-black tracking-[0.3em] text-xs uppercase flex items-center justify-center gap-3 hover:bg-black transition-all duration-300 shadow-[4px_4px_0px_0px_#000] hover:shadow-none hover:translate-x-1 hover:translate-y-1 mt-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:shadow-none"
+                  >
+                    {forgotLoading
+                      ? <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin inline-block" />
+                      : 'SEND RESET LINK →'
+                    }
+                  </button>
+                </form>
+              )}
+              <div className="pt-4 border-t-2 border-dashed border-black/10 text-center">
+                <button
+                  onClick={() => { setShowForgot(false); setForgotEmail(''); setForgotError(''); setForgotSent(false) }}
+                  className="text-[10px] font-black text-[#D32F2F] uppercase tracking-widest hover:underline"
+                >
+                  ← Back to login
+                </button>
+              </div>
+            </div>
+          ) : (
+          /* ── Login Form ── */
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-1.5">
               <label className="text-[10px] font-black tracking-widest uppercase text-black/40">Email</label>
@@ -148,6 +232,15 @@ function LoginScreen({ onLogin }: { onLogin: (user: AuthUser) => void }) {
                   {showPw ? <EyeOff size={14} /> : <Eye size={14} />}
                 </button>
               </div>
+              <div className="text-right">
+                <button
+                  type="button"
+                  onClick={() => { setShowForgot(true); setForgotEmail(email); setForgotError(''); setForgotSent(false) }}
+                  className="text-[10px] font-black text-[#D32F2F] uppercase tracking-widest hover:underline"
+                >
+                  Forgot password?
+                </button>
+              </div>
             </div>
 
             {error && (
@@ -169,6 +262,7 @@ function LoginScreen({ onLogin }: { onLogin: (user: AuthUser) => void }) {
               )}
             </button>
           </form>
+          )}
         </div>
       </motion.div>
     </div>
