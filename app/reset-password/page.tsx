@@ -155,7 +155,8 @@ export default function ResetPasswordPage() {
                     value={password}
                     onChange={e => { setPassword(e.target.value); setError('') }}
                     placeholder="••••••••"
-                    className="w-full bg-[#F9F9F9] border-2 border-black/10 p-3 pl-9 pr-10 text-xs font-semibold focus:border-[#D32F2F] focus:outline-none transition-colors"
+                    style={{ color: '#000000', backgroundColor: '#F9F9F9' }}
+                    className="w-full border-2 border-black/10 p-3 pl-9 pr-10 text-xs font-semibold focus:border-[#D32F2F] focus:outline-none transition-colors"
                   />
                   <button
                     type="button"
@@ -178,7 +179,8 @@ export default function ResetPasswordPage() {
                     value={confirmPw}
                     onChange={e => { setConfirmPw(e.target.value); setError('') }}
                     placeholder="••••••••"
-                    className="w-full bg-[#F9F9F9] border-2 border-black/10 p-3 pl-9 pr-10 text-xs font-semibold focus:border-[#D32F2F] focus:outline-none transition-colors"
+                    style={{ color: '#000000', backgroundColor: '#F9F9F9' }}
+                    className="w-full border-2 border-black/10 p-3 pl-9 pr-10 text-xs font-semibold focus:border-[#D32F2F] focus:outline-none transition-colors"
                   />
                   <button
                     type="button"
