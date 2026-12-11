@@ -63,7 +63,8 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout, isMobileOpe
     <motion.aside
       animate={{ width: isCollapsed ? 80 : 280 }}
       transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-      className={`fixed md:sticky top-0 h-screen bg-white border-r-2 border-black flex flex-col z-50 transition-transform duration-300 ${isMobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
+      className={`fixed md:sticky top-0 bg-white border-r-2 border-black flex flex-col z-50 transition-transform duration-300 ${isMobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
+      style={{ height: '100dvh' }}
     >
       {/* Collapse toggle — desktop only */}
       <button
