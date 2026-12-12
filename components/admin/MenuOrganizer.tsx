@@ -295,6 +295,32 @@ function ChecklistEditor({
         className="w-full py-2 border-2 border-dashed border-black/20 text-[10px] font-black uppercase tracking-widest text-black/40 hover:border-black hover:text-black transition-colors flex items-center justify-center gap-1">
         <Plus size={11} /> Add Row
       </button>
+
+      {/* Live base price total */}
+      {(() => {
+        const total = calcBasePrice(value)
+        const skipped = value.filter(r => r.charge && r.charge.toLowerCase().includes('n/a')).length
+        return (
+          <div className="border-t-2 border-black/10 pt-3 mt-1">
+            <div className="flex items-center justify-between bg-[#F9F9F9] border-2 border-black px-4 py-3">
+              <div>
+                <p className="text-[9px] font-black uppercase tracking-widest text-black/40">Calculated Base Price</p>
+                {skipped > 0 && (
+                  <p className="text-[8px] font-semibold text-black/30 mt-0.5">{skipped} N/A item{skipped > 1 ? 's' : ''} excluded</p>
+                )}
+              </div>
+              <div className="text-right">
+                <p className="text-xl font-[1000] tracking-tighter text-black">
+                  ₱{total.toLocaleString()}
+                </p>
+                {total === 0 && (
+                  <p className="text-[8px] font-black text-black/30 uppercase">No numeric charges yet</p>
+                )}
+              </div>
+            </div>
+          </div>
+        )
+      })()}
     </div>
   )
 }
