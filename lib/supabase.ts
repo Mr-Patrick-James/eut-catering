@@ -27,6 +27,7 @@ export interface Package {
   includes?: string[] | null
   checklist?: PackageChecklistItem[] | null
   notes?: string | null
+  base_price?: number | null
 }
 
 export interface MenuItem {
@@ -55,6 +56,7 @@ export interface Reservation {
   event_location?: string | null
   status: string
   created_at: string
+  total_price?: number | null
 }
 
 export interface DailyCapacity {

@@ -1268,9 +1268,23 @@ export default function UserDashboard() {
                               ))}
                             </div>
                             {res.status === 'Confirmed' && (
-                              <div className="mt-4 p-3 bg-green-50 border border-green-200 flex items-center gap-2">
-                                <CheckCircle size={14} className="text-green-600 shrink-0" />
-                                <p className="text-[10px] font-semibold text-green-700">Confirmed! Please visit EUT Catering to pay your down payment.</p>
+                              <div className="mt-4 space-y-2">
+                                {res.total_price != null && res.total_price > 0 && (
+                                  <div className="p-3 bg-[#FFD54F]/20 border-2 border-black flex items-center justify-between">
+                                    <div>
+                                      <p className="text-[8px] font-black uppercase tracking-widest text-black/40">Package Base Price</p>
+                                      <p className="text-lg font-[1000] tracking-tighter text-black">₱{res.total_price.toLocaleString()}</p>
+                                    </div>
+                                    <div className="text-right">
+                                      <p className="text-[8px] font-black uppercase tracking-widest text-black/40">Down Payment</p>
+                                      <p className="text-sm font-black text-[#D32F2F]">Visit EUT to pay</p>
+                                    </div>
+                                  </div>
+                                )}
+                                <div className="p-3 bg-green-50 border border-green-200 flex items-center gap-2">
+                                  <CheckCircle size={14} className="text-green-600 shrink-0" />
+                                  <p className="text-[10px] font-semibold text-green-700">Confirmed! Please visit EUT Catering to pay your down payment.</p>
+                                </div>
                               </div>
                             )}
                           </div>
