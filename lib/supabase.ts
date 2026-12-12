@@ -57,6 +57,7 @@ export interface Reservation {
   status: string
   created_at: string
   total_price?: number | null
+  selected_checklist?: { name: string; qty: string; note: string; price: number }[] | null
 }
 
 export interface DailyCapacity {

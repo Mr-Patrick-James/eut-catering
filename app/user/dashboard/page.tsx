@@ -1270,14 +1270,28 @@ export default function UserDashboard() {
                             {res.status === 'Confirmed' && (
                               <div className="mt-4 space-y-2">
                                 {res.total_price != null && res.total_price > 0 && (
-                                  <div className="p-3 bg-[#FFD54F]/20 border-2 border-black flex items-center justify-between">
-                                    <div>
-                                      <p className="text-[8px] font-black uppercase tracking-widest text-black/40">Package Base Price</p>
-                                      <p className="text-lg font-[1000] tracking-tighter text-black">₱{res.total_price.toLocaleString()}</p>
+                                  <div className="border-2 border-black">
+                                    <div className="p-2 bg-black">
+                                      <p className="text-[8px] font-black uppercase tracking-widest text-white">Price Breakdown</p>
                                     </div>
-                                    <div className="text-right">
-                                      <p className="text-[8px] font-black uppercase tracking-widest text-black/40">Down Payment</p>
-                                      <p className="text-sm font-black text-[#D32F2F]">Visit EUT to pay</p>
+                                    <div className="p-3 space-y-1.5">
+                                      {/* Add-ons */}
+                                      {res.selected_checklist && res.selected_checklist.length > 0 && (
+                                        <>
+                                          {res.selected_checklist.map((item, i) => (
+                                            <div key={i} className="flex justify-between text-[10px]">
+                                              <span className="text-black/50 font-semibold">{item.name} x{item.qty}</span>
+                                              <span className="font-black">₱{(item.price * Number(item.qty || 1)).toLocaleString()}</span>
+                                            </div>
+                                          ))}
+                                          <div className="border-t border-black/10 pt-1" />
+                                        </>
+                                      )}
+                                      <div className="flex items-center justify-between bg-[#FFD54F]/20 px-2 py-2 border border-black/10">
+                                        <p className="text-[9px] font-black uppercase tracking-widest text-black/60">Total</p>
+                                        <p className="text-base font-[1000] tracking-tighter text-[#D32F2F]">₱{res.total_price.toLocaleString()}</p>
+                                      </div>
+                                      <p className="text-[9px] text-black/40 font-semibold text-right">Visit EUT to pay down payment</p>
                                     </div>
                                   </div>
                                 )}

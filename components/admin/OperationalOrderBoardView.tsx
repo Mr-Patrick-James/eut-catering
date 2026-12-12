@@ -60,11 +60,13 @@ export default function OperationalOrderBoardView() {
           .select('base_price')
           .eq('id', res.package_id)
           .single()
-        if (pkg?.base_price) {
-          await supabase.from('reservations')
-            .update({ total_price: pkg.base_price })
-            .eq('id', id)
-        }
+        const basePrice = pkg?.base_price ?? 0
+        const addOnTotal = res.selected_checklist
+          ? res.selected_checklist.reduce((sum, i) => sum + i.price * Number(i.qty || 1), 0)
+          : 0
+        await supabase.from('reservations')
+          .update({ total_price: basePrice + addOnTotal })
+          .eq('id', id)
       }
       // ───────────────────────────────────────────────────────────
       const eventDate = res.event_date
@@ -291,6 +293,74 @@ export default function OperationalOrderBoardView() {
                   <div className="p-4 bg-[#FFD54F]/20 border-2 border-[#FFD54F]">
                     <p className="text-[9px] font-black uppercase tracking-widest mb-1">Special Requests</p>
                     <p className="text-xs font-semibold text-black/70">{selected.special_requests}</p>
+                  </div>
+                )}
+
+                {/* Custom checklist */}
+                {selected.selected_checklist && selected.selected_checklist.length > 0 && (
+                  <div className="border-2 border-black">
+                    <div className="p-3 bg-black flex items-center justify-between">
+                      <p className="text-[9px] font-black uppercase tracking-widest text-white">Customer Add-ons</p>
+                      <span className="text-[8px] font-black text-[#FFD54F] uppercase">{selected.selected_checklist.length} items</span>
+                    </div>
+                    <div className="divide-y divide-black/10">
+                      {selected.selected_checklist.map((item, i) => {
+                        const lineTotal = item.price * Number(item.qty || 1)
+                        return (
+                          <div key={i} className="p-3 flex items-start justify-between gap-3">
+                            <div className="flex-1 min-w-0">
+                              <p className="text-[11px] font-black uppercase truncate">{item.name}</p>
+                              {item.note && <p className="text-[9px] text-black/40 font-semibold mt-0.5">{item.note}</p>}
+                            </div>
+                            <div className="text-right shrink-0">
+                              <p className="text-[10px] font-black">x{item.qty} · ₱{item.price.toLocaleString()}</p>
+                              <p className="text-[10px] font-black text-[#D32F2F]">₱{lineTotal.toLocaleString()}</p>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                    {/* Add-on subtotal */}
+                    <div className="p-3 border-t-2 border-black bg-[#F9F9F9] flex items-center justify-between">
+                      <p className="text-[9px] font-black uppercase tracking-widest text-black/50">Add-on Subtotal</p>
+                      <p className="text-sm font-[1000] text-black">
+                        ₱{selected.selected_checklist.reduce((sum, i) => sum + i.price * Number(i.qty || 1), 0).toLocaleString()}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Final price summary */}
+                {(selected.total_price != null || (selected.selected_checklist && selected.selected_checklist.length > 0)) && (
+                  <div className="border-2 border-black bg-[#FFD54F]/10">
+                    <div className="p-3 border-b-2 border-black bg-[#FFD54F]">
+                      <p className="text-[9px] font-black uppercase tracking-widest">Price Summary</p>
+                    </div>
+                    <div className="p-3 space-y-2">
+                      {selected.total_price != null && (
+                        <div className="flex justify-between">
+                          <span className="text-[10px] font-black text-black/60 uppercase">Package Base Price</span>
+                          <span className="text-[10px] font-black">₱{selected.total_price.toLocaleString()}</span>
+                        </div>
+                      )}
+                      {selected.selected_checklist && selected.selected_checklist.length > 0 && (
+                        <div className="flex justify-between">
+                          <span className="text-[10px] font-black text-black/60 uppercase">Customer Add-ons</span>
+                          <span className="text-[10px] font-black">
+                            ₱{selected.selected_checklist.reduce((sum, i) => sum + i.price * Number(i.qty || 1), 0).toLocaleString()}
+                          </span>
+                        </div>
+                      )}
+                      <div className="flex justify-between pt-2 border-t-2 border-black">
+                        <span className="text-[11px] font-[1000] uppercase">Total</span>
+                        <span className="text-[11px] font-[1000] text-[#D32F2F]">
+                          ₱{(
+                            (selected.total_price ?? 0) +
+                            (selected.selected_checklist?.reduce((sum, i) => sum + i.price * Number(i.qty || 1), 0) ?? 0)
+                          ).toLocaleString()}
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
