@@ -9,6 +9,16 @@ import type { Package as PkgType, PackageChecklistItem } from '@/lib/supabase'
 
 const VENUE_TYPES = ['Both', 'Indoor', 'Outdoor']
 
+// Sum checklist charges — skip anything containing "N/A" or non-numeric
+function calcBasePrice(checklist: PackageChecklistItem[]): number {
+  return checklist.reduce((sum, row) => {
+    const raw = row.charge.replace(/,/g, '').trim()
+    if (!raw || raw.toLowerCase().includes('n/a')) return sum
+    const num = parseFloat(raw)
+    return isNaN(num) ? sum : sum + num
+  }, 0)
+}
+
 const EMPTY_PKG = {
   name: '', description: '', capacity: '', venue_type: 'Both',
   image_url: '', images: [] as string[], ideal_for: '', tier: '', notes: '',
@@ -333,6 +343,7 @@ export default function MenuOrganizer() {
   const handleSaveEdit = async () => {
     if (!editItem) return
     setSaving(true)
+    const base_price = calcBasePrice(editChecklist)
     const { error } = await supabase.from('packages').update({
       name:        editItem.name,
       description: editItem.description,
@@ -345,6 +356,7 @@ export default function MenuOrganizer() {
       motif:       null,
       notes:       editItem.notes || null,
       checklist:   editChecklist.length > 0 ? editChecklist : null,
+      base_price:  base_price > 0 ? base_price : null,
     }).eq('id', editItem.id)
     if (error) { console.error('Save package error:', error); alert(`Error: ${error.message}`) }
     setSaving(false)
@@ -354,6 +366,7 @@ export default function MenuOrganizer() {
   const handleAdd = async () => {
     if (!newPkg.name || !newPkg.capacity) return
     setSaving(true)
+    const base_price = calcBasePrice(newChecklist)
     const { error } = await supabase.from('packages').insert({
       name:        newPkg.name,
       description: newPkg.description,
@@ -368,6 +381,7 @@ export default function MenuOrganizer() {
       checklist:   newChecklist.length > 0 ? newChecklist : null,
       status:      'Available',
       sort_order:  packages.length + 1,
+      base_price:  base_price > 0 ? base_price : null,
     })
     if (error) { console.error('Add package error:', error); alert(`Error: ${error.message}`) }
     setSaving(false)
@@ -442,6 +456,11 @@ export default function MenuOrganizer() {
                         <p className="text-[9px] text-black/40 font-semibold mt-0.5 line-clamp-1 max-w-xs">{pkg.description}</p>
                         {pkg.checklist && pkg.checklist.length > 0 && (
                           <p className="text-[9px] font-black text-black/30 uppercase tracking-widest">{pkg.checklist.length} checklist items</p>
+                        )}
+                        {pkg.base_price != null && pkg.base_price > 0 && (
+                          <p className="text-[10px] font-black text-[#D32F2F] mt-0.5">
+                            ₱{pkg.base_price.toLocaleString()} base price
+                          </p>
                         )}
                       </div>
                     </div>

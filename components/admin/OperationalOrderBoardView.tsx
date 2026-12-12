@@ -53,7 +53,20 @@ export default function OperationalOrderBoardView() {
       .eq('id', id)
 
     if (!error && res) {
-      // ── Update daily_capacity ────────────────────────────────
+      // ── Set total_price from package base_price when Confirmed ──
+      if (newStatus === 'Confirmed' && res.package_id) {
+        const { data: pkg } = await supabase
+          .from('packages')
+          .select('base_price')
+          .eq('id', res.package_id)
+          .single()
+        if (pkg?.base_price) {
+          await supabase.from('reservations')
+            .update({ total_price: pkg.base_price })
+            .eq('id', id)
+        }
+      }
+      // ───────────────────────────────────────────────────────────
       const eventDate = res.event_date
       const isIndoor  = res.venue_type === 'Indoor'
       const field     = isIndoor ? 'indoor_count' : 'outdoor_count'
