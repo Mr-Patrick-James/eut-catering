@@ -11,7 +11,7 @@
   C A T E R E A S E
 ```
 
-![Hero](https://eut-catering.vercel.app/eut/assets/eut-hero-bg.jpg)
+<img src="https://eut-catering.vercel.app/eut/assets/readme1-image.png" width="49%" /> <img src="https://eut-catering.vercel.app/eut/assets/readme2-image.png" width="49%" />
 
 # ░E░U░T░ ░C░A░T░E░R░E░A░S░E░
 
