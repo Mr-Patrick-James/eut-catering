@@ -2,114 +2,102 @@
 
 <img src="https://eut-catering.vercel.app/eut/assets/readme1-image.png" width="49%" />&nbsp;<img src="https://eut-catering.vercel.app/eut/assets/readme2-image.png" width="49%" />
 
+<br /><br />
+
+<img src="https://eut-catering.vercel.app/icons/icon-192x192.png" width="72" height="72" />
+
+<br /><br />
+
+# EUT CaterEase
+
+**The Ultimate Catering Reservation System**
+
+Eat · Unwind · Tea &nbsp;—&nbsp; Basa St, Naujan, Oriental Mindoro, Philippines
+
 <br />
-<br />
 
-<img src="https://eut-catering.vercel.app/icons/icon-192x192.png" width="80" height="80" />
-
-# EUT CATEREASE
-
-**THE ULTIMATE CATERING RESERVATION SYSTEM**
-
-*Eat · Unwind · Tea — Basa St, Naujan, Oriental Mindoro, PH*
-
-<br />
-
-[![Vercel](https://img.shields.io/badge/LIVE-eut--catering.vercel.app-black?style=for-the-badge&logo=vercel&logoColor=white)](https://eut-catering.vercel.app)
-[![Next.js](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org)
-[![Supabase](https://img.shields.io/badge/Supabase-Database-black?style=for-the-badge&logo=supabase&logoColor=3ECF8E)](https://supabase.com)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-black?style=for-the-badge&logo=typescript&logoColor=3178C6)](https://typescriptlang.org)
-[![Tailwind](https://img.shields.io/badge/Tailwind-4-black?style=for-the-badge&logo=tailwindcss&logoColor=38BDF8)](https://tailwindcss.com)
-[![PWA](https://img.shields.io/badge/PWA-Ready-black?style=for-the-badge&logo=googlechrome&logoColor=white)](https://eut-catering.vercel.app)
+[![Live](https://img.shields.io/badge/Live-eut--catering.vercel.app-000000?style=flat-square&logo=vercel&logoColor=white)](https://eut-catering.vercel.app)
+[![Next.js](https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=next.js&logoColor=white)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19-000000?style=flat-square&logo=react&logoColor=61DAFB)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-000000?style=flat-square&logo=typescript&logoColor=3178C6)](https://typescriptlang.org)
+[![Tailwind](https://img.shields.io/badge/Tailwind-4-000000?style=flat-square&logo=tailwindcss&logoColor=38BDF8)](https://tailwindcss.com)
+[![Supabase](https://img.shields.io/badge/Supabase-000000?style=flat-square&logo=supabase&logoColor=3ECF8E)](https://supabase.com)
+[![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](https://vercel.com)
+[![PWA](https://img.shields.io/badge/PWA-Ready-000000?style=flat-square&logo=googlechrome&logoColor=white)](https://eut-catering.vercel.app)
 
 </div>
 
 ---
 
-## 🍽️ What is this
+## Overview
 
-**EUT CaterEase** is a full-stack catering reservation system built for **EUT Snack House**. Customers browse packages, pick a date on a live capacity calendar, and submit a reservation. Admins manage everything — reservations, packages, menu, pricing, reports — from a dedicated dashboard.
+**EUT CaterEase** is a full-stack catering reservation system for EUT Snack House. Customers browse packages, pick a date on a live capacity calendar, and submit a reservation. Admins manage reservations, packages, menu, pricing, and reports from a dedicated dashboard.
 
-Installable as a **PWA** — works offline, lives on your home screen.
+Installable as a PWA — works offline, pinnable to your home screen.
 
 ---
 
-## ⚡ Stack
+## Stack
 
-| Layer | Tech |
+| | Technology |
 |---|---|
-| 🖥️ Framework | Next.js 15 (App Router) · React 19 · TypeScript 5 |
-| 🎨 Styling | Tailwind CSS v4 · Framer Motion · Neo-Brutalist Design |
-| 🗄️ Backend | Supabase (Postgres + Auth + RLS) |
-| 📧 Email | Nodemailer via SMTP |
-| 🗺️ Maps | Leaflet + React Leaflet |
-| 📄 Exports | jsPDF · jspdf-autotable · docx |
-| 📱 PWA | next-pwa · Custom Service Worker |
-| 🚀 Deploy | Vercel |
+| ![Next.js](https://img.shields.io/badge/-Next.js%2015-000?style=flat-square&logo=next.js) | App Router · React 19 · TypeScript 5 |
+| ![Tailwind](https://img.shields.io/badge/-Tailwind%20CSS%20v4-000?style=flat-square&logo=tailwindcss&logoColor=38BDF8) | Utility-first styling · Neo-brutalist design system |
+| ![Framer](https://img.shields.io/badge/-Framer%20Motion-000?style=flat-square&logo=framer&logoColor=white) | Page transitions · animated components |
+| ![Supabase](https://img.shields.io/badge/-Supabase-000?style=flat-square&logo=supabase&logoColor=3ECF8E) | Postgres · Auth · RLS · real-time queries |
+| ![Nodemailer](https://img.shields.io/badge/-Nodemailer-000?style=flat-square&logo=gmail&logoColor=white) | SMTP transactional email |
+| ![Leaflet](https://img.shields.io/badge/-Leaflet-000?style=flat-square&logo=leaflet&logoColor=white) | Interactive map |
+| ![jsPDF](https://img.shields.io/badge/-jsPDF-000?style=flat-square&logo=adobeacrobatreader&logoColor=white) | PDF / DOCX report exports |
+| ![Vercel](https://img.shields.io/badge/-Vercel-000?style=flat-square&logo=vercel&logoColor=white) | Hosting · CI/CD |
 
 ---
 
-## 🗺️ Routes
+## Routes
 
 | Route | Description |
 |---|---|
 | `/` | Landing page — hero, packages, location, franchise |
-| `/menu` | Catering packages catalog + checklist modal |
-| `/franchise` | Reservation inquiry form (main booking flow) |
+| `/menu` | Catering packages catalog with checklist modal |
+| `/franchise` | Reservation inquiry & booking form |
 | `/tradition` | Our story |
 | `/user/dashboard` | Customer portal — reservations, booking, menu |
 | `/admin/dashboard` | Admin panel (role-gated) |
-| `/reset-password` | Password reset |
+| `/reset-password` | Password reset handler |
 | `/offline` | PWA offline fallback |
-| `/api/send-email` | SMTP email endpoint |
+| `/api/send-email` | Server-side SMTP endpoint |
 
 ---
 
-## 🗃️ Database Schema
+## Database
 
 | Table | Purpose |
 |---|---|
-| `users` | Customers · staff · admin |
-| `packages` | Catering tiers with checklist, images, base price |
+| `users` | Customers, staff, admins |
+| `packages` | Catering tiers — checklist, images, base price |
 | `menu_items` | 324 items across 32 categories |
 | `reservations` | Pending → Confirmed → Completed / Cancelled |
-| `daily_capacity` | 4 indoor · 2 outdoor slots per day (auto-trigger) |
+| `daily_capacity` | 4 indoor · 2 outdoor slots per day (Postgres trigger) |
 | `blocked_dates` | Admin-defined unavailable dates |
 
 ---
 
-## 🖥️ Admin Dashboard
+## Admin Dashboard
 
-| Tab | Features |
+| Tab | Description |
 |---|---|
-| 📊 Dashboard | KPI cards · package popularity · event breakdown |
-| 📅 Calendar | Visual booking calendar with capacity indicators |
-| 📋 Reservations | Kanban order board · status updates · price summary |
-| 👥 Clients | Customer list |
-| 📦 Packages | CRUD · base price calculator · checklist editor |
-| 🍴 Menu & Pricing | CRUD for 324 menu items |
-| 📈 Reports | PDF / DOCX export |
-| 📢 Broadcast | Bulk notifications |
-| ⚙️ Settings | Business config · user management |
+| Dashboard | KPI cards · package popularity · event type breakdown |
+| Calendar | Booking calendar with live capacity indicators |
+| Reservations | Order board · status management · price summary |
+| Clients | Customer list |
+| Packages | CRUD · base price calculator · checklist editor |
+| Menu & Pricing | CRUD for all 324 menu items |
+| Reports | PDF / DOCX export |
+| Broadcast | Bulk client notifications |
+| Settings | Business config · staff & admin management |
 
 ---
 
-## 🎨 Design System
-
-| Token | Value |
-|---|---|
-| 🔴 Red accent | `#D32F2F` |
-| 🟡 Yellow | `#FFD54F` |
-| ⚫ Black | `#000000` |
-| 🟤 Cream bg | `#F7F3E9` |
-| 🔤 Primary font | Montserrat |
-| 🔤 Display font | Cormorant Garamond |
-
-Heavy black borders · offset box shadows · uppercase labels · Framer Motion transitions
-
----
-
-## 🚀 Getting Started
+## Getting Started
 
 **1. Clone & install**
 ```bash
@@ -118,36 +106,45 @@ cd eut-catering
 npm install
 ```
 
-**2. Set up environment variables**
+**2. Environment variables**
 ```bash
 # .env.local
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
-SMTP_HOST=your_smtp_host
+SMTP_HOST=
 SMTP_PORT=465
-SMTP_USER=your_email
-SMTP_PASS=your_password
+SMTP_USER=
+SMTP_PASS=
 SMTP_FROM=EUT CaterEase <your_email>
 ```
 
-**3. Run the database schema**
-```bash
-# Paste into Supabase SQL editor
+**3. Database setup**
+
+Paste into the Supabase SQL editor:
+```
 supabase/schema.sql
 supabase/seed_menu_items.sql
 ```
 
-**4. Start dev server**
+**4. Run**
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
+---
+
+## Deploy
+
+```bash
+npx vercel --prod
+```
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Mr-Patrick-James/eut-catering)
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 eut-catering/
@@ -163,34 +160,26 @@ eut-catering/
 │   ├── eut/sections/         # 10 landing page sections
 │   └── user/                 # Customer components
 ├── lib/
-│   └── supabase.ts           # Client + types
+│   └── supabase.ts           # Supabase client + TypeScript types
 ├── public/
 │   ├── eut/assets/           # Brand images & SVGs
 │   ├── icons/                # PWA icons
 │   └── sw.js                 # Service worker
 └── supabase/
-    ├── schema.sql             # Full DB schema
-    └── seed_menu_items.sql    # 324 menu items
+    ├── schema.sql
+    └── seed_menu_items.sql
 ```
-
----
-
-## 🌐 Deploy
-
-```bash
-npx vercel --prod
-```
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Mr-Patrick-James/eut-catering)
 
 ---
 
 <div align="center">
 
-**[🌐 Live Site](https://eut-catering.vercel.app)** &nbsp;·&nbsp; **[📋 Admin](https://eut-catering.vercel.app/admin/dashboard)** &nbsp;·&nbsp; **[📦 Packages](https://eut-catering.vercel.app/menu)**
+[![Live Site](https://img.shields.io/badge/Live%20Site-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://eut-catering.vercel.app)
+[![Admin](https://img.shields.io/badge/Admin%20Panel-D32F2F?style=for-the-badge&logo=shield&logoColor=white)](https://eut-catering.vercel.app/admin/dashboard)
+[![Packages](https://img.shields.io/badge/View%20Packages-FFD54F?style=for-the-badge&logo=buffer&logoColor=black)](https://eut-catering.vercel.app/menu)
 
 <br />
 
-Built with ❤️ for **EUT Snack House** · Naujan, Oriental Mindoro, Philippines
+Built for **EUT Snack House** · Naujan, Oriental Mindoro, Philippines
 
 </div>
