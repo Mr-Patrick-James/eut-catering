@@ -3,6 +3,7 @@ import { Montserrat, Cormorant_Garamond } from "next/font/google"
 import type { Metadata, Viewport } from 'next'
 import PWAInstallPrompt from "@/components/eut/PWAInstallPrompt"
 import ServiceWorkerRegister from "@/components/eut/ServiceWorkerRegister"
+import ChatBot from "@/components/eut/ChatBot"
 
 export const metadata: Metadata = {
   title: "EUT CaterEase",
@@ -88,6 +89,7 @@ export default function RootLayout({
         {children}
         <ServiceWorkerRegister />
         <PWAInstallPrompt />
+        <ChatBot />
       </body>
     </html>
   )
