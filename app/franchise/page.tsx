@@ -299,16 +299,16 @@ function ChecklistSelector({
           </p>
           {checklist.map((row, i) => (
             <label key={i} className={`flex items-center gap-3 p-2.5 border-2 cursor-pointer transition-all
-              ${selected[i] ? 'border-black bg-[#FFD54F]/20' : 'border-black/10 hover:border-black/30'}`}>
+              ${selected[i] ? 'border-black bg-[#FFD54F]/20' : 'border-black/20 bg-white hover:border-black/50'}`}>
               <div className={`w-4 h-4 border-2 border-black shrink-0 flex items-center justify-center transition-colors
                 ${selected[i] ? 'bg-black' : 'bg-white'}`}>
                 {selected[i] && <span className="text-white text-[8px] font-black">✓</span>}
               </div>
               <input type="checkbox" checked={!!selected[i]} onChange={() => toggle(i)} className="hidden" />
               <div className="flex-1 min-w-0">
-                <span className="text-xs font-bold">{row.qty && <span className="text-[#D32F2F] font-black mr-1">{row.qty}x</span>}{row.item}</span>
+                <span className="text-xs font-bold text-black">{row.qty && <span className="text-[#D32F2F] font-black mr-1">{row.qty}x</span>}{row.item}</span>
                 {row.charge && row.charge !== 'N/A' && (
-                  <span className="ml-2 text-[9px] text-black/40 font-semibold">₱{row.charge}</span>
+                  <span className="ml-2 text-[9px] text-black/50 font-semibold">₱{row.charge}</span>
                 )}
               </div>
             </label>
@@ -363,7 +363,7 @@ function MenuSelector({
             </p>
             {filtered.filter(i => i.status === 'Available').map(item => (
               <label key={item.id} className={`flex items-center gap-3 p-2.5 border-2 cursor-pointer transition-all
-                ${selected[item.id] ? 'border-black bg-[#FFD54F]/20' : 'border-black/10 hover:border-black/30'}`}>
+                ${selected[item.id] ? 'border-black bg-[#FFD54F]/20' : 'border-black/20 bg-white hover:border-black/50'}`}>
                 <div className={`w-4 h-4 border-2 border-black shrink-0 flex items-center justify-center transition-colors
                   ${selected[item.id] ? 'bg-black' : 'bg-white'}`}>
                   {selected[item.id] && <span className="text-white text-[8px] font-black">✓</span>}
@@ -371,9 +371,9 @@ function MenuSelector({
                 <input type="checkbox" checked={!!selected[item.id]} onChange={() => toggle(item.id)} className="hidden" />
                 <div className="flex-1 flex items-center justify-between gap-2 min-w-0">
                   <div className="min-w-0">
-                    <p className="text-xs font-bold truncate">{item.name}</p>
+                    <p className="text-xs font-bold text-black truncate">{item.name}</p>
                     {item.description && (
-                      <p className="text-[9px] text-black/40 truncate">{item.description}</p>
+                      <p className="text-[9px] text-black/50 truncate">{item.description}</p>
                     )}
                   </div>
                   <span className="text-xs font-[1000] text-[#D32F2F] shrink-0">₱{Number(item.price).toLocaleString()}</span>
